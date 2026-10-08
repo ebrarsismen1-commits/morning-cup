@@ -1,0 +1,143 @@
+{
+  "id": "sample-001",
+  "date": "2026-10-07T06:00:00Z",
+  "title": "Örnek Sayı: Uzak sinyaller, eski taşlar",
+  "stories": [
+    {
+      "id": "eu-ai-act",
+      "kind": "development",
+      "title": "Yapay zekâ için ilk kapsamlı yasa adım adım yürürlüğe giriyor",
+      "whatHappened": "Avrupa Birliği'nin Yapay Zekâ Yasası 1 Ağustos 2024'te yürürlüğe girdi. Kurallar tek seferde değil, aşamalı olarak uygulanıyor: bazı yasaklar 2025 başında, genel amaçlı yapay zekâ modellerine dair yükümlülükler 2025 ortasında devreye girdi. Takvime göre kuralların büyük kısmı Ağustos 2026'dan itibaren uygulanacaktı; bazı yükümlülüklerin ertelenmesi de gündeme geldi.",
+      "context": "Yasa, yapay zekâ sistemlerini risk düzeyine göre sınıflandırıyor. Kabul edilemez risk taşıyan uygulamalar yasaklanıyor; işe alım veya kredi değerlendirmesi gibi yüksek riskli alanlarda ise şeffaflık, insan denetimi ve kayıt tutma şartı aranıyor.",
+      "whyItMatters": "AB pazarında hizmet veren her şirket bu kurallara uymak zorunda. Bu yüzden yasa, Avrupa dışındaki ürünlerin nasıl tasarlandığını da etkiliyor; tıpkı GDPR'nin dünya genelinde gizlilik ayarlarını değiştirmesi gibi.",
+      "keyIdea": "Büyük bir pazarın koyduğu kural, sınırlarının çok ötesinde fiilî standart hâline gelebilir. Buna 'Brüksel etkisi' deniyor.",
+      "sources": [
+        {
+          "title": "Wikipedia — Artificial Intelligence Act",
+          "url": "https://en.wikipedia.org/wiki/Artificial_Intelligence_Act"
+        }
+      ],
+      "tags": [
+        "technology",
+        "economy"
+      ],
+      "readingSeconds": 90,
+      "imageName": null
+    },
+    {
+      "id": "warming-1-5",
+      "kind": "development",
+      "title": "Dünya, 1,5 °C eşiğini ilk kez bir takvim yılı boyunca aştı",
+      "whatHappened": "Avrupa'nın Copernicus iklim servisi ve Dünya Meteoroloji Örgütü'ne göre 2024, küresel ortalama sıcaklığın sanayi öncesi döneme kıyasla 1,5 °C'nin üzerinde seyrettiği ilk takvim yılı oldu.",
+      "context": "Paris Anlaşması'ndaki 1,5 °C hedefi tek bir yılı değil, uzun dönem (yaklaşık 20 yıllık) ortalamayı ifade ediyor. Yani tek bir yılın eşiği aşması hedefin resmen kaçırıldığı anlamına gelmiyor.",
+      "whyItMatters": "Tek yıllık aşımlar, uzun dönem ortalamanın bu eşiğe yaklaştığının işareti. Eşiğin her onda biri, aşırı sıcak ve kuraklık olaylarının sıklığını ölçülebilir biçimde artırıyor.",
+      "keyIdea": "İklim hedeflerinde 'yıl' ile 'uzun dönem ortalaması' arasındaki fark, haber başlıklarını doğru okumanın anahtarı.",
+      "sources": [
+        {
+          "title": "Copernicus Climate Change Service",
+          "url": "https://climate.copernicus.eu"
+        },
+        {
+          "title": "Dünya Meteoroloji Örgütü (WMO)",
+          "url": "https://wmo.int"
+        }
+      ],
+      "tags": [
+        "environment",
+        "science"
+      ],
+      "readingSeconds": 90,
+      "imageName": null
+    },
+    {
+      "id": "voyager-1",
+      "kind": "interest",
+      "title": "Voyager 1, yarım asırdır hâlâ eve mesaj gönderiyor",
+      "whatHappened": "1977'de fırlatılan Voyager 1, Ağustos 2012'de güneş rüzgârının etkisinden çıkarak yıldızlararası uzaya ulaşan ilk insan yapımı cisim oldu ve hâlâ Dünya ile iletişim kuruyor.",
+      "context": "Araç şu an Dünya'dan 24 milyar kilometreden daha uzakta. Gönderdiği bir sinyalin bize ulaşması neredeyse bir tam gün sürüyor. Enerjisini radyoaktif bozunmayla çalışan bir jeneratörden alıyor ve bu güç her yıl azalıyor.",
+      "whyItMatters": "Voyager, Güneş'in etki alanının nerede bittiğini doğrudan ölçen tek veri kaynaklarından biri. Mühendisler, gücü korumak için araçtaki aletleri tek tek kapatarak görevi uzatıyor.",
+      "keyIdea": "1970'lerin teknolojisiyle yapılan bir araç, iyi tasarım ve dikkatli enerji yönetimiyle beklenen ömrünün on katı çalışabiliyor.",
+      "sources": [
+        {
+          "title": "NASA — Voyager",
+          "url": "https://science.nasa.gov/mission/voyager/"
+        },
+        {
+          "title": "Wikipedia — Voyager 1",
+          "url": "https://en.wikipedia.org/wiki/Voyager_1"
+        }
+      ],
+      "tags": [
+        "space",
+        "science"
+      ],
+      "readingSeconds": 90,
+      "imageName": null
+    },
+    {
+      "id": "octopus-hearts",
+      "kind": "curiosity",
+      "title": "Ahtapotun üç kalbi ve mavi kanı var",
+      "whatHappened": "Ahtapotların iki kalbi kanı solungaçlara, üçüncüsü ise vücudun geri kalanına pompalıyor. Kanları kırmızı değil, mavi.",
+      "context": "Bizim kanımızda oksijeni demir içeren hemoglobin taşır. Ahtapotlarda bu işi bakır içeren hemosiyanin yapar; oksijenle birleştiğinde kana mavi renk verir.",
+      "whyItMatters": "Hemosiyanin soğuk ve oksijeni az sularda daha verimli çalışıyor. Bu, canlıların aynı soruna (oksijen taşımak) çevrelerine göre farklı çözümler bulduğunu gösteren güzel bir örnek.",
+      "keyIdea": "Evrimde 'tek doğru çözüm' yoktur; çevre koşulları hangi çözümün işe yarayacağını belirler.",
+      "sources": [
+        {
+          "title": "Wikipedia — Octopus",
+          "url": "https://en.wikipedia.org/wiki/Octopus"
+        }
+      ],
+      "tags": [
+        "science"
+      ],
+      "readingSeconds": 60,
+      "imageName": null
+    },
+    {
+      "id": "gobeklitepe",
+      "kind": "culture",
+      "title": "Göbeklitepe: Tapınak mı önce geldi, tarım mı?",
+      "whatHappened": "Şanlıurfa yakınındaki Göbeklitepe'nin anıtsal T biçimli dikilitaşları yaklaşık 11.500 yıl önceye, yani Stonehenge'den binlerce yıl öncesine tarihleniyor. Alan 2018'de UNESCO Dünya Mirası Listesi'ne girdi.",
+      "context": "Uzun süre, insanların önce tarıma geçip yerleşik hayata başladığı, anıtsal yapıları ise ancak bundan sonra inşa ettiği düşünülüyordu. Göbeklitepe'yi yapanlar ise büyük ölçüde avcı-toplayıcıydı.",
+      "whyItMatters": "Bulgular, büyük toplulukları bir araya getiren ortak inanç ve törenlerin yerleşik hayata geçişte itici bir rol oynamış olabileceğini düşündürüyor. Bu tartışma hâlâ sürüyor.",
+      "keyIdea": "Tek bir arkeolojik alan, insanlık tarihinin sırasına dair kabul gören bir varsayımı yeniden sorgulatabilir.",
+      "sources": [
+        {
+          "title": "UNESCO — Göbekli Tepe",
+          "url": "https://whc.unesco.org/en/list/1572"
+        },
+        {
+          "title": "Wikipedia — Göbekli Tepe",
+          "url": "https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe"
+        }
+      ],
+      "tags": [
+        "history",
+        "arts"
+      ],
+      "readingSeconds": 90,
+      "imageName": null
+    }
+  ],
+  "todayILearned": {
+    "title": "Bugünün kısa bilgisi",
+    "text": "Venüs'te bir gün, bir yıldan uzun sürer: Gezegen kendi ekseni etrafında yaklaşık 243 Dünya gününde dönerken Güneş'in etrafındaki turunu yaklaşık 225 günde tamamlıyor.",
+    "source": {
+      "title": "Wikipedia — Venus",
+      "url": "https://en.wikipedia.org/wiki/Venus"
+    },
+    "readingSeconds": 20
+  },
+  "question": {
+    "prompt": "Bugün okuduklarından hangisi bir yıl sonra hâlâ aklında olur?",
+    "detail": "Doğru cevap yok. Kahveni bitirirken bir dakika düşünmen yeterli.",
+    "options": [
+      "Voyager'ın yarım asırlık yolculuğu",
+      "Göbeklitepe'nin sorduğu soru",
+      "Ahtapotun üç kalbi",
+      "Venüs'te bir günün uzunluğu"
+    ],
+    "readingSeconds": 40
+  }
+}
