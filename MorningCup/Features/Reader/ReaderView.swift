@@ -25,9 +25,9 @@ struct ReaderView: View {
                 GeometryReader { proxy in
                     ScrollView {
                         PageView(page: pages[pageIndex], issueID: issue.id)
-                            .padding(.horizontal, 24)
-                            .padding(.top, 12)
-                            .padding(.bottom, 32)
+                            .padding(.horizontal, 26)
+                            .padding(.top, 16)
+                            .padding(.bottom, 48)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .id(pageIndex)
@@ -122,8 +122,9 @@ struct ReaderView: View {
             }
             .accessibilityLabel(pageIndex == pages.count - 1 ? "Sayıyı bitir" : "Sonraki bölüm")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 18)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
         .background(Palette.cream)
         .overlay(alignment: .top) {
             Rectangle().fill(Palette.hairline).frame(height: 1)
