@@ -12,9 +12,9 @@ struct IssueService {
     let store: DailyIssueStore
     var composer = IssueComposer()
 
-    func todaysIssue(on date: Date, interests: Set<Interest>, tagAffinity: [String: Int]) throws -> IssueAvailability {
+    func todaysIssue(on date: Date, interests: Set<Interest>, tagAffinity: [String: Int]) async throws -> IssueAvailability {
         let day = IssueDay(date)
-        let pool = try poolProvider.pool(for: day)
+        let pool = try await poolProvider.pool(for: day)
 
         if let record = store.record(for: day) {
             // Aynı gün sayı değişmez. Kayıttaki her şey yayından kaldırıldıysa gecikme gösterilir.

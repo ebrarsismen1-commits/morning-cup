@@ -196,16 +196,16 @@ struct IssueServiceTests {
 
     private struct FixedPool: ContentPoolProvider {
         let pool: ContentPool
-        func pool(for day: IssueDay) throws -> ContentPool { pool }
+        func pool(for day: IssueDay) async throws -> ContentPool { pool }
     }
 
-    @Test func sameDayKeepsTheSameIssueEvenIfInterestsChange() throws {
+    @Test func sameDayKeepsTheSameIssueEvenIfInterestsChange() async throws {
         let store = DailyIssueStore(defaults: makeDefaults())
         let service = IssueService(poolProvider: FixedPool(pool: makePool(basePool)), store: store)
         let date = day.date.addingTimeInterval(3_600)
 
-        guard case .ready(let first) = try service.todaysIssue(on: date, interests: [.technology], tagAffinity: [:]),
-              case .ready(let again) = try service.todaysIssue(on: date.addingTimeInterval(7_200), interests: [.health], tagAffinity: [:]) else {
+        guard case .ready(let first) = try await service.todaysIssue(on: date, interests: [.technology], tagAffinity: [:]),
+              case .ready(let again) = try await service.todaysIssue(on: date.addingTimeInterval(7_200), interests: [.health], tagAffinity: [:]) else {
             Testing.Issue.record("Sayı hazır olmalı")
             return
         }
@@ -213,23 +213,23 @@ struct IssueServiceTests {
         #expect(first.stories.map(\.id).contains("int-tech"))
     }
 
-    @Test func nextDayComposesAFreshIssue() throws {
+    @Test func nextDayComposesAFreshIssue() async throws {
         let store = DailyIssueStore(defaults: makeDefaults())
         let service = IssueService(poolProvider: FixedPool(pool: makePool(basePool)), store: store)
-        _ = try service.todaysIssue(on: day.date, interests: [], tagAffinity: [:])
-        _ = try service.todaysIssue(on: day.date.addingTimeInterval(86_400), interests: [], tagAffinity: [:])
+        _ = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:])
+        _ = try await service.todaysIssue(on: day.date.addingTimeInterval(86_400), interests: [], tagAffinity: [:])
         #expect(store.record(for: day) != nil)
         #expect(store.record(for: IssueDay(day.date.addingTimeInterval(86_400))) != nil)
     }
 
-    @Test func delayedIssueIsNotStoredSoItCanBeRetried() throws {
+    @Test func delayedIssueIsNotStoredSoItCanBeRetried() async throws {
         let store = DailyIssueStore(defaults: makeDefaults())
         let thin = IssueService(poolProvider: FixedPool(pool: makePool(basePool.filter { $0.story.kind != .culture })), store: store)
-        #expect(try thin.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) == .delayed)
+        #expect(try await thin.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) == .delayed)
         #expect(store.record(for: day) == nil)
 
         let full = IssueService(poolProvider: FixedPool(pool: makePool(basePool)), store: store)
-        guard case .ready = try full.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) else {
+        guard case .ready = try await full.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) else {
             Testing.Issue.record("İçerik onaylanınca sayı çıkmalı")
             return
         }

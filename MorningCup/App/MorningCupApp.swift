@@ -2,7 +2,8 @@ import SwiftUI
 
 @main
 struct MorningCupApp: App {
-    @State private var model = AppModel()
+    @State private var model = AppModel.live()
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         FontRegistry.registerBundledFonts()
@@ -12,6 +13,14 @@ struct MorningCupApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Öne gelince önceki oturumdan kalanlar, arka plana geçerken yenileri gönderilir.
+            switch phase {
+            case .active: model.flushEvents()
+            case .background: model.flushEvents(inBackground: true)
+            default: break
+            }
         }
     }
 }

@@ -5,3 +5,10 @@ xcuserdata/
 *.xcuserstate
 *.xcscmblueprint
 .swiftpm/
+
+# Sunucu ayarı geliştiriciye özeldir; örnek: supabase/Backend.example.plist
+MorningCup/Resources/Backend.plist
+
+# Supabase CLI
+supabase/.branches
+supabase/.temp

@@ -252,12 +252,14 @@ private struct PageView: View {
 }
 
 #Preview {
-    let model = AppModel()
-    model.loadTodaysIssueIfNeeded()
-    return Group {
+    @Previewable @State var model = AppModel()
+    Group {
         if let issue = model.issue {
             ReaderView(issue: issue)
+        } else {
+            ProgressView()
         }
     }
     .environment(model)
+    .task { model.loadTodaysIssueIfNeeded() }
 }

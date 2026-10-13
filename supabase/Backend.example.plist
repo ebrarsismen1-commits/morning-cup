@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Yerel geliştirme: `supabase start` çıktısındaki API_URL ve PUBLISHABLE_KEY.
+	     Uzak proje: Supabase panelinde Project Settings → API. -->
+	<key>url</key>
+	<string>http://127.0.0.1:55321</string>
+	<key>publishableKey</key>
+	<string>sb_publishable_...</string>
+</dict>
+</plist>
