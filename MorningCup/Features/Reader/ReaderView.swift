@@ -49,7 +49,8 @@ struct ReaderView: View {
                 model.events.track(.issueStarted, issueID: issue.id)
             }
             model.progress.start(issue.id)
-            pageIndex = model.progress.progress(for: issue.id).currentPageIndex
+            // Editör bir story'yi kaldırdıysa sayfa sayısı azalmış olabilir; konum sınırlandırılır.
+            pageIndex = min(model.progress.progress(for: issue.id).currentPageIndex, pages.count - 1)
             trackPageView()
             beginSession()
         }
@@ -150,6 +151,8 @@ struct ReaderView: View {
 
     private func trackPageView() {
         model.events.track(.pageViewed, issueID: issue.id, storyID: pages[pageIndex].id, value: String(pageIndex))
+        // Okunan story'ler sonraki sayılarda tekrar seçilmesin diye işaretlenir.
+        if case .story(let story) = pages[pageIndex] { model.markRead(story.id) }
     }
 
     /// Aktif ana okuma süresi: Reader ön plandayken geçen süre.
@@ -249,8 +252,12 @@ private struct PageView: View {
 }
 
 #Preview {
-    if let issue = try? BundledIssueProvider().todaysIssue(for: []) {
-        ReaderView(issue: issue)
-            .environment(AppModel())
+    let model = AppModel()
+    model.loadTodaysIssueIfNeeded()
+    return Group {
+        if let issue = model.issue {
+            ReaderView(issue: issue)
+        }
     }
+    .environment(model)
 }

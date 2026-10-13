@@ -1,0 +1,61 @@
+import Foundation
+
+/// Editoryal yayın durumu. Yapay zekâ taslakları `draft` olarak gelir; yalnızca editörün
+/// onayladığı (`approved`) içerik kullanıcılara seçilebilir. `withdrawn`, yayından kaldırılan içeriktir.
+enum PublicationStatus: String, Codable {
+    case draft
+    case approved
+    case withdrawn
+}
+
+/// Ortak günlük havuzdaki bir story. İçerik bir kez hazırlanır, kullanıcılara bu havuzdan seçilir.
+struct PoolStory: Codable, Identifiable, Hashable {
+    let status: PublicationStatus
+    /// Zamansız içerik: günün havuzu yetersizse kullanılabilir, belirli bir güne bağlı değildir.
+    let isEvergreen: Bool
+    let story: Story
+
+    var id: String { story.id }
+}
+
+struct PoolTodayILearned: Codable, Identifiable, Hashable {
+    let id: String
+    let status: PublicationStatus
+    let isEvergreen: Bool
+    let item: TodayILearned
+}
+
+/// Günün sorusu kalıbı. Seçenekler, sayıya seçilen story'lerden oluşturulur.
+struct QuestionTemplate: Codable, Identifiable, Hashable {
+    let id: String
+    let status: PublicationStatus
+    let prompt: String
+    let detail: String?
+    let readingSeconds: Int
+}
+
+struct ContentPool: Codable {
+    let stories: [PoolStory]
+    let todayILearned: [PoolTodayILearned]
+    let questions: [QuestionTemplate]
+
+    func story(id: String) -> PoolStory? { stories.first { $0.id == id } }
+    func til(id: String) -> PoolTodayILearned? { todayILearned.first { $0.id == id } }
+    func question(id: String) -> QuestionTemplate? { questions.first { $0.id == id } }
+}
+
+/// Takvim günü anahtarı ("2026-10-13"). Aynı gün içinde sayı değişmez.
+struct IssueDay: Hashable, Codable, Comparable, CustomStringConvertible {
+    let key: String
+    let date: Date
+
+    init(_ date: Date, calendar: Calendar = .current) {
+        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        key = String(format: "%04d-%02d-%02d", components.year ?? 0, components.month ?? 0, components.day ?? 0)
+        self.date = calendar.startOfDay(for: date)
+    }
+
+    var description: String { key }
+
+    static func < (lhs: IssueDay, rhs: IssueDay) -> Bool { lhs.key < rhs.key }
+}

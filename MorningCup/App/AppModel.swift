@@ -3,49 +3,80 @@ import Observation
 
 @Observable
 final class AppModel {
+    enum IssueState: Equatable {
+        case loading
+        case ready(Issue)
+        /// Yeterli onaylı içerik olmadığı için bugünün sayısı henüz yayımlanamadı.
+        case delayed
+        case failed(String)
+    }
+
     let preferences: PreferencesStore
     let progress: ReadingProgressStore
     let saved: SavedStore
     let feedback: FeedbackStore
+    let dailyIssues: DailyIssueStore
     let events: any EventTracking
-    private let issueProvider: any IssueProvider
+    private let poolProvider: any ContentPoolProvider
+    private let now: () -> Date
 
-    private(set) var issue: Issue?
-    private(set) var loadError: String?
+    private(set) var issueState: IssueState = .loading
+    private var loadedDay: IssueDay?
+
+    var issue: Issue? {
+        if case .ready(let issue) = issueState { return issue }
+        return nil
+    }
 
     init(
         preferences: PreferencesStore = PreferencesStore(),
         progress: ReadingProgressStore = ReadingProgressStore(),
         saved: SavedStore = SavedStore(),
         feedback: FeedbackStore = FeedbackStore(),
+        dailyIssues: DailyIssueStore = DailyIssueStore(),
         events: any EventTracking = LocalEventLog(),
-        issueProvider: any IssueProvider = BundledIssueProvider()
+        poolProvider: any ContentPoolProvider = BundledContentPoolProvider(),
+        now: @escaping () -> Date = Date.init
     ) {
         self.preferences = preferences
         self.progress = progress
         self.saved = saved
         self.feedback = feedback
+        self.dailyIssues = dailyIssues
         self.events = events
-        self.issueProvider = issueProvider
+        self.poolProvider = poolProvider
+        self.now = now
     }
 
-    /// Aynı gün tekrar çağrıldığında sayı değişmez; yalnızca henüz yüklenmemişse yükler.
+    /// Bugünün sayısı yüklüyse bir şey yapmaz; gün değiştiyse ya da sayı gecikmişse yeniden dener.
     func loadTodaysIssueIfNeeded() {
-        guard issue == nil else { return }
-        do {
-            issue = try issueProvider.todaysIssue(for: preferences.interests)
-            loadError = nil
-        } catch {
-            loadError = error.localizedDescription
-        }
+        let today = IssueDay(now())
+        if loadedDay == today, case .ready = issueState { return }
+        loadTodaysIssue(for: today)
     }
 
     func retryLoading() {
-        issue = nil
-        loadTodaysIssueIfNeeded()
+        loadTodaysIssue(for: IssueDay(now()))
+    }
+
+    private func loadTodaysIssue(for day: IssueDay) {
+        let service = IssueService(poolProvider: poolProvider, store: dailyIssues)
+        do {
+            switch try service.todaysIssue(on: day.date, interests: preferences.interests, tagAffinity: feedback.tagAffinity) {
+            case .ready(let issue): issueState = .ready(issue)
+            case .delayed: issueState = .delayed
+            }
+            loadedDay = day
+        } catch {
+            issueState = .failed(error.localizedDescription)
+        }
     }
 
     // MARK: - Ölçüm kaydeden eylemler
+
+    func markRead(_ storyID: String) {
+        dailyIssues.markRead(storyID)
+    }
 
     func toggleSaved(_ story: Story, kind: SavedItem.Kind = .story) {
         let isSaved = saved.toggle(story, kind: kind)
