@@ -20,7 +20,7 @@ struct InterestsView: View {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("İlgi alanlarını seç")
-                        .font(.display(36, relativeTo: .largeTitle))
+                        .font(.display(42, relativeTo: .largeTitle))
                     Text("Seni daha iyi bir seçkiyle karşılayalım. En az \(Self.recommendedSelection) konu seçmeni öneririz.")
                         .font(.ui(15, relativeTo: .subheadline))
                         .foregroundStyle(Palette.coffeeSecondary)
@@ -70,7 +70,7 @@ struct InterestsView: View {
             .padding(.horizontal, 24)
             .padding(.top, 12)
             .padding(.bottom, 8)
-            .background(Palette.cream.opacity(0.97).ignoresSafeArea(edges: .bottom))
+            .background(Palette.cream.ignoresSafeArea(edges: .bottom))
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

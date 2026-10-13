@@ -92,7 +92,7 @@ struct TodaysCupView: View {
             .padding(.horizontal, 24)
             .padding(.top, 12)
             .padding(.bottom, 8)
-            .background(Palette.card.opacity(0.97).ignoresSafeArea(edges: .bottom))
+            .background(Palette.card.ignoresSafeArea(edges: .bottom))
         }
         .fullScreenCover(isPresented: $isReading) {
             ReaderView(issue: issue)
@@ -121,12 +121,16 @@ struct TodaysCupView: View {
             }
             .padding(.top, 8)
 
-            Text("Good\nmorning.")
-                .font(.display(50, relativeTo: .largeTitle))
-                .padding(.top, 4)
+            // Instrument Serif'in satır aralığı geniş; iki satırı tasarımdaki gibi sıkı tutmak için ayrı yazılır.
+            VStack(alignment: .leading, spacing: -18) {
+                Text("Good")
+                Text("morning.")
+            }
+            .font(.display(64, relativeTo: .largeTitle))
+            .padding(.top, 4)
 
             Text("Your cup is ready.")
-                .font(.display(24, relativeTo: .title2))
+                .font(.display(28, relativeTo: .title2))
                 .foregroundStyle(Palette.coffee.opacity(0.85))
                 .padding(.top, 6)
 
@@ -170,7 +174,7 @@ private struct ContentRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Kicker(text: page.kicker, color: page.accentColor, locale: page.kickerLocale)
                 Text(page.title)
-                    .font(.display(17, relativeTo: .headline))
+                    .font(.display(20, relativeTo: .headline))
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(page.readingSeconds.readingDurationText)
