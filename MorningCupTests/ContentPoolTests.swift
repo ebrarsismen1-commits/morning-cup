@@ -6,8 +6,8 @@ import Testing
 struct ContentPoolTests {
     private let pool: ContentPool
 
-    init() throws {
-        pool = try BundledContentPoolProvider().pool(for: IssueDay(.now))
+    init() async throws {
+        pool = try await BundledContentPoolProvider().pool(for: IssueDay(.now))
     }
 
     private var approvedStories: [PoolStory] { pool.stories.filter { $0.status == .approved } }

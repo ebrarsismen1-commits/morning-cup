@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UIKit
 
 @Observable
 final class AppModel {
@@ -22,6 +23,7 @@ final class AppModel {
 
     private(set) var issueState: IssueState = .loading
     private var loadedDay: IssueDay?
+    private var loadTask: Task<Void, Never>?
 
     var issue: Issue? {
         if case .ready(let issue) = issueState { return issue }
@@ -48,6 +50,19 @@ final class AppModel {
         self.now = now
     }
 
+    /// Sunucu ayarı (`Backend.plist`) varsa havuz Supabase'den gelir ve olaylar oraya gönderilir;
+    /// yoksa paketteki örnek havuz ve cihazdaki ölçüm kaydı kullanılır.
+    static func live() -> AppModel {
+        // Birim testleri uygulamanın içinde çalışır; testler sırasında sunucuya bağlanılmaz.
+        let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        guard !isRunningTests, let config = BackendConfig.load() else { return AppModel() }
+        let client = SupabaseClient(config: config)
+        return AppModel(
+            events: SyncingEventTracker(local: LocalEventLog(), uploader: client),
+            poolProvider: RemoteContentPoolProvider(client: client)
+        )
+    }
+
     /// Bugünün sayısı yüklüyse bir şey yapmaz; gün değiştiyse ya da sayı gecikmişse yeniden dener.
     func loadTodaysIssueIfNeeded() {
         let today = IssueDay(now())
@@ -60,15 +75,39 @@ final class AppModel {
     }
 
     private func loadTodaysIssue(for day: IssueDay) {
-        let service = IssueService(poolProvider: poolProvider, store: dailyIssues)
-        do {
-            switch try service.todaysIssue(on: day.date, interests: preferences.interests, tagAffinity: feedback.tagAffinity) {
-            case .ready(let issue): issueState = .ready(issue)
-            case .delayed: issueState = .delayed
+        guard loadTask == nil else { return }
+        if issue == nil { issueState = .loading }
+        loadTask = Task {
+            defer { loadTask = nil }
+            let service = IssueService(poolProvider: poolProvider, store: dailyIssues)
+            do {
+                switch try await service.todaysIssue(on: day.date, interests: preferences.interests, tagAffinity: feedback.tagAffinity) {
+                case .ready(let issue): issueState = .ready(issue)
+                case .delayed: issueState = .delayed
+                }
+                loadedDay = day
+            } catch {
+                // Aynı günün sayısı zaten açıksa okumayı bölmeden onu korur.
+                if loadedDay != day || issue == nil {
+                    issueState = .failed(error.localizedDescription)
+                }
             }
-            loadedDay = day
-        } catch {
-            issueState = .failed(error.localizedDescription)
+        }
+    }
+
+    /// Bekleyen ölçüm olaylarını gönderir. Uygulama arka plana geçerken iOS'tan kısa bir süre istenir;
+    /// yoksa uygulama askıya alınır ve olaylar bir sonraki açılışa kalır.
+    func flushEvents(inBackground: Bool = false) {
+        guard let syncing = events as? SyncingEventTracker else { return }
+        var backgroundTask = UIBackgroundTaskIdentifier.invalid
+        if inBackground {
+            backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Olay gönderimi") {
+                UIApplication.shared.endBackgroundTask(backgroundTask)
+            }
+        }
+        Task {
+            await syncing.flush()
+            if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
         }
     }
 
