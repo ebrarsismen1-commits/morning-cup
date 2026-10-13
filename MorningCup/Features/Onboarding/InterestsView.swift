@@ -3,7 +3,8 @@ import SwiftUI
 struct InterestsView: View {
     enum Mode {
         case onboarding
-        case editing
+        /// Alt menüdeki "İlgi alanları" sekmesi.
+        case tab
     }
 
     static let recommendedSelection = 3
@@ -12,21 +13,25 @@ struct InterestsView: View {
     var onFinish: () -> Void = {}
 
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     @State private var selection: Set<Interest> = []
+    @State private var didSave = false
+
+    private var hasChanges: Bool { selection != model.preferences.interests }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("İlgi alanlarını seç")
+                    Text(mode == .onboarding ? "İlgi alanlarını seç" : "İlgi alanların")
                         .font(.display(42, relativeTo: .largeTitle))
-                    Text("Seni daha iyi bir seçkiyle karşılayalım. En az \(Self.recommendedSelection) konu seçmeni öneririz.")
+                    Text(mode == .onboarding
+                         ? "Seni daha iyi bir seçkiyle karşılayalım. En az \(Self.recommendedSelection) konu seçmeni öneririz."
+                         : "Değişiklikler yarın sabahki sayından itibaren seçime yansır; bugünün sayısı aynı kalır.")
                         .font(.ui(15, relativeTo: .subheadline))
                         .foregroundStyle(Palette.coffeeSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, mode == .onboarding ? 56 : 16)
+                .padding(.top, mode == .onboarding ? 56 : 24)
 
                 FlowLayout(spacing: 10, lineSpacing: 12) {
                     ForEach(Interest.allCases) { interest in
@@ -53,12 +58,14 @@ struct InterestsView: View {
                 Button(action: save) {
                     if mode == .onboarding {
                         ArrowLabel(title: "Devam et")
+                    } else if didSave && !hasChanges {
+                        Label("Kaydedildi", systemImage: "checkmark")
                     } else {
                         Text("Kaydet")
                     }
                 }
                 .buttonStyle(.pill)
-                .disabled(selection.isEmpty)
+                .disabled(selection.isEmpty || (mode == .tab && !hasChanges))
 
                 if mode == .onboarding {
                     Button("Şimdilik atla", action: skip)
@@ -73,14 +80,11 @@ struct InterestsView: View {
             .background(Palette.cream.ignoresSafeArea(edges: .bottom))
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if mode == .editing {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") { dismiss() }
-                }
-            }
+        .toolbar(mode == .tab ? .hidden : .automatic, for: .navigationBar)
+        .onAppear {
+            selection = model.preferences.interests
+            didSave = false
         }
-        .onAppear { selection = model.preferences.interests }
     }
 
     private func toggle(_ interest: Interest) {
@@ -93,8 +97,8 @@ struct InterestsView: View {
 
     private func save() {
         model.preferences.interests = selection
+        didSave = true
         onFinish()
-        if mode == .editing { dismiss() }
     }
 
     private func skip() {
