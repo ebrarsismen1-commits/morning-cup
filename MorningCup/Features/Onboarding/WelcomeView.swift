@@ -6,7 +6,7 @@ struct WelcomeView: View {
             VStack(spacing: 10) {
                 CupMark(size: 84)
                 Text("Morning Cup")
-                    .font(.display(40, relativeTo: .largeTitle))
+                    .font(.display(46, relativeTo: .largeTitle))
                 Text("We do the choosing.\nYou do the reading.")
                     .font(.ui(16, relativeTo: .callout))
                     .foregroundStyle(Palette.coffeeSecondary)
@@ -20,7 +20,7 @@ struct WelcomeView: View {
                 .mask(LinearGradient(colors: [.clear, .black, .black, .clear], startPoint: .top, endPoint: .bottom))
 
             Text("Her gün,\ngerçekten yeni bir şey\nöğrenmek için.")
-                .font(.display(26, relativeTo: .title2))
+                .font(.display(30, relativeTo: .title2))
                 .multilineTextAlignment(.center)
                 .padding(.bottom, 28)
 

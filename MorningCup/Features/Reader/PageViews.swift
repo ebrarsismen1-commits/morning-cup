@@ -11,7 +11,7 @@ struct StoryPageView: View {
             VStack(alignment: .leading, spacing: 12) {
                 KickerPill(text: "\(story.kind.label) · \(story.readingSeconds.readingDurationText)")
                 Text(story.title)
-                    .font(.display(34, relativeTo: .largeTitle))
+                    .font(.display(40, relativeTo: .largeTitle))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -91,7 +91,7 @@ struct TodayILearnedPageView: View {
             .padding(.top, 24)
 
             Text(til.title)
-                .font(.display(34, relativeTo: .largeTitle))
+                .font(.display(40, relativeTo: .largeTitle))
 
             Text(til.text)
                 .font(.ui(18, relativeTo: .body))
@@ -121,7 +121,7 @@ struct QuestionPageView: View {
                 .padding(.top, 24)
 
             Text(question.prompt)
-                .font(.display(32, relativeTo: .largeTitle))
+                .font(.display(38, relativeTo: .largeTitle))
                 .fixedSize(horizontal: false, vertical: true)
 
             if let detail = question.detail {

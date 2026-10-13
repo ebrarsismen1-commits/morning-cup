@@ -18,7 +18,7 @@ struct EndOfIssueView: View {
             CupMark(size: 120)
 
             Text("That’s it\nfor today.")
-                .font(.display(44, relativeTo: .largeTitle))
+                .font(.display(52, relativeTo: .largeTitle))
                 .multilineTextAlignment(.center)
                 .padding(.top, 16)
 
@@ -57,7 +57,7 @@ struct EndOfIssueView: View {
     private var learnedCard: some View {
         VStack(spacing: 14) {
             Text("Bugün yeni bir şey öğrendin mi?")
-                .font(.display(22, relativeTo: .title3))
+                .font(.display(26, relativeTo: .title3))
                 .multilineTextAlignment(.center)
             if let learned {
                 Text(learned ? "Harika, bunu duymak güzel." : "Teşekkürler, yarın daha iyisini hedefliyoruz.")
