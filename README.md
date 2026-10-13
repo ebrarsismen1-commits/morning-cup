@@ -7,7 +7,21 @@ Her gün ilgi alanlarına göre seçilmiş, 7–10 dakikada tamamlanan ve gerçe
 Platform: **iOS (SwiftUI, iOS 17+)**.
 
 - **Faz 1:** Welcome → Interests → Today’s Cup → Reader → End of Issue, elle hazırlanmış örnek sayıyla.
-- **Faz 2 (uygulama tarafı):** alt menü, Kaydedilenler (story ve derin okuma), “Daha fazla / Daha az buna benzer” geri bildirimi, Go Deeper ve cihazda ölçüm kaydı. Ortak havuz, editör onayı ve sunucuya bağlanma henüz yok.
+- **Faz 2 (uygulama tarafı):** alt menü, Kaydedilenler (story ve derin okuma), “Daha fazla / Daha az buna benzer” geri bildirimi, Go Deeper, cihazda ölçüm kaydı, ortak içerik havuzu ve kişisel sayı seçimi. Havuz şimdilik paketteki örnek dosyadan geliyor; sunucu ve editör paneli henüz yok.
+
+## Kişisel sayı nasıl seçilir?
+
+İçerik, ortak havuzda (`ContentPool.json`) bir kez hazırlanır. Her story'nin bir türü (önemli gelişme, sana göre, merak, kültür), konu etiketleri, kaynakları ve yayın durumu (`draft`, `approved`, `withdrawn`) vardır. Yalnızca editörün onayladığı (`approved`) içerik seçilebilir.
+
+`IssueComposer` sayıyı şu yerlere doldurur: 2 önemli gelişme, 1 sana göre, 1 merak, 1 kültür molası, Today I Learned ve günün sorusu. Her aday şöyle puanlanır:
+
+- İlgi alanıyla eşleşme (en çok “Sana göre” yerinde)
+- “Daha fazla / Daha az” geri bildirimlerinin etiket bazındaki toplamı
+- Güne bağlı içerik zamansız içerikten önce gelir; havuz yetersizse zamansız içerik boşluğu doldurur
+- Daha önce okunan story sona düşer
+- Sayıda zaten seçilmiş bir etiket puan kaybettirir (konu çeşitliliği)
+
+Puanı eşit adaylar, gün ve kimlikten üretilen sabit bir değerle sıralanır. Sayı ilk açılışta oluşturulup kaydedilir (`DailyIssueStore`) ve aynı gün tekrar açıldığında değişmez. Kayıt yalnızca kimlikleri tuttuğu için editörün düzeltmeleri açık sayılara da yansır, yayından kaldırılan story sayıdan çıkar. Bir yer için onaylı içerik yoksa sayı çıkarılmaz ve “Bugünün sayısı biraz gecikti” ekranı gösterilir.
 
 ## Geliştirme
 
@@ -22,14 +36,14 @@ xcodebuild test -project MorningCup.xcodeproj -scheme MorningCup -destination 'p
 ```
 MorningCup/
   App/            Uygulama girişi, kök gezinme, AppModel
-  Models/         Issue, Story, Interest
-  Data/           IssueProvider (paketten örnek sayı); ilerleme, kayıt, geri bildirim ve olay kaydı depoları
+  Models/         Issue, Story, ContentPool, Interest
+  Data/           İçerik havuzu, sayı seçimi (IssueComposer, IssueService), günlük kayıt; ilerleme, kayıt, geri bildirim ve olay depoları
   Features/       Onboarding, TodaysCup, Reader, GoDeeper, Saved, EndOfIssue
-  Resources/      SampleIssue.json, Assets, Fonts (Instrument Serif, Inter — OFL)
-MorningCupTests/  İlerleme kalıcılığı ve örnek sayı yapısı testleri
+  Resources/      ContentPool.json (örnek havuz), Assets, Fonts (Instrument Serif, Inter — OFL)
+MorningCupTests/  Seçim kuralları, havuz içeriği, günlük kayıt ve depo testleri
 ```
 
-Örnek sayıyı değiştirmek için `MorningCup/Resources/SampleIssue.json` dosyasını düzenle. Testler, sayının 5 ana story + 2 kısa bölüm yapısına, 7–10 dakika hedefine ve her story'nin kaynaklı olmasına uyduğunu kontrol eder.
+Örnek içeriği değiştirmek için `MorningCup/Resources/ContentPool.json` dosyasını düzenle. Testler, onaylı her story'nin kaynaklı olduğunu, etiketlerin ilgi alanlarıyla eşleştiğini ve her ilgi alanı birleşiminde bir hafta boyunca 7–10 dakikalık tam bir sayı çıkabildiğini kontrol eder.
 
 ## Belgeler
 
