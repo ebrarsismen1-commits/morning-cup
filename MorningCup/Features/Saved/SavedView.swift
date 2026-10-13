@@ -79,7 +79,7 @@ private struct SavedRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Kayıtlardan kaldır")
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 12)
     }
 }
 

@@ -53,7 +53,7 @@ struct DeepDiveContent: View {
     @State private var expanded: Set<String> = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 28) {
             PageArtwork(page: .story(story), cornerRadius: 18, symbolScale: 0.3)
                 .frame(height: 180)
 
@@ -63,9 +63,9 @@ struct DeepDiveContent: View {
                     .font(.display(38, relativeTo: .largeTitle))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(deepDive.intro)
-                    .font(.ui(16, relativeTo: .body))
+                    .font(.ui(17, relativeTo: .body))
                     .foregroundStyle(Palette.coffee.opacity(0.88))
-                    .lineSpacing(5)
+                    .lineSpacing(8)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -77,9 +77,9 @@ struct DeepDiveContent: View {
                         isExpanded: binding(for: section.title)
                     ) {
                         Text(section.body)
-                            .font(.ui(16, relativeTo: .body))
+                            .font(.ui(17, relativeTo: .body))
                             .foregroundStyle(Palette.coffee.opacity(0.88))
-                            .lineSpacing(5)
+                            .lineSpacing(8)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Divider().overlay(Palette.hairline)
@@ -135,7 +135,7 @@ private struct DisclosureRow<Content: View>: View {
                         .foregroundStyle(Palette.coffeeSecondary)
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 }
-                .padding(.vertical, 14)
+                .padding(.vertical, 18)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

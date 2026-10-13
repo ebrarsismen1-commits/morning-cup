@@ -6,11 +6,11 @@ struct StoryPageView: View {
     @State private var isShowingDeepDive = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: 32) {
             PageArtwork(page: .story(story), cornerRadius: 18, symbolScale: 0.3)
                 .frame(height: 200)
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 14) {
                 KickerPill(text: "\(story.kind.label) · \(story.readingSeconds.readingDurationText)")
                 Text(story.title)
                     .font(.display(40, relativeTo: .largeTitle))
@@ -90,13 +90,15 @@ private struct StorySection: View {
     let text: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 10) {
             Text(heading)
-                .font(.ui(15, weight: .semibold, relativeTo: .headline))
+                .font(.ui(13, weight: .semibold, relativeTo: .headline))
+                .tracking(0.5)
+                .foregroundStyle(Palette.rose)
             Text(text)
-                .font(.ui(16, relativeTo: .body))
+                .font(.ui(17, relativeTo: .body))
                 .foregroundStyle(Palette.coffee.opacity(0.88))
-                .lineSpacing(5)
+                .lineSpacing(8)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -151,7 +153,7 @@ struct TodayILearnedPageView: View {
 
             Text(til.text)
                 .font(.ui(18, relativeTo: .body))
-                .lineSpacing(6)
+                .lineSpacing(9)
                 .foregroundStyle(Palette.coffee.opacity(0.88))
                 .fixedSize(horizontal: false, vertical: true)
 
