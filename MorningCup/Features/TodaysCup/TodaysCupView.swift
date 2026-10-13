@@ -2,21 +2,27 @@ import SwiftUI
 
 struct TodaysCupView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
     @State private var isReading = false
 
     var body: some View {
         Group {
-            if let issue = model.issue {
+            switch model.issueState {
+            case .ready(let issue):
                 content(for: issue)
-            } else if let error = model.loadError {
-                ContentUnavailableView {
-                    Label("Sayı yüklenemedi", systemImage: "exclamationmark.triangle")
-                } description: {
-                    Text(error)
-                } actions: {
-                    Button("Tekrar dene") { model.retryLoading() }
-                }
-            } else {
+            case .delayed:
+                IssueStatusView(
+                    symbol: nil,
+                    title: "Bugünün sayısı\nbiraz gecikti.",
+                    message: "Bugün için onaylanmış içerikler henüz hazır değil. Hazır olduğunda sayın burada olacak."
+                ) { model.retryLoading() }
+            case .failed(let error):
+                IssueStatusView(
+                    symbol: "exclamationmark.triangle",
+                    title: "Sayı yüklenemedi.",
+                    message: error
+                ) { model.retryLoading() }
+            case .loading:
                 ProgressView()
             }
         }
@@ -24,6 +30,10 @@ struct TodaysCupView: View {
         .background(Palette.cream.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { model.loadTodaysIssueIfNeeded() }
+        .onChange(of: scenePhase) { _, phase in
+            // Uygulama gece açık kaldıysa yeni günün sayısına geçilir.
+            if phase == .active { model.loadTodaysIssueIfNeeded() }
+        }
     }
 
     private func content(for issue: Issue) -> some View {
@@ -143,7 +153,7 @@ struct TodaysCupView: View {
 
     private func primaryActionTitle(_ progress: IssueProgress, pageCount: Int) -> String {
         if progress.isCompleted { return "Tekrar oku" }
-        if progress.isStarted { return "Devam et · \(progress.currentPageIndex + 1)/\(pageCount)" }
+        if progress.isStarted { return "Devam et · \(min(progress.currentPageIndex + 1, pageCount))/\(pageCount)" }
         return "Sayıyı başlat"
     }
 }
@@ -194,4 +204,38 @@ private struct ContentRow: View {
     model.preferences.hasCompletedOnboarding = true
     return NavigationStack { TodaysCupView() }
         .environment(model)
+}
+
+/// Gecikme ve hata durumları: ne olduğunu açıkça söyler, tekrar denemeyi sunar.
+private struct IssueStatusView: View {
+    let symbol: String?
+    let title: String
+    let message: String
+    let onRetry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Spacer()
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 44, weight: .light))
+                    .foregroundStyle(Palette.rose)
+            } else {
+                CupMark(size: 110)
+            }
+            Text(title)
+                .font(.display(38, relativeTo: .largeTitle))
+                .multilineTextAlignment(.center)
+            Text(message)
+                .font(.ui(15, relativeTo: .subheadline))
+                .foregroundStyle(Palette.coffeeSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 36)
+            Spacer()
+            Button("Tekrar dene", action: onRetry)
+                .buttonStyle(.pill)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 16)
+        }
+    }
 }

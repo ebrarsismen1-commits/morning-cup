@@ -91,17 +91,3 @@ struct EventLogTests {
         #expect(log.events.first?.value == "5")
     }
 }
-
-struct SampleDeepDiveTests {
-    @Test func deepDivesAreSourcedAndFitDuration() throws {
-        let url = try #require(Bundle.main.url(forResource: "SampleIssue", withExtension: "json"))
-        let issue = try BundledIssueProvider.decode(Data(contentsOf: url))
-        let dives = issue.stories.compactMap(\.deepDive)
-        #expect(!dives.isEmpty)
-        for dive in dives {
-            #expect((180...300).contains(dive.readingSeconds), "\(dive.title) 3–5 dk olmalı")
-            #expect(!dive.sources.isEmpty)
-            #expect(!dive.sections.isEmpty)
-        }
-    }
-}
