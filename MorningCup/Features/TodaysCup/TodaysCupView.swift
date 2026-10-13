@@ -3,7 +3,6 @@ import SwiftUI
 struct TodaysCupView: View {
     @Environment(AppModel.self) private var model
     @State private var isReading = false
-    @State private var isEditingInterests = false
 
     var body: some View {
         Group {
@@ -24,11 +23,6 @@ struct TodaysCupView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.cream.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $isEditingInterests) {
-            NavigationStack { InterestsView(mode: .editing) }
-                .font(.ui(17))
-                .foregroundStyle(Palette.coffee)
-        }
         .onAppear { model.loadTodaysIssueIfNeeded() }
     }
 
@@ -109,15 +103,11 @@ struct TodaysCupView: View {
                     .tracking(1.5)
                     .foregroundStyle(Palette.coffeeSecondary)
                 Spacer()
-                Button {
-                    isEditingInterests = true
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 20, weight: .light))
-                        .foregroundStyle(Palette.rose)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("İlgi alanları")
+                Image(systemName: "sun.max")
+                    .font(.system(size: 22, weight: .light))
+                    .foregroundStyle(Palette.pink)
+                    .frame(width: 44, height: 44)
+                    .accessibilityHidden(true)
             }
             .padding(.top, 8)
 

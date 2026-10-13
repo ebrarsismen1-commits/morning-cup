@@ -3,6 +3,8 @@ import SwiftUI
 struct StoryPageView: View {
     let story: Story
 
+    @State private var isShowingDeepDive = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             PageArtwork(page: .story(story), cornerRadius: 18, symbolScale: 0.3)
@@ -22,7 +24,7 @@ struct StoryPageView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Kicker(text: "Akılda kalsın", color: Palette.sageDeep)
                 Text(story.keyIdea)
-                    .font(.displayItalic(21, relativeTo: .title3))
+                    .font(.displayItalic(24, relativeTo: .title3))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.leading, 16)
@@ -30,8 +32,56 @@ struct StoryPageView: View {
                 Rectangle().fill(Palette.sage).frame(width: 2)
             }
 
+            if let deepDive = story.deepDive {
+                GoDeeperCard(deepDive: deepDive) { isShowingDeepDive = true }
+            }
+
             SourcesList(sources: story.sources)
         }
+        .sheet(isPresented: $isShowingDeepDive) {
+            if let deepDive = story.deepDive {
+                DeepDiveView(story: story, deepDive: deepDive)
+            }
+        }
+    }
+}
+
+/// Ana okumayı bölmeden derin okumaya açılan giriş.
+private struct GoDeeperCard: View {
+    let deepDive: DeepDive
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: "water.waves")
+                    .font(.system(size: 20))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Palette.sageDeep))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Go Deeper")
+                        .font(.ui(12, weight: .medium, relativeTo: .caption))
+                        .tracking(1)
+                        .foregroundStyle(Palette.sageDeep)
+                    Text(deepDive.title)
+                        .font(.display(20, relativeTo: .headline))
+                        .foregroundStyle(Palette.coffee)
+                        .multilineTextAlignment(.leading)
+                    Text("\(deepDive.readingSeconds.readingDurationText) · isteğe bağlı")
+                        .font(.ui(12, relativeTo: .caption))
+                        .foregroundStyle(Palette.coffeeSecondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Palette.coffeeSecondary)
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.sage.opacity(0.3)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Derin okumayı açar; kapatınca okumaya kaldığın yerden devam edersin.")
     }
 }
 
@@ -55,6 +105,8 @@ private struct StorySection: View {
 struct SourcesList: View {
     let sources: [Source]
 
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Kicker(text: "Kaynaklar", color: Palette.coffeeSecondary)
@@ -74,6 +126,10 @@ struct SourcesList: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.beige.opacity(0.6)))
+        .environment(\.openURL, OpenURLAction { url in
+            model.events.track(.sourceOpened, issueID: model.issue?.id, value: url.absoluteString)
+            return .systemAction
+        })
     }
 }
 
@@ -151,7 +207,10 @@ struct QuestionPageView: View {
                     .foregroundStyle(Palette.sageDeep)
             } else if !question.options.isEmpty {
                 Button("Yanıtla") {
-                    if let pendingIndex { model.progress.recordAnswer(pendingIndex, for: issueID) }
+                    if let pendingIndex {
+                        model.progress.recordAnswer(pendingIndex, for: issueID)
+                        model.events.track(.questionAnswered, issueID: issueID, value: String(pendingIndex))
+                    }
                 }
                 .buttonStyle(.pill)
                 .disabled(pendingIndex == nil)

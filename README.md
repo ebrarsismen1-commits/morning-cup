@@ -4,7 +4,10 @@ Her gün ilgi alanlarına göre seçilmiş, 7–10 dakikada tamamlanan ve gerçe
 
 ## Durum
 
-Platform: **iOS (SwiftUI, iOS 17+)**. Faz 1 iskeleti hazır: Welcome → Interests → Today’s Cup → Reader → End of Issue, elle hazırlanmış örnek sayıyla.
+Platform: **iOS (SwiftUI, iOS 17+)**.
+
+- **Faz 1:** Welcome → Interests → Today’s Cup → Reader → End of Issue, elle hazırlanmış örnek sayıyla.
+- **Faz 2 (uygulama tarafı):** alt menü, Kaydedilenler (story ve derin okuma), “Daha fazla / Daha az buna benzer” geri bildirimi, Go Deeper ve cihazda ölçüm kaydı. Ortak havuz, editör onayı ve sunucuya bağlanma henüz yok.
 
 ## Geliştirme
 
@@ -20,9 +23,9 @@ xcodebuild test -project MorningCup.xcodeproj -scheme MorningCup -destination 'p
 MorningCup/
   App/            Uygulama girişi, kök gezinme, AppModel
   Models/         Issue, Story, Interest
-  Data/           IssueProvider (Faz 1: paketten örnek sayı), tercih ve okuma ilerlemesi depoları
-  Features/       Onboarding, TodaysCup, Reader, EndOfIssue
-  Resources/      SampleIssue.json, Assets
+  Data/           IssueProvider (paketten örnek sayı); ilerleme, kayıt, geri bildirim ve olay kaydı depoları
+  Features/       Onboarding, TodaysCup, Reader, GoDeeper, Saved, EndOfIssue
+  Resources/      SampleIssue.json, Assets, Fonts (Instrument Serif, Inter — OFL)
 MorningCupTests/  İlerleme kalıcılığı ve örnek sayı yapısı testleri
 ```
 
