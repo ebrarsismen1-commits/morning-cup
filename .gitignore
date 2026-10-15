@@ -12,3 +12,8 @@ MorningCup/Resources/Backend.plist
 # Supabase CLI
 supabase/.branches
 supabase/.temp
+
+# Taslak betiği: sanal ortam ve gizli anahtarlar
+scripts/.venv/
+scripts/.env
+scripts/drafts/
