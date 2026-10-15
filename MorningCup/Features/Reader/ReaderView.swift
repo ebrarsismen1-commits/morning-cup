@@ -1,0 +1,265 @@
+import SwiftUI
+
+/// Sayfa sayfa okuma: sağa dokununca ilerler, sol kenara dokununca geri gider.
+/// Konum her sayfa değişiminde kaydedilir; kapatıp açınca kaldığı yerden devam eder.
+struct ReaderView: View {
+    let issue: Issue
+
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var pageIndex = 0
+    @State private var isShowingEnd = false
+    @State private var sessionStart: Date?
+
+    private var pages: [IssuePage] { issue.pages }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+
+            if isShowingEnd {
+                EndOfIssueView(issue: issue) { dismiss() }
+                    .transition(.opacity)
+            } else {
+                GeometryReader { proxy in
+                    ScrollView {
+                        PageView(page: pages[pageIndex], issueID: issue.id)
+                            .padding(.horizontal, 26)
+                            .padding(.top, 16)
+                            .padding(.bottom, 48)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .id(pageIndex)
+                    .contentShape(Rectangle())
+                    .onTapGesture { location in
+                        if location.x < proxy.size.width * 0.3 { goBack() } else { goForward() }
+                    }
+                }
+                .transition(.opacity)
+
+                footer
+            }
+        }
+        .background(Palette.cream.ignoresSafeArea())
+        .animation(.easeInOut(duration: 0.2), value: pageIndex)
+        .animation(.easeInOut(duration: 0.2), value: isShowingEnd)
+        .onAppear {
+            if !model.progress.progress(for: issue.id).isStarted {
+                model.events.track(.issueStarted, issueID: issue.id)
+            }
+            model.progress.start(issue.id)
+            // Editör bir story'yi kaldırdıysa sayfa sayısı azalmış olabilir; konum sınırlandırılır.
+            pageIndex = min(model.progress.progress(for: issue.id).currentPageIndex, pages.count - 1)
+            trackPageView()
+            beginSession()
+        }
+        .onDisappear(perform: endSession)
+        .onChange(of: scenePhase) { _, phase in
+            phase == .active ? beginSession() : endSession()
+        }
+        .onChange(of: pageIndex) { _, newValue in
+            model.progress.setPage(newValue, of: pages.count, for: issue.id)
+            trackPageView()
+        }
+    }
+
+    private var header: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 4) {
+                ForEach(pages.indices, id: \.self) { index in
+                    Capsule()
+                        .fill(index <= pageIndex || isShowingEnd ? Palette.rose : Palette.hairline)
+                        .frame(height: 3)
+                }
+            }
+            HStack {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(Palette.coffee)
+                        .frame(width: 44, height: 36, alignment: .leading)
+                }
+                .accessibilityLabel("Today’s Cup’a dön")
+                Spacer()
+                Text(isShowingEnd ? "Sayının sonu" : "\(pageIndex + 1) / \(pages.count)")
+                    .font(.ui(13, relativeTo: .footnote).monospacedDigit())
+                    .foregroundStyle(Palette.coffeeSecondary)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+    }
+
+    private var footer: some View {
+        HStack(spacing: 4) {
+            if case .story(let story) = pages[pageIndex] {
+                StoryActions(story: story)
+            } else {
+                Button(action: goBack) {
+                    Label("Geri", systemImage: "chevron.left")
+                        .font(.ui(15, relativeTo: .subheadline))
+                }
+                .foregroundStyle(Palette.coffeeSecondary)
+            }
+
+            Spacer(minLength: 8)
+
+            Button(action: goForward) {
+                HStack(spacing: 6) {
+                    if pageIndex == pages.count - 1 {
+                        Text("Bitir")
+                    }
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 15, weight: .semibold))
+                }
+                .font(.ui(15, weight: .medium, relativeTo: .subheadline))
+                .foregroundStyle(.white)
+                .padding(.horizontal, pageIndex == pages.count - 1 ? 20 : 16)
+                .frame(height: 46)
+                .background(Capsule().fill(Palette.rose))
+            }
+            .accessibilityLabel(pageIndex == pages.count - 1 ? "Sayıyı bitir" : "Sonraki bölüm")
+        }
+        .padding(.horizontal, 18)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background(Palette.cream)
+        .overlay(alignment: .top) {
+            Rectangle().fill(Palette.hairline).frame(height: 1)
+        }
+    }
+
+    private func goForward() {
+        if pageIndex < pages.count - 1 {
+            pageIndex += 1
+        } else {
+            if !model.progress.progress(for: issue.id).isCompleted {
+                model.events.track(.issueCompleted, issueID: issue.id)
+            }
+            model.progress.complete(issue.id)
+            isShowingEnd = true
+        }
+    }
+
+    private func goBack() {
+        guard pageIndex > 0 else { return }
+        pageIndex -= 1
+    }
+
+    private func trackPageView() {
+        model.events.track(.pageViewed, issueID: issue.id, storyID: pages[pageIndex].id, value: String(pageIndex))
+        // Okunan story'ler sonraki sayılarda tekrar seçilmesin diye işaretlenir.
+        if case .story(let story) = pages[pageIndex] { model.markRead(story.id) }
+    }
+
+    /// Aktif ana okuma süresi: Reader ön plandayken geçen süre.
+    private func beginSession() {
+        if sessionStart == nil { sessionStart = .now }
+    }
+
+    private func endSession() {
+        guard let start = sessionStart else { return }
+        sessionStart = nil
+        let seconds = Int(Date.now.timeIntervalSince(start))
+        guard seconds > 0 else { return }
+        model.events.track(.readingSession, issueID: issue.id, value: String(seconds))
+    }
+}
+
+/// Story sayfasının alt eylemleri: kaydet, daha fazla/daha az buna benzer, paylaş.
+private struct StoryActions: View {
+    let story: Story
+
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let isSaved = model.saved.isSaved(story.id)
+        let signal = model.feedback.signal(for: story.id)
+
+        ActionButton(title: "Kaydet", symbol: isSaved ? "bookmark.fill" : "bookmark", isActive: isSaved) {
+            model.toggleSaved(story)
+        }
+        .accessibilityLabel(isSaved ? "Kayıtlardan kaldır" : "Kaydet")
+
+        ActionButton(title: "Daha fazla", symbol: signal == .more ? "hand.thumbsup.fill" : "hand.thumbsup", isActive: signal == .more) {
+            model.toggleFeedback(.more, for: story)
+        }
+        .accessibilityLabel("Daha fazla buna benzer")
+
+        ActionButton(title: "Daha az", symbol: signal == .less ? "hand.thumbsdown.fill" : "hand.thumbsdown", isActive: signal == .less) {
+            model.toggleFeedback(.less, for: story)
+        }
+        .accessibilityLabel("Daha az buna benzer")
+
+        if let url = story.sources.first?.url {
+            ShareLink(item: url, subject: Text(story.title), message: Text(story.title)) {
+                ActionLabel(title: "Paylaş", symbol: "square.and.arrow.up", isActive: false)
+            }
+        }
+    }
+}
+
+private struct ActionButton: View {
+    let title: String
+    let symbol: String
+    let isActive: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ActionLabel(title: title, symbol: symbol, isActive: isActive)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .sensoryFeedback(.selection, trigger: isActive)
+    }
+}
+
+private struct ActionLabel: View {
+    let title: String
+    let symbol: String
+    let isActive: Bool
+
+    var body: some View {
+        VStack(spacing: 3) {
+            Image(systemName: symbol)
+                .font(.system(size: 18))
+                .frame(height: 22)
+            Text(title)
+                .font(.ui(10, relativeTo: .caption2))
+                .lineLimit(1)
+        }
+        .foregroundStyle(isActive ? Palette.rose : Palette.coffeeSecondary)
+        .frame(width: 58, height: 46)
+        .contentShape(Rectangle())
+    }
+}
+
+private struct PageView: View {
+    let page: IssuePage
+    let issueID: String
+
+    var body: some View {
+        switch page {
+        case .story(let story): StoryPageView(story: story)
+        case .todayILearned(let til): TodayILearnedPageView(til: til)
+        case .question(let question): QuestionPageView(question: question, issueID: issueID)
+        }
+    }
+}
+
+#Preview {
+    @Previewable @State var model = AppModel()
+    Group {
+        if let issue = model.issue {
+            ReaderView(issue: issue)
+        } else {
+            ProgressView()
+        }
+    }
+    .environment(model)
+    .task { model.loadTodaysIssueIfNeeded() }
+}

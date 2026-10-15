@@ -1,0 +1,19 @@
+.DS_Store
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+.swiftpm/
+
+# Sunucu ayarı geliştiriciye özeldir; örnek: supabase/Backend.example.plist
+MorningCup/Resources/Backend.plist
+
+# Supabase CLI
+supabase/.branches
+supabase/.temp
+
+# Taslak betiği: sanal ortam ve gizli anahtarlar
+scripts/.venv/
+scripts/.env
+scripts/drafts/
