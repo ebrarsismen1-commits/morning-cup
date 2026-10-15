@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Morning Cup is a personal daily reading issue (7–10 minutes) for iOS 17+, built with SwiftUI. The README and user-facing copy are in Turkish. Scope and delivery order live in `docs/mvp-scope.md`.
+
+## Commands
+
+```bash
+# Build
+xcodebuild -project MorningCup.xcodeproj -scheme MorningCup -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath build build
+
+# All tests
+xcodebuild test -project MorningCup.xcodeproj -scheme MorningCup -destination 'platform=iOS Simulator,name=iPhone 17'
+
+# Single test class / method
+xcodebuild test -project MorningCup.xcodeproj -scheme MorningCup -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:MorningCupTests/IssueComposerTests
+
+# Supabase (needs Docker)
+supabase start -x studio,logflare,vector,imgproxy,edge-runtime,storage-api,realtime,mailpit,supavisor,postgres-meta
+supabase test db
+
+# Regenerate seed after editing MorningCup/Resources/ContentPool.json
+python3 scripts/generate_seed.py > supabase/seed.sql
+```
+
+The Xcode project uses folder synchronization: files added under `MorningCup/` are compiled automatically, so do not edit `project.pbxproj` to add sources. `build/` is the local derived-data directory.
+
+## Architecture
+
+**Content flow.** Content is authored once into a shared pool (`ContentPool`: stories typed as major / for-you / curiosity / culture, plus Today I Learned and daily questions, each with topic tags, sources and a status of `draft`, `approved` or `withdrawn`). Only `approved` content may ever be selected. `ContentPoolProvider` supplies the pool from Supabase (`get_daily_pool(p_day)` RPC) with a per-day on-device cache for offline use; without a backend config (and in tests) the bundled `Resources/ContentPool.json` is used.
+
+**Issue selection.** `IssueComposer` (pure, deterministic) fills a fixed layout (2 major, 1 for-you, 1 curiosity, 1 culture, TIL, question) by scoring candidates on interest match, accumulated more/less-like-this feedback per tag, day-bound vs. evergreen, already-read demotion and tag diversity; ties break on a stable day+id hash. `IssueService` orchestrates it, and `DailyIssueStore` persists the day's issue as story **ids only** so editor corrections and withdrawals propagate into already-composed issues. If a slot has no approved content, no issue is produced and the "delayed" screen is shown. Changes to scoring must keep `IssueComposerTests` and `ContentPoolTests` passing; the latter asserts every approved story is sourced and that every interest combination can yield a full 7–10 minute issue for a week.
+
+**Local state.** `AppModel` (App/) is the root observable object wiring the stores in `Data/` (preferences, reading progress, saved, feedback, event log). `EventLog` queues analytics events on-device and flushes them in batches via the `record_events` RPC, deduplicated and retried when offline.
+
+**Backend (`supabase/`).** `Backend/SupabaseClient.swift` talks to Supabase using an anonymous session stored in the Keychain. The backend is optional at runtime: it is enabled only if `MorningCup/Resources/Backend.plist` exists (gitignored; copy `supabase/Backend.example.plist` and fill in `API_URL` / `PUBLISHABLE_KEY` from `supabase start`). Without it the app runs on the bundled pool and on-device events. Authorization is enforced in SQL (`migrations/`, tested in `supabase/tests/database`): readers see only approved, published content; only users in `editors` can approve or edit approved rows; the AI-draft service account can insert drafts but not approve; stories without sources cannot be approved; there are no deletes, only `withdrawn`. Events are write-only for users; analytics read from the `analytics.*` views.
+
+**UI.** `Features/` holds one folder per flow (Onboarding → TodaysCup → Reader → EndOfIssue, plus GoDeeper and Saved). Shared theme, components and font registration are in `Shared/`; fonts (Instrument Serif, Inter) are bundled.
