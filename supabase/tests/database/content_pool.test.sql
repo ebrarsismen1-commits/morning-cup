@@ -1,5 +1,5 @@
 begin;
-select plan(27);
+select plan(30);
 
 -- Test kullanıcıları: bir okuyucu, bir başka okuyucu ve bir editör.
 insert into auth.users (id, email) values
@@ -13,6 +13,15 @@ insert into public.stories (id, kind, title, what_happened, context, why_it_matt
 values
   ('test-today', 'development', 'Bugün', '-', '-', '-', '-', '[{"title":"K","url":"https://example.org"}]', '{world}', 90, 'approved', public.istanbul_today()),
   ('test-tomorrow', 'development', 'Yarın', '-', '-', '-', '-', '[{"title":"K","url":"https://example.org"}]', '{world}', 90, 'approved', public.istanbul_today() + 1);
+
+-- ---------------------------------------------------------------- API yüzeyi
+select is(
+  (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.prosecdef),
+  0, 'API''ye açık public şemasında security definer fonksiyon yok'
+);
+select ok(not has_function_privilege('anon', 'private.record_events(jsonb)', 'EXECUTE'), 'Oturumsuz kullanıcı olay kaydını doğrudan çalıştıramaz');
+select ok(not has_schema_privilege('anon', 'private', 'USAGE'), 'Oturumsuz kullanıcı private şemasına erişemez');
 
 -- ---------------------------------------------------------------- Okuyucu
 set local role authenticated;
