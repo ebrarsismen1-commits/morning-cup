@@ -60,6 +60,18 @@ final class SavedStore {
         return true
     }
 
+    /// Kaydetmek, "daha fazla"dan daha zayıf bir ilgi işaretidir: etiket başına yarım ağırlık,
+    /// geri bildirimdeki gibi zamanla azalır.
+    var tagAffinity: [String: Double] {
+        let now = now()
+        return items.reduce(into: [:]) { result, item in
+            let weight = 0.5 * FeedbackStore.decay(since: item.savedAt, now: now)
+            for tag in Set(item.story.tags) {
+                result[tag, default: 0] += weight
+            }
+        }
+    }
+
     func remove(_ id: String) {
         items.removeAll { $0.id == id }
     }

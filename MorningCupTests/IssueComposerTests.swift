@@ -16,7 +16,7 @@ private func entry(
         status: status,
         isEvergreen: evergreen,
         story: Story(
-            id: id, kind: kind, title: title ?? id, whatHappened: "", context: "", whyItMatters: "", keyIdea: "",
+            id: id, kind: kind, title: title ?? id, whatHappened: "Ne oldu.", context: "Bağlam.", whyItMatters: "Neden önemli.", keyIdea: "Fikir.",
             sources: [Source(title: "Kaynak", url: URL(string: "https://example.org")!)],
             tags: tags, readingSeconds: 90, imageName: nil, deepDive: nil
         )
@@ -25,7 +25,7 @@ private func entry(
 
 private let til = PoolTodayILearned(
     id: "til", status: .approved, isEvergreen: true,
-    item: TodayILearned(title: "Kısa bilgi", text: "", source: Source(title: "Kaynak", url: URL(string: "https://example.org")!), readingSeconds: 20)
+    item: TodayILearned(title: "Kısa bilgi", text: "Metin.", source: Source(title: "Kaynak", url: URL(string: "https://example.org")!), readingSeconds: 20)
 )
 private let question = QuestionTemplate(id: "q", status: .approved, prompt: "Soru?", detail: nil, readingSeconds: 40)
 

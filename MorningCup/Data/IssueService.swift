@@ -12,7 +12,7 @@ struct IssueService {
     let store: DailyIssueStore
     var composer = IssueComposer()
 
-    func todaysIssue(on date: Date, interests: Set<Interest>, tagAffinity: [String: Int]) async throws -> IssueAvailability {
+    func todaysIssue(on date: Date, interests: Set<Interest>, tagAffinity: [String: Double]) async throws -> IssueAvailability {
         let day = IssueDay(date)
         let pool = try await poolProvider.pool(for: day)
 
