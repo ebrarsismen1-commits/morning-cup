@@ -72,6 +72,49 @@ struct FeedbackStoreTests {
         let reopened = FeedbackStore(defaults: defaults)
         #expect(reopened.tagAffinity == ["space": 2, "science": 1, "economy": -1])
     }
+
+    @Test func oldFeedbackFadesWithHalfLife() {
+        var clock = Date(timeIntervalSince1970: 1_790_000_000)
+        let store = FeedbackStore(defaults: makeDefaults(), now: { clock })
+        store.toggle(.more, for: makeStory(id: "a", tags: ["space"]))
+        clock = clock.addingTimeInterval(FeedbackStore.halfLifeDays * 86_400)
+        store.toggle(.less, for: makeStory(id: "b", tags: ["economy"]))
+
+        let affinity = store.tagAffinity
+        #expect(abs((affinity["space"] ?? 0) - 0.5) < 0.000_1)
+        #expect(affinity["economy"] == -1)
+    }
+
+    @Test func feedbackWeightIsStableWithinADay() {
+        let morning = Date(timeIntervalSince1970: 1_790_000_000)
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: morning)
+        #expect(FeedbackStore.decay(since: start, now: start.addingTimeInterval(86_399)) == 1)
+    }
+}
+
+struct SavedAffinityTests {
+    @Test func savedStoriesCountAsWeakInterest() {
+        let store = SavedStore(defaults: makeDefaults())
+        store.toggle(makeStory(id: "a", tags: ["science"]))
+        store.toggle(makeStory(id: "a", tags: ["science"]), kind: .deepDive)
+        #expect(store.tagAffinity == ["science": 1])
+    }
+
+    @Test func appModelCombinesFeedbackAndSaved() {
+        let model = AppModel(
+            saved: SavedStore(defaults: makeDefaults()),
+            feedback: FeedbackStore(defaults: makeDefaults()),
+            widget: NoWidget()
+        )
+        model.feedback.toggle(.less, for: makeStory(id: "a", tags: ["economy"]))
+        model.saved.toggle(makeStory(id: "b", tags: ["economy", "science"]))
+        #expect(model.tagAffinity == ["economy": -0.5, "science": 0.5])
+    }
+}
+
+struct NoWidget: WidgetPublishing {
+    func publish(_ snapshot: WidgetSnapshot) {}
 }
 
 struct EventLogTests {

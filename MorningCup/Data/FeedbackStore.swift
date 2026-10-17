@@ -51,12 +51,24 @@ final class FeedbackStore {
     }
 
     /// Etiket başına net eğilim: pozitif daha çok, negatif daha az istenen konular.
-    var tagAffinity: [String: Int] {
-        entries.values.reduce(into: [:]) { result, entry in
+    /// Eski geri bildirimler zamanla azalır (bkz. `decay`); okurun güncel ilgisi öne çıkar.
+    var tagAffinity: [String: Double] {
+        let now = now()
+        return entries.values.reduce(into: [:]) { result, entry in
+            let weight = Double(entry.signal.weight) * Self.decay(since: entry.recordedAt, now: now)
             for tag in entry.tags {
-                result[tag, default: 0] += entry.signal.weight
+                result[tag, default: 0] += weight
             }
         }
+    }
+
+    /// Bu kadar gün önceki sinyal yarı ağırlıkla sayılır.
+    static let halfLifeDays = 60.0
+
+    /// Tam gün sayısına göre azalma: aynı gün içinde ağırlık değişmez, böylece seçim gün boyunca sabit kalır.
+    static func decay(since date: Date, now: Date, calendar: Calendar = .current) -> Double {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
+        return pow(0.5, Double(max(days, 0)) / halfLifeDays)
     }
 
     private func persist() {

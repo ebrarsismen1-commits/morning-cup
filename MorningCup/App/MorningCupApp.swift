@@ -18,7 +18,9 @@ struct MorningCupApp: App {
             // Öne gelince önceki oturumdan kalanlar, arka plana geçerken yenileri gönderilir.
             switch phase {
             case .active: model.flushEvents()
-            case .background: model.flushEvents(inBackground: true)
+            case .background:
+                model.flushEvents(inBackground: true)
+                model.updateWidget()
             default: break
             }
         }
