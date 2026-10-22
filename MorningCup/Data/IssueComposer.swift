@@ -14,7 +14,8 @@ struct IssueRecord: Codable, Equatable {
 struct SelectionContext {
     var day: IssueDay
     var interests: Set<Interest> = []
-    var tagAffinity: [String: Int] = [:]
+    /// Etiket başına okur eğilimi: geri bildirimler ve kayıtlar (bkz. `AppModel.tagAffinity`).
+    var tagAffinity: [String: Double] = [:]
     var readStoryIDs: Set<String> = []
 }
 
@@ -44,7 +45,8 @@ struct IssueComposer {
     var now: () -> Date = Date.init
 
     func compose(from pool: ContentPool, context: SelectionContext) -> CompositionResult {
-        let approved = pool.stories.filter { $0.status == .approved }
+        // Onaylı olsa da kalite kontrolünden geçmeyen (ör. kaynağı bozuk) içerik okura seçilmez.
+        let approved = pool.stories.filter(ContentQuality.isPublishable)
         var selected: [PoolStory] = []
         var missing: [String] = []
 
@@ -63,7 +65,7 @@ struct IssueComposer {
             }
         }
 
-        let til = pick(pool.todayILearned.filter { $0.status == .approved }, day: context.day) { $0.id } freshness: { $0.isEvergreen ? 0 : 1 }
+        let til = pick(pool.todayILearned.filter(ContentQuality.isPublishable), day: context.day) { $0.id } freshness: { $0.isEvergreen ? 0 : 1 }
         let question = pick(pool.questions.filter { $0.status == .approved }, day: context.day) { $0.id } freshness: { _ in 0 }
         if til == nil { missing.append("Today I Learned") }
         if question == nil { missing.append("Günün sorusu") }
@@ -115,7 +117,7 @@ struct IssueComposer {
 
         var score = Double(min(tags.intersection(interestTags).count, 2)) * slot.interestWeight
         let affinity = tags.reduce(0) { $0 + (context.tagAffinity[$1] ?? 0) }
-        score += Double(min(max(affinity, -3), 3))
+        score += min(max(affinity, -3), 3)
         score += entry.isEvergreen ? 0 : 1
         if context.readStoryIDs.contains(entry.id) { score -= 10 }
         score -= 1.5 * Double(tags.intersection(selectedTags).count)

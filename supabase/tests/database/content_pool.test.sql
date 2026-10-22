@@ -1,5 +1,5 @@
 begin;
-select plan(30);
+select plan(35);
 
 -- Test kullanıcıları: bir okuyucu, bir başka okuyucu ve bir editör.
 insert into auth.users (id, email) values
@@ -97,8 +97,8 @@ set local role service_role;
 set local request.jwt.claims = '{"role":"service_role"}';
 
 select lives_ok(
-  $$ insert into public.stories (id, kind, title, what_happened, context, why_it_matters, key_idea, sources, reading_seconds, publish_on, ai_drafted)
-     values ('ai-draft', 'development', 'Taslak', '-', '-', '-', '-', '[{"title":"K","url":"https://example.org"}]', 90, public.istanbul_today(), true) $$,
+  $$ insert into public.stories (id, kind, title, what_happened, context, why_it_matters, key_idea, sources, tags, reading_seconds, publish_on, ai_drafted)
+     values ('ai-draft', 'development', 'Taslak', '-', '-', '-', '-', '[{"title":"K","url":"https://example.org"}]', '{world}', 90, public.istanbul_today(), true) $$,
   'Servis hesabı taslak ekleyebilir'
 );
 select throws_ok(
@@ -130,6 +130,30 @@ select is(
 select throws_ok(
   $$ update public.stories set status = 'approved', sources = '[]' where id = 'draft-example' $$,
   '23514', null, 'Kaynaksız story onaylanamaz'
+);
+
+-- Kalite kontrolü: eksik içerik taslak olarak kalabilir ama onaylanamaz.
+insert into public.stories (id, kind, title, what_happened, context, why_it_matters, key_idea, sources, tags, reading_seconds, is_evergreen)
+values ('quality-draft', 'curiosity', 'Eksik', '   ', '-', '-', '-', '[{"title":"K","url":"https://example.org"}]', '{science}', 60, true);
+select ok(exists (select 1 from public.stories where id = 'quality-draft'), 'Eksik story taslak olarak kaydedilebilir');
+select throws_ok(
+  $$ update public.stories set status = 'approved' where id = 'quality-draft' $$,
+  '23514', null, 'Boş bölümü olan story onaylanamaz'
+);
+select throws_ok(
+  $$ update public.stories set status = 'approved', what_happened = 'Metin', sources = '[{"title":"K","url":"javascript:alert(1)"}]'
+     where id = 'quality-draft' $$,
+  '23514', null, 'Web dışı kaynakla story onaylanamaz'
+);
+select throws_ok(
+  $$ update public.stories set status = 'approved', what_happened = 'Metin', deep_dive = '{"title":"D","intro":"-","sections":[],"sources":[],"readingSeconds":200}'
+     where id = 'quality-draft' $$,
+  '23514', null, 'Kaynaksız derin okumayla story onaylanamaz'
+);
+select throws_ok(
+  $$ insert into public.today_i_learned (id, title, body, source, reading_seconds, is_evergreen, status)
+     values ('quality-til', 'Kısa bilgi', '', '{"title":"K","url":"https://example.org"}', 20, true, 'approved') $$,
+  '23514', null, 'Metni boş kısa bilgi onaylanamaz'
 );
 
 select * from finish();

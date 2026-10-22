@@ -49,6 +49,7 @@ struct ReaderView: View {
                 model.events.track(.issueStarted, issueID: issue.id)
             }
             model.progress.start(issue.id)
+            model.updateWidget()
             // Editör bir story'yi kaldırdıysa sayfa sayısı azalmış olabilir; konum sınırlandırılır.
             pageIndex = min(model.progress.progress(for: issue.id).currentPageIndex, pages.count - 1)
             trackPageView()
@@ -60,6 +61,7 @@ struct ReaderView: View {
         }
         .onChange(of: pageIndex) { _, newValue in
             model.progress.setPage(newValue, of: pages.count, for: issue.id)
+            model.updateWidget()
             trackPageView()
         }
     }
@@ -140,6 +142,7 @@ struct ReaderView: View {
                 model.events.track(.issueCompleted, issueID: issue.id)
             }
             model.progress.complete(issue.id)
+            model.updateWidget()
             isShowingEnd = true
         }
     }
