@@ -6,9 +6,7 @@ struct RootView: View {
     var body: some View {
         Group {
             if model.preferences.hasCompletedOnboarding {
-                NavigationStack {
-                    TodaysCupView()
-                }
+                MainTabView()
             } else {
                 OnboardingFlow()
             }
@@ -17,6 +15,39 @@ struct RootView: View {
         .foregroundStyle(Palette.coffee)
         .tint(Palette.rose)
         .animation(.default, value: model.preferences.hasCompletedOnboarding)
+    }
+}
+
+/// Alt menü: yalnızca ana işlevler.
+struct MainTabView: View {
+    enum Tab: Hashable {
+        case today
+        case saved
+        case interests
+    }
+
+    @State private var selection: Tab = .today
+
+    var body: some View {
+        TabView(selection: $selection) {
+            NavigationStack {
+                TodaysCupView()
+            }
+            .tabItem { Label("Bugün", systemImage: "house") }
+            .tag(Tab.today)
+
+            NavigationStack {
+                SavedView { selection = .today }
+            }
+            .tabItem { Label("Kaydedilenler", systemImage: "bookmark") }
+            .tag(Tab.saved)
+
+            NavigationStack {
+                InterestsView(mode: .tab)
+            }
+            .tabItem { Label("İlgi alanları", systemImage: "square.grid.2x2") }
+            .tag(Tab.interests)
+        }
     }
 }
 

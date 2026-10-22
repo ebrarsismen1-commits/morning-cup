@@ -22,7 +22,8 @@
         "economy"
       ],
       "readingSeconds": 90,
-      "imageName": null
+      "imageName": null,
+      "deepDive": null
     },
     {
       "id": "warming-1-5",
@@ -47,7 +48,8 @@
         "science"
       ],
       "readingSeconds": 90,
-      "imageName": null
+      "imageName": null,
+      "deepDive": null
     },
     {
       "id": "voyager-1",
@@ -72,7 +74,40 @@
         "science"
       ],
       "readingSeconds": 90,
-      "imageName": null
+      "imageName": null,
+      "deepDive": {
+        "title": "Yıldızlararası uzayın sınırında ne var?",
+        "intro": "Güneş, güneş rüzgârı denen yüklü parçacık akışıyla çevresinde heliosfer adı verilen dev bir kabarcık oluşturur. Voyager 1 bu kabarcığın dış sınırı olan heliopozu 2012'de, ikiz aracı Voyager 2 ise 2018'de geçti. İnsan yapımı hiçbir cisim bu sınırın ötesinden ölçüm göndermemişti.",
+        "sections": [
+          {
+            "title": "Konunun arka planı",
+            "body": "İki Voyager aracı 1977'de, dış gezegenlerin ancak yaklaşık 175 yılda bir yakalanan bir dizilişinden yararlanmak için fırlatıldı. Bu sayede Voyager 2, Jüpiter, Satürn, Uranüs ve Neptün'ü ziyaret eden tek araç oldu. Voyager 1 ise Satürn'ün uydusu Titan'ı yakından inceledikten sonra gezegenlerin dolandığı düzlemin dışına yöneldi. Her iki araç da Dünya'dan sesler, müzik ve görüntüler içeren altın kaplama bir plak taşıyor."
+          },
+          {
+            "title": "Günlük hayattaki karşılığı",
+            "body": "Araçlar enerjilerini güneş panellerinden değil, plütonyum-238'in bozunmasıyla ısınan bir radyoizotop jeneratöründen alıyor; bu güç her yıl birkaç watt azalıyor. Verici yaklaşık 23 watt gücünde, yani bir buzdolabı ampulüne yakın. Bu kadar zayıf bir sinyal, NASA'nın Kaliforniya, Madrid ve Canberra'daki 70 metrelik antenlerinden oluşan Derin Uzay Ağı sayesinde hâlâ alınabiliyor."
+          },
+          {
+            "title": "Açık sorular",
+            "body": "Heliosferin şekli hâlâ tartışılıyor: Bir kuyruklu yıldız gibi uzun bir kuyruğu mu var, yoksa daha yuvarlak mı? Voyager'lar bu soruya iki farklı noktadan doğrudan ölçüm sağlayan tek kaynak. Güç azaldıkça mühendisler aletleri tek tek kapatıyor; 2030'lara doğru bilimsel ölçümlerin tamamen durması bekleniyor."
+          }
+        ],
+        "sources": [
+          {
+            "title": "NASA JPL — Voyager",
+            "url": "https://voyager.jpl.nasa.gov"
+          },
+          {
+            "title": "Wikipedia — Heliosphere",
+            "url": "https://en.wikipedia.org/wiki/Heliosphere"
+          },
+          {
+            "title": "Wikipedia — Voyager Golden Record",
+            "url": "https://en.wikipedia.org/wiki/Voyager_Golden_Record"
+          }
+        ],
+        "readingSeconds": 210
+      }
     },
     {
       "id": "octopus-hearts",
@@ -92,7 +127,8 @@
         "science"
       ],
       "readingSeconds": 60,
-      "imageName": null
+      "imageName": null,
+      "deepDive": null
     },
     {
       "id": "gobeklitepe",
@@ -117,7 +153,36 @@
         "arts"
       ],
       "readingSeconds": 90,
-      "imageName": null
+      "imageName": null,
+      "deepDive": {
+        "title": "Göbeklitepe'yi kim, neden inşa etti?",
+        "intro": "Göbeklitepe, Şanlıurfa'nın kuzeydoğusunda, Çanak Çömleksiz Neolitik döneme ait bir yerleşim. Sistematik kazılar 1995'te arkeolog Klaus Schmidt'in öncülüğünde başladı. Bazıları 5 metreyi aşan T biçimli dikilitaşlar tilki, yaban domuzu, yılan, akbaba ve akrep kabartmalarıyla süslü; bazılarında kollar ve eller oyulmuş, yani taşlar insan figürlerini temsil ediyor olabilir.",
+        "sections": [
+          {
+            "title": "Konunun arka planı",
+            "body": "Schmidt, alanda konut bulunmadığını düşünerek Göbeklitepe'yi avcı-toplayıcıların bir araya geldiği bir tören merkezi, yani bir 'tapınak' olarak yorumladı. Sonraki yıllarda yapılan çalışmalar ise yağmur suyu toplama sistemleri ve gündelik yaşam izleri buldu. Bu bulgular, alanın yalnızca bir tapınak değil, insanların yaşadığı bir yer de olabileceğini düşündürüyor."
+          },
+          {
+            "title": "Günlük hayattaki karşılığı",
+            "body": "Göbeklitepe'ye yakın Karacadağ çevresi, genetik çalışmalara göre siyez (einkorn) buğdayının evcilleştirildiği yerlerden biri. Yani bugün sofralarımızdaki tahılın hikâyesi kısmen bu bölgede başlıyor. Çevredeki Karahantepe gibi benzer alanlar da 'Taş Tepeler' adıyla birlikte araştırılıyor."
+          },
+          {
+            "title": "Açık sorular",
+            "body": "Yapıların neden toprakla dolduğu tartışmalı: Schmidt bilinçli olarak gömüldüklerini düşünüyordu, bazı yeni çalışmalar ise dolgunun yamaçtan kayma gibi doğal süreçlerle de oluşmuş olabileceğini öne sürüyor. Hayvan figürlerinin ne anlama geldiği de hâlâ bilinmiyor."
+          }
+        ],
+        "sources": [
+          {
+            "title": "Wikipedia — Taş Tepeler",
+            "url": "https://en.wikipedia.org/wiki/Ta%C5%9F_Tepeler"
+          },
+          {
+            "title": "Wikipedia — Einkorn wheat",
+            "url": "https://en.wikipedia.org/wiki/Einkorn_wheat"
+          }
+        ],
+        "readingSeconds": 210
+      }
     }
   ],
   "todayILearned": {

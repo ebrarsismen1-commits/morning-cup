@@ -79,7 +79,10 @@ struct EndOfIssueView: View {
     }
 
     private func answerButton(_ title: String, value: Bool) -> some View {
-        Button(title) { model.progress.recordLearned(value, for: issue.id) }
+        Button(title) {
+            model.progress.recordLearned(value, for: issue.id)
+            model.events.track(.learnedAnswered, issueID: issue.id, value: String(value))
+        }
             .font(.ui(15, weight: .medium, relativeTo: .subheadline))
             .foregroundStyle(Palette.rose)
             .padding(.horizontal, 22)

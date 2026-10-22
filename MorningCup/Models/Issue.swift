@@ -72,6 +72,22 @@ struct Story: Codable, Identifiable, Hashable {
     let readingSeconds: Int
     /// Editoryal illüstrasyonun asset adı; yoksa yer tutucu gösterilir.
     let imageName: String?
+    /// Önceden hazırlanmış ve onaylanmış derin okuma; yalnızca seçili story'lerde bulunur.
+    let deepDive: DeepDive?
+}
+
+/// 3–5 dakikalık isteğe bağlı derin okuma. Ana okuma süresine dahil değildir.
+struct DeepDive: Codable, Hashable {
+    let title: String
+    let intro: String
+    let sections: [DeepDiveSection]
+    let sources: [Source]
+    let readingSeconds: Int
+}
+
+struct DeepDiveSection: Codable, Hashable {
+    let title: String
+    let body: String
 }
 
 enum StoryKind: String, Codable, Hashable {
