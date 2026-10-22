@@ -26,6 +26,7 @@ struct MainTabView: View {
         case interests
     }
 
+    @Environment(AppModel.self) private var model
     @State private var selection: Tab = .today
 
     var body: some View {
@@ -47,6 +48,10 @@ struct MainTabView: View {
             }
             .tabItem { Label("İlgi alanları", systemImage: "square.grid.2x2") }
             .tag(Tab.interests)
+        }
+        .onOpenURL { url in
+            selection = .today
+            model.handle(url)
         }
     }
 }
