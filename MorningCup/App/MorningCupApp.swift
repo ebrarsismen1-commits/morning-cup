@@ -17,10 +17,13 @@ struct MorningCupApp: App {
         .onChange(of: scenePhase) { _, phase in
             // Öne gelince önceki oturumdan kalanlar, arka plana geçerken yenileri gönderilir.
             switch phase {
-            case .active: model.flushEvents()
+            case .active:
+                model.flushEvents()
+                Task { await model.syncAccount() }
             case .background:
                 model.flushEvents(inBackground: true)
                 model.updateWidget()
+                Task { await model.syncAccount() }
             default: break
             }
         }

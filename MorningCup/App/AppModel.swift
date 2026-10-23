@@ -12,6 +12,15 @@ final class AppModel {
         case failed(String)
     }
 
+    enum AccountState: Equatable {
+        /// Sunucu ayarı yok; hesap özelliği kullanılamaz.
+        case unavailable
+        /// Anonim okur; veriler yalnızca bu cihazda.
+        case signedOut
+        /// Apple ile giriş yapıldı; veriler hesapla eşitlenir.
+        case signedIn
+    }
+
     let preferences: PreferencesStore
     let progress: ReadingProgressStore
     let saved: SavedStore
@@ -23,7 +32,12 @@ final class AppModel {
     let events: any EventTracking
     private let widget: any WidgetPublishing
     private let poolProvider: any ContentPoolProvider
+    private let accountBackend: (any AccountBackend)?
     private let now: () -> Date
+
+    private(set) var account: AccountState
+    private(set) var lastSyncedAt: Date?
+    private(set) var isSyncing = false
 
     private(set) var issueState: IssueState = .loading {
         didSet { updateWidget() }
@@ -50,6 +64,7 @@ final class AppModel {
         events: any EventTracking = LocalEventLog(),
         widget: any WidgetPublishing = WidgetCenterPublisher(),
         poolProvider: any ContentPoolProvider = BundledContentPoolProvider(),
+        accountBackend: (any AccountBackend)? = nil,
         now: @escaping () -> Date = Date.init
     ) {
         self.preferences = preferences
@@ -63,7 +78,9 @@ final class AppModel {
         self.events = events
         self.widget = widget
         self.poolProvider = poolProvider
+        self.accountBackend = accountBackend
         self.now = now
+        account = Self.accountState(for: accountBackend)
     }
 
     /// Sunucu ayarı (`Backend.plist`) varsa havuz Supabase'den gelir ve olaylar oraya gönderilir;
@@ -77,7 +94,8 @@ final class AppModel {
             let client = SupabaseClient(config: config)
             model = AppModel(
                 events: SyncingEventTracker(local: LocalEventLog(), uploader: client),
-                poolProvider: RemoteContentPoolProvider(client: client)
+                poolProvider: RemoteContentPoolProvider(client: client),
+                accountBackend: client
             )
         } else {
             model = AppModel()
@@ -166,6 +184,117 @@ final class AppModel {
             await syncing.flush()
             if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
         }
+    }
+
+    // MARK: - Hesap
+
+    private static func accountState(for backend: (any AccountBackend)?) -> AccountState {
+        guard let backend else { return .unavailable }
+        guard let session = backend.currentSession, !session.isAnonymous else { return .signedOut }
+        return .signedIn
+    }
+
+    /// Apple ile giriş: oturum hesaba geçer, cihazdaki veriler hesaptakilerle birleştirilir.
+    func signInWithApple(idToken: String, nonce: String) async throws {
+        guard let accountBackend else { return }
+        try await accountBackend.signInWithApple(idToken: idToken, nonce: nonce)
+        account = Self.accountState(for: accountBackend)
+        await syncAccount()
+    }
+
+    /// Cihazdaki durumu hesaptakiyle birleştirir ve her iki tarafa yazar. Bağlantı yoksa sessizce
+    /// bir sonraki fırsata bırakır; okuma hiç beklemez.
+    func syncAccount() async {
+        guard let accountBackend else { return }
+        // Yenileme anahtarı geçersiz kaldıysa oturum anonime düşmüş olabilir.
+        account = Self.accountState(for: accountBackend)
+        guard account == .signedIn, !isSyncing else { return }
+        isSyncing = true
+        defer { isSyncing = false }
+        do {
+            let local = readerStateDocument()
+            let merged = try await accountBackend.fetchReaderState().map { local.merged(with: $0) } ?? local
+            apply(merged)
+            try await accountBackend.saveReaderState(merged)
+            lastSyncedAt = now()
+        } catch {
+            backendLog.notice("Hesap eşitlemesi ertelendi: \(error.localizedDescription)")
+        }
+    }
+
+    /// Önce son değişiklikler hesaba yazılır, sonra çıkılır ve cihazdaki okur verisi silinir.
+    func signOut() async {
+        guard let accountBackend else { return }
+        await syncAccount()
+        await accountBackend.signOut()
+        resetLocalData()
+        account = Self.accountState(for: accountBackend)
+    }
+
+    /// Hesabı ve sunucudaki tüm okur verisini kalıcı olarak siler; cihazdaki veriler de silinir.
+    func deleteAccount() async throws {
+        guard let accountBackend else { return }
+        try await accountBackend.deleteAccount()
+        resetLocalData()
+        account = Self.accountState(for: accountBackend)
+    }
+
+    func readerStateDocument() -> ReaderStateDocument {
+        var document = ReaderStateDocument()
+        if let updatedAt = preferences.updatedAt {
+            document.preferences = ReaderStateDocument.Preferences(
+                interests: preferences.interests.map(\.rawValue).sorted(),
+                motivation: preferences.motivation?.rawValue,
+                newsAppetite: preferences.newsAppetite.rawValue,
+                surprise: preferences.surprise.rawValue,
+                hasCompletedOnboarding: preferences.hasCompletedOnboarding,
+                updatedAt: updatedAt
+            )
+        }
+        if let updatedAt = saved.updatedAt {
+            document.saved = .init(value: saved.items, updatedAt: updatedAt)
+        }
+        if let updatedAt = feedback.updatedAt {
+            document.feedback = .init(value: feedback.entriesByStory, updatedAt: updatedAt)
+        }
+        document.progress = progress.allEntries
+        document.issues = dailyIssues.allRecords
+        document.readStoryIDs = dailyIssues.readStoryIDs.sorted()
+        document.unlocks = access.allUnlocks
+        document.signals = interestSignals.signals
+        return document
+    }
+
+    private func apply(_ document: ReaderStateDocument) {
+        let today = IssueDay(now())
+        let todaysRecord = dailyIssues.record(for: today)
+        if let preferences = document.preferences, preferences != readerStateDocument().preferences {
+            self.preferences.applySynced(preferences)
+        }
+        if let saved = document.saved { self.saved.applySynced(saved.value, updatedAt: saved.updatedAt) }
+        if let feedback = document.feedback { self.feedback.applySynced(feedback.value, updatedAt: feedback.updatedAt) }
+        progress.replaceAll(document.progress)
+        dailyIssues.replaceAll(records: document.issues, readStoryIDs: Set(document.readStoryIDs))
+        access.replaceAll(document.unlocks)
+        interestSignals.replaceAll(document.signals)
+        // Başka cihazda bugün için başka bir sayı oluşturulduysa o açılır.
+        if dailyIssues.record(for: today) != todaysRecord {
+            loadedDay = nil
+            loadTodaysIssueIfNeeded()
+        }
+    }
+
+    private func resetLocalData() {
+        preferences.reset()
+        saved.reset()
+        feedback.clear()
+        progress.replaceAll([:])
+        dailyIssues.replaceAll(records: [:], readStoryIDs: [])
+        access.replaceAll([:])
+        interestSignals.reset()
+        loadedDay = nil
+        issueState = .loading
+        lastSyncedAt = nil
     }
 
     // MARK: - Öğrenilmiş ilgi

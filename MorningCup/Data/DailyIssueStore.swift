@@ -48,6 +48,14 @@ final class DailyIssueStore {
         records = updated.filter { keep.contains($0.key) }
     }
 
+    /// Gün anahtarına göre tüm kayıtlar; hesapla eşitlenir.
+    var allRecords: [String: IssueRecord] { records }
+
+    func replaceAll(records: [String: IssueRecord], readStoryIDs: Set<String>) {
+        self.records = records
+        self.readStoryIDs = readStoryIDs
+    }
+
     func markRead(_ storyID: String) {
         guard !readStoryIDs.contains(storyID) else { return }
         readStoryIDs.insert(storyID)
