@@ -6,43 +6,67 @@ struct StoryPageView: View {
     @State private var isShowingDeepDive = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 32) {
-            PageArtwork(page: .story(story), cornerRadius: 18, symbolScale: 0.3)
-                .frame(height: 200)
-
-            VStack(alignment: .leading, spacing: 14) {
-                KickerPill(text: "\(story.kind.label) · \(story.readingSeconds.readingDurationText)")
-                Text(story.title)
-                    .font(.display(40, relativeTo: .largeTitle))
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 40) {
+            VStack(alignment: .leading, spacing: 12) {
+                StoryImage(story: story)
+                    .entrance(0)
+                TitleField(
+                    title: story.title,
+                    meta: "\(story.kind.label) · \(story.readingSeconds.readingDurationText)",
+                    color: IssuePage.story(story).fieldColor
+                )
+                .entrance(1)
             }
 
             StorySection(heading: "Ne oldu?", text: story.whatHappened)
+                .entrance(2)
             StorySection(heading: "Bağlam", text: story.context)
+                .entrance(3)
             StorySection(heading: "Neden önemli?", text: story.whyItMatters)
+                .entrance(4)
 
-            VStack(alignment: .leading, spacing: 8) {
-                Kicker(text: "Akılda kalsın", color: Palette.sageDeep)
+            VStack(alignment: .leading, spacing: 14) {
+                SectionHeading("Akılda kalsın")
                 Text(story.keyIdea)
-                    .font(.displayItalic(24, relativeTo: .title3))
+                    .font(.displayItalic(26, relativeTo: .title3))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.leading, 16)
-            .overlay(alignment: .leading) {
-                Rectangle().fill(Palette.sage).frame(width: 2)
-            }
+            .entrance(5)
 
             if let deepDive = story.deepDive {
                 GoDeeperCard(deepDive: deepDive) { isShowingDeepDive = true }
+                    .entrance(6)
             }
 
             SourcesList(sources: story.sources)
+                .entrance(7)
         }
         .sheet(isPresented: $isShowingDeepDive) {
             if let deepDive = story.deepDive {
                 DeepDiveView(story: story, deepDive: deepDive)
             }
         }
+    }
+}
+
+/// Sayfanın başlığı, türün düz renk alanında: görseli olmayan story'nin kapağı.
+struct TitleField: View {
+    let title: String
+    let meta: String
+    let color: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            DisplayTitle(text: title)
+            Text(meta)
+                .font(.ui(15, relativeTo: .subheadline))
+                .foregroundStyle(Palette.coffee)
+        }
+        .padding(.horizontal, 22)
+        .padding(.top, 28)
+        .padding(.bottom, 22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(color))
     }
 }
 
@@ -53,34 +77,27 @@ private struct GoDeeperCard: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: "water.waves")
-                    .font(.system(size: 20))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(Palette.sageDeep))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Go Deeper")
-                        .font(.ui(12, weight: .medium, relativeTo: .caption))
-                        .tracking(1)
-                        .foregroundStyle(Palette.sageDeep)
+            HStack(alignment: .center, spacing: 14) {
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionHeading("Go Deeper")
                     Text(deepDive.title)
-                        .font(.display(20, relativeTo: .headline))
+                        .font(.display(24, relativeTo: .title3))
+                        .lineSpacing(0)
                         .foregroundStyle(Palette.coffee)
                         .multilineTextAlignment(.leading)
-                    Text("\(deepDive.readingSeconds.readingDurationText) · isteğe bağlı")
-                        .font(.ui(12, relativeTo: .caption))
-                        .foregroundStyle(Palette.coffeeSecondary)
+                    Text("\(deepDive.readingSeconds.readingDurationText), isteğe bağlı")
+                        .font(.ui(15, relativeTo: .subheadline))
+                        .foregroundStyle(Palette.coffee)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Palette.coffeeSecondary)
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(Palette.coffee)
             }
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.sage.opacity(0.3)))
+            .padding(22)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.sage))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityHint("Derin okumayı açar; kapatınca okumaya kaldığın yerden devam edersin.")
     }
 }
@@ -90,14 +107,11 @@ private struct StorySection: View {
     let text: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(heading)
-                .font(.ui(13, weight: .semibold, relativeTo: .headline))
-                .tracking(0.5)
-                .foregroundStyle(Palette.rose)
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading(heading)
             Text(text)
                 .font(.ui(17, relativeTo: .body))
-                .foregroundStyle(Palette.coffee.opacity(0.88))
+                .foregroundStyle(Palette.coffee)
                 .lineSpacing(8)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -110,24 +124,25 @@ struct SourcesList: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Kicker(text: "Kaynaklar", color: Palette.coffeeSecondary)
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading("Kaynaklar")
             ForEach(sources, id: \.url) { source in
                 Link(destination: source.url) {
-                    HStack(spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(source.title)
+                            .font(.ui(15, relativeTo: .subheadline))
+                            .multilineTextAlignment(.leading)
                         Image(systemName: "arrow.up.right")
                             .font(.system(size: 12, weight: .medium))
-                        Text(source.title)
-                            .font(.ui(14, relativeTo: .footnote))
-                            .multilineTextAlignment(.leading)
                     }
                     .foregroundStyle(Palette.rose)
+                    .frame(minHeight: 32, alignment: .leading)
                 }
             }
         }
-        .padding(16)
+        .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.beige.opacity(0.6)))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.beige))
         .environment(\.openURL, OpenURLAction { url in
             model.events.track(.sourceOpened, issueID: model.issue?.id, value: url.absoluteString)
             return .systemAction
@@ -139,25 +154,23 @@ struct TodayILearnedPageView: View {
     let til: TodayILearned
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 10) {
-                Image(systemName: "laurel.leading")
-                    .font(.system(size: 20))
-                    .foregroundStyle(Palette.sageDeep)
-                KickerPill(text: "Today I learned")
-            }
-            .padding(.top, 24)
-
-            Text(til.title)
-                .font(.display(40, relativeTo: .largeTitle))
+        VStack(alignment: .leading, spacing: 40) {
+            TitleField(
+                title: til.title,
+                meta: "Today I learned · \(til.readingSeconds.readingDurationText)",
+                color: IssuePage.todayILearned(til).fieldColor
+            )
+            .entrance(0)
 
             Text(til.text)
                 .font(.ui(18, relativeTo: .body))
                 .lineSpacing(9)
-                .foregroundStyle(Palette.coffee.opacity(0.88))
+                .foregroundStyle(Palette.coffee)
                 .fixedSize(horizontal: false, vertical: true)
+                .entrance(1)
 
             SourcesList(sources: [til.source])
+                .entrance(2)
         }
     }
 }
@@ -174,25 +187,24 @@ struct QuestionPageView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            KickerPill(text: "Günün sorusu")
-                .padding(.top, 24)
-
-            Text(question.prompt)
-                .font(.display(38, relativeTo: .largeTitle))
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 28) {
+            TitleField(
+                title: question.prompt,
+                meta: "Günün sorusu",
+                color: IssuePage.question(question).fieldColor
+            )
+            .entrance(0)
 
             if let detail = question.detail {
                 Text(detail)
-                    .font(.ui(15, relativeTo: .subheadline))
-                    .foregroundStyle(Palette.coffeeSecondary)
+                    .font(.ui(17, relativeTo: .body))
+                    .foregroundStyle(Palette.coffee)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             VStack(spacing: 10) {
                 ForEach(Array(question.options.enumerated()), id: \.offset) { index, option in
                     OptionRow(
-                        letter: String(UnicodeScalar(UInt8(65 + index))),
                         text: option,
                         isSelected: (answeredIndex ?? pendingIndex) == index
                     ) {
@@ -203,10 +215,10 @@ struct QuestionPageView: View {
             }
             .padding(.top, 4)
 
-            if let answeredIndex {
-                Label("Yanıtın kaydedildi: \(question.options[answeredIndex])", systemImage: "checkmark.circle.fill")
-                    .font(.ui(14, relativeTo: .footnote))
-                    .foregroundStyle(Palette.sageDeep)
+            if answeredIndex != nil {
+                Text("Yanıtın kaydedildi.")
+                    .font(.ui(15, relativeTo: .subheadline))
+                    .foregroundStyle(Palette.coffeeSecondary)
             } else if !question.options.isEmpty {
                 Button("Yanıtla") {
                     if let pendingIndex {
@@ -223,7 +235,6 @@ struct QuestionPageView: View {
 }
 
 private struct OptionRow: View {
-    let letter: String
     let text: String
     let isSelected: Bool
     let action: () -> Void
@@ -231,26 +242,25 @@ private struct OptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Text(letter)
-                    .font(.ui(13, weight: .medium, relativeTo: .footnote))
-                    .foregroundStyle(isSelected ? .white : Palette.rose)
-                    .frame(width: 26, height: 26)
-                    .background(Circle().fill(isSelected ? Palette.rose : Palette.card))
-                    .overlay(Circle().strokeBorder(Palette.powder, lineWidth: isSelected ? 0 : 1))
                 Text(text)
-                    .font(.ui(15, relativeTo: .subheadline))
-                    .foregroundStyle(Palette.coffee)
+                    .font(.ui(17, relativeTo: .body))
+                    .foregroundStyle(isSelected ? .white : Palette.coffee)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 56)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isSelected ? Palette.powder.opacity(0.45) : Palette.beige.opacity(0.6))
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(isSelected ? Palette.rose : Palette.beige)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

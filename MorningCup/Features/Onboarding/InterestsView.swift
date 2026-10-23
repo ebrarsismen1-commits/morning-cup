@@ -2,9 +2,10 @@ import SwiftUI
 
 struct InterestsView: View {
     enum Mode {
-        case onboarding
-        /// Alt menüdeki "İlgi alanları" sekmesi.
-        case tab
+        /// Onboarding'in ikinci sorusu.
+        case onboarding(step: Int, total: Int)
+        /// Profil'den açılan düzenleme ekranı.
+        case edit
     }
 
     static let recommendedSelection = 3
@@ -16,47 +17,57 @@ struct InterestsView: View {
     @State private var selection: Set<Interest> = []
     @State private var didSave = false
 
+    private var isOnboarding: Bool {
+        if case .onboarding = mode { return true }
+        return false
+    }
+
     private var hasChanges: Bool { selection != model.preferences.interests }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(mode == .onboarding ? "İlgi alanlarını seç" : "İlgi alanların")
-                        .font(.display(42, relativeTo: .largeTitle))
-                    Text(mode == .onboarding
-                         ? "Seni daha iyi bir seçkiyle karşılayalım. En az \(Self.recommendedSelection) konu seçmeni öneririz."
-                         : "Değişiklikler yarın sabahki sayından itibaren seçime yansır; bugünün sayısı aynı kalır.")
-                        .font(.ui(15, relativeTo: .subheadline))
-                        .foregroundStyle(Palette.coffeeSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 32) {
+                if case .onboarding(let step, let total) = mode {
+                    OnboardingProgress(step: step, total: total)
+                        .padding(.top, 8)
                 }
-                .padding(.top, mode == .onboarding ? 56 : 24)
 
-                FlowLayout(spacing: 10, lineSpacing: 12) {
-                    ForEach(Interest.allCases) { interest in
-                        InterestChip(title: interest.title, isSelected: selection.contains(interest)) {
-                            toggle(interest)
+                QuestionHeader(
+                    question: isOnboarding ? "Hangi konular sabahını güzelleştirir?" : "İlgi alanların",
+                    reason: isOnboarding
+                        ? "En az \(Self.recommendedSelection) konu seç. Seçtiklerinin komşu konularından da arada sürprizler gelir."
+                        : "Değişiklikler yarın sabahki sayından itibaren seçime yansır; bugünün sayısı aynı kalır."
+                )
+
+                ForEach(InterestFamily.allCases) { family in
+                    VStack(alignment: .leading, spacing: 14) {
+                        SectionHeading(family.title)
+                        FlowLayout(spacing: 10, lineSpacing: 10) {
+                            ForEach(family.interests) { interest in
+                                InterestChip(title: interest.title, isSelected: selection.contains(interest)) {
+                                    toggle(interest)
+                                }
+                            }
                         }
                     }
                 }
             }
             .padding(.horizontal, 24)
+            .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .background(alignment: .topTrailing) {
-            Image(systemName: "leaf")
-                .font(.system(size: 120, weight: .ultraLight))
-                .foregroundStyle(Palette.sage)
-                .rotationEffect(.degrees(-30))
-                .offset(x: 30, y: -10)
-                .accessibilityHidden(true)
         }
         .background(Palette.cream.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 14) {
+            VStack(spacing: 12) {
+                if isOnboarding {
+                    Text(selectionNote)
+                        .font(.ui(15, relativeTo: .subheadline))
+                        .foregroundStyle(Palette.coffeeSecondary)
+                        .contentTransition(.numericText())
+                        .animation(.default, value: selection.count)
+                }
                 Button(action: save) {
-                    if mode == .onboarding {
+                    if isOnboarding {
                         ArrowLabel(title: "Devam et")
                     } else if didSave && !hasChanges {
                         Label("Kaydedildi", systemImage: "checkmark")
@@ -65,14 +76,7 @@ struct InterestsView: View {
                     }
                 }
                 .buttonStyle(.pill)
-                .disabled(selection.isEmpty || (mode == .tab && !hasChanges))
-
-                if mode == .onboarding {
-                    Button("Şimdilik atla", action: skip)
-                        .font(.ui(14, relativeTo: .subheadline))
-                        .foregroundStyle(Palette.rose)
-                        .underline()
-                }
+                .disabled(selection.isEmpty || (!isOnboarding && !hasChanges))
             }
             .padding(.horizontal, 24)
             .padding(.top, 12)
@@ -80,10 +84,17 @@ struct InterestsView: View {
             .background(Palette.cream.ignoresSafeArea(edges: .bottom))
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(mode == .tab ? .hidden : .automatic, for: .navigationBar)
         .onAppear {
             selection = model.preferences.interests
             didSave = false
+        }
+    }
+
+    private var selectionNote: String {
+        switch selection.count {
+        case 0: "Henüz bir konu seçmedin."
+        case 1..<Self.recommendedSelection: "\(selection.count) konu seçtin; \(Self.recommendedSelection) ve üstü daha iyi bir seçki demek."
+        default: "\(selection.count) konu seçtin. Güzel bir karışım."
         }
     }
 
@@ -100,11 +111,6 @@ struct InterestsView: View {
         didSave = true
         onFinish()
     }
-
-    private func skip() {
-        model.preferences.interests = []
-        onFinish()
-    }
 }
 
 private struct InterestChip: View {
@@ -116,24 +122,25 @@ private struct InterestChip: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 15))
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 13, weight: .semibold))
                 }
                 Text(title)
                     .font(.ui(15, weight: isSelected ? .medium : .regular, relativeTo: .subheadline))
             }
             .foregroundStyle(isSelected ? .white : Palette.coffee)
             .padding(.horizontal, 18)
-            .padding(.vertical, 11)
+            .frame(minHeight: 44)
             .background(Capsule().fill(isSelected ? Palette.rose : Palette.beige))
             .animation(.easeOut(duration: 0.15), value: isSelected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
+        .sensoryFeedback(.selection, trigger: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
 #Preview {
-    NavigationStack { InterestsView(mode: .onboarding) }
+    NavigationStack { InterestsView(mode: .onboarding(step: 2, total: 4)) }
         .environment(AppModel())
 }

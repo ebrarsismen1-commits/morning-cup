@@ -18,8 +18,8 @@
           }
         ],
         "tags": [
+          "ai",
           "technology",
-          "economy",
           "world"
         ],
         "readingSeconds": 90,
@@ -49,8 +49,9 @@
           }
         ],
         "tags": [
-          "world",
-          "science"
+          "environment",
+          "science",
+          "world"
         ],
         "readingSeconds": 90,
         "imageName": null,
@@ -79,6 +80,7 @@
           }
         ],
         "tags": [
+          "space",
           "science"
         ],
         "readingSeconds": 90,
@@ -136,6 +138,7 @@
           }
         ],
         "tags": [
+          "nature",
           "science"
         ],
         "readingSeconds": 60,
@@ -165,8 +168,8 @@
           }
         ],
         "tags": [
-          "culture",
-          "arts"
+          "history",
+          "culture"
         ],
         "readingSeconds": 90,
         "imageName": null,
@@ -224,6 +227,7 @@
         ],
         "tags": [
           "health",
+          "science",
           "world"
         ],
         "readingSeconds": 90,
@@ -313,7 +317,8 @@
         ],
         "tags": [
           "health",
-          "psychology"
+          "psychology",
+          "science"
         ],
         "readingSeconds": 90,
         "imageName": null,
@@ -372,7 +377,8 @@
           }
         ],
         "tags": [
-          "economy"
+          "economy",
+          "lifestyle"
         ],
         "readingSeconds": 90,
         "imageName": null,
@@ -401,8 +407,9 @@
           }
         ],
         "tags": [
-          "science",
-          "lifestyle"
+          "food",
+          "nature",
+          "science"
         ],
         "readingSeconds": 60,
         "imageName": null,
@@ -431,8 +438,9 @@
           }
         ],
         "tags": [
-          "culture",
-          "lifestyle"
+          "history",
+          "food",
+          "culture"
         ],
         "readingSeconds": 90,
         "imageName": null,
@@ -477,6 +485,7 @@
           }
         ],
         "tags": [
+          "nature",
           "science"
         ],
         "readingSeconds": 60,

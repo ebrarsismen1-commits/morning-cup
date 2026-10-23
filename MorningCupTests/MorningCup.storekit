@@ -1,0 +1,43 @@
+{
+  "identifier" : "6F1C2A90",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "6F1C2A91",
+      "localizations" : [],
+      "name" : "Morning Cup Premium",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "29.90",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6F1C2A92",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Her sabah sana özel yeni bir sayı.",
+              "displayName" : "Morning Cup Premium",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.ebrarsismen.MorningCup.premium.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Premium Aylık",
+          "subscriptionGroupID" : "6F1C2A91",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

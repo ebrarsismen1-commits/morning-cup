@@ -38,6 +38,7 @@ struct DeepDiveView: View {
             }
         }
         .font(.ui(17))
+        .lineSpacing(Theme.lineSpacing)
         .foregroundStyle(Palette.coffee)
         .tint(Palette.rose)
         .onAppear {
@@ -53,41 +54,34 @@ struct DeepDiveContent: View {
     @State private var expanded: Set<String> = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 28) {
-            PageArtwork(page: .story(story), cornerRadius: 18, symbolScale: 0.3)
-                .frame(height: 180)
+        VStack(alignment: .leading, spacing: 36) {
+            StoryImage(story: story, height: 180)
 
-            VStack(alignment: .leading, spacing: 12) {
-                KickerPill(text: "Derin okuma · \(deepDive.readingSeconds.readingDurationText)")
-                Text(deepDive.title)
-                    .font(.display(38, relativeTo: .largeTitle))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(deepDive.intro)
-                    .font(.ui(17, relativeTo: .body))
-                    .foregroundStyle(Palette.coffee.opacity(0.88))
-                    .lineSpacing(8)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            TitleField(
+                title: deepDive.title,
+                meta: "Derin okuma · \(deepDive.readingSeconds.readingDurationText)",
+                color: Palette.sage
+            )
 
-            VStack(spacing: 0) {
+            Text(deepDive.intro)
+                .font(.ui(17, relativeTo: .body))
+                .foregroundStyle(Palette.coffee)
+                .lineSpacing(8)
+                .fixedSize(horizontal: false, vertical: true)
+
+            VStack(spacing: 8) {
                 ForEach(deepDive.sections, id: \.title) { section in
-                    DisclosureRow(
-                        title: section.title,
-                        symbol: symbol(for: section.title),
-                        isExpanded: binding(for: section.title)
-                    ) {
+                    DisclosureRow(title: section.title, isExpanded: binding(for: section.title)) {
                         Text(section.body)
                             .font(.ui(17, relativeTo: .body))
-                            .foregroundStyle(Palette.coffee.opacity(0.88))
+                            .foregroundStyle(Palette.coffee)
                             .lineSpacing(8)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Divider().overlay(Palette.hairline)
-                }
-                DisclosureRow(title: "Kaynaklar", symbol: "book.closed", isExpanded: binding(for: "Kaynaklar")) {
-                    SourcesList(sources: deepDive.sources + story.sources)
                 }
             }
+
+            SourcesList(sources: deepDive.sources + story.sources)
         }
         .onAppear {
             // İlk bölüm açık başlar; okumaya hemen girilsin.
@@ -101,19 +95,10 @@ struct DeepDiveContent: View {
             set: { if $0 { expanded.insert(key) } else { expanded.remove(key) } }
         )
     }
-
-    private func symbol(for title: String) -> String {
-        switch deepDive.sections.firstIndex(where: { $0.title == title }) {
-        case 0: "clock.arrow.circlepath"
-        case 1: "house"
-        default: "questionmark.circle"
-        }
-    }
 }
 
 private struct DisclosureRow<Content: View>: View {
     let title: String
-    let symbol: String
     @Binding var isExpanded: Bool
     @ViewBuilder let content: Content
 
@@ -123,19 +108,18 @@ private struct DisclosureRow<Content: View>: View {
                 withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
             } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: symbol)
-                        .foregroundStyle(Palette.rose)
-                        .frame(width: 22)
                     Text(title)
-                        .font(.ui(16, weight: .medium, relativeTo: .headline))
+                        .font(.display(24, relativeTo: .title3))
+                        .lineSpacing(0)
                         .foregroundStyle(Palette.coffee)
+                        .multilineTextAlignment(.leading)
                     Spacer()
                     Image(systemName: "chevron.down")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Palette.coffeeSecondary)
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 }
-                .padding(.vertical, 18)
+                .padding(.vertical, 14)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

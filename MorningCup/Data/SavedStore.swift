@@ -50,6 +50,13 @@ final class SavedStore {
     }
 
     /// Kaydedilmişse kaldırır, değilse kaydeder. Sonuçta kayıtlı olup olmadığını döndürür.
+    /// Kaydedilen story'lerin etiketleri ve sayıları: seçimde örtük olumlu sinyal.
+    var tagCounts: [String: Int] {
+        items.filter { $0.kind == .story }.reduce(into: [:]) { result, item in
+            for tag in item.story.tags { result[tag, default: 0] += 1 }
+        }
+    }
+
     @discardableResult
     func toggle(_ story: Story, kind: SavedItem.Kind = .story) -> Bool {
         if isSaved(story.id, kind: kind) {

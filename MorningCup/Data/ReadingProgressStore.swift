@@ -36,6 +36,11 @@ final class ReadingProgressStore {
         }
     }
 
+    /// Bitirilen sayıların sayısı; profilde gösterilir.
+    var completedCount: Int {
+        entries.values.filter(\.isCompleted).count
+    }
+
     func progress(for issueID: String) -> IssueProgress {
         entries[issueID] ?? IssueProgress()
     }

@@ -69,3 +69,21 @@ struct ContentPoolTests {
         }
     }
 }
+
+/// Bugün ekranındaki güneş günün saatine göre durur.
+struct MorningSceneTests {
+    private func at(_ hour: Int, _ minute: Int = 0) -> Date {
+        Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 23, hour: hour, minute: minute))!
+    }
+
+    @Test func sunPeaksAtNoonAndStaysLowAtNight() {
+        #expect(MorningScene.elevation(at: at(12)) == 1)
+        #expect(MorningScene.elevation(at: at(3)) == 0.12)
+        #expect(MorningScene.elevation(at: at(22)) == 0.12)
+    }
+
+    @Test func sunRisesThroughTheMorning() {
+        #expect(MorningScene.elevation(at: at(7)) < MorningScene.elevation(at: at(9)))
+        #expect(MorningScene.elevation(at: at(9)) < MorningScene.elevation(at: at(11, 30)))
+    }
+}
