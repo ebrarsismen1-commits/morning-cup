@@ -50,6 +50,9 @@ final class FeedbackStore {
         }
     }
 
+    /// Tarihleriyle birlikte tüm geri bildirimler; öğrenilmiş eğilim hesabında kullanılır.
+    var allEntries: [Entry] { Array(entries.values) }
+
     var moreCount: Int { entries.values.filter { $0.signal == .more }.count }
     var lessCount: Int { entries.values.filter { $0.signal == .less }.count }
 

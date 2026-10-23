@@ -17,6 +17,7 @@ final class AppModel {
     let saved: SavedStore
     let feedback: FeedbackStore
     let dailyIssues: DailyIssueStore
+    let interestSignals: InterestSignalStore
     let access: IssueAccessStore
     let subscription: SubscriptionStore
     let events: any EventTracking
@@ -38,6 +39,7 @@ final class AppModel {
         saved: SavedStore = SavedStore(),
         feedback: FeedbackStore = FeedbackStore(),
         dailyIssues: DailyIssueStore = DailyIssueStore(),
+        interestSignals: InterestSignalStore = InterestSignalStore(),
         access: IssueAccessStore = IssueAccessStore(),
         subscription: SubscriptionStore = SubscriptionStore(),
         events: any EventTracking = LocalEventLog(),
@@ -49,6 +51,7 @@ final class AppModel {
         self.saved = saved
         self.feedback = feedback
         self.dailyIssues = dailyIssues
+        self.interestSignals = interestSignals
         self.access = access
         self.subscription = subscription
         self.events = events
@@ -97,9 +100,8 @@ final class AppModel {
                 switch try await service.todaysIssue(
                     on: day.date,
                     interests: preferences.interests,
-                    tagAffinity: feedback.tagAffinity,
-                    profile: preferences.profile,
-                    savedTagCounts: saved.tagCounts
+                    tagAffinity: learnedAffinity,
+                    profile: preferences.profile
                 ) {
                 case .ready(let issue): issueState = .ready(issue)
                 case .delayed: issueState = .delayed
@@ -120,9 +122,8 @@ final class AppModel {
         let result = try? await service.preview(
             on: now(),
             interests: preferences.interests,
-            tagAffinity: feedback.tagAffinity,
-            profile: preferences.profile,
-            savedTagCounts: saved.tagCounts
+            tagAffinity: learnedAffinity,
+            profile: preferences.profile
         )
         if case .ready(let issue) = result { return issue }
         return nil
@@ -142,6 +143,40 @@ final class AppModel {
             await syncing.flush()
             if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
         }
+    }
+
+    // MARK: - Öğrenilmiş ilgi
+
+    /// Geri bildirim, kayıtlar ve okuma davranışından gelen, zamanla sönen etiket eğilimi.
+    var learnedAffinity: [String: Double] {
+        InterestModel().affinity(
+            feedback: feedback.allEntries,
+            saved: saved.items,
+            signals: interestSignals.signals,
+            now: now()
+        )
+    }
+
+    /// Okurun seçmediği ama okurken ilgilendiği konular; Profil'de eklenmesi önerilir.
+    var suggestedInterests: [Interest] {
+        InterestModel().suggestions(from: learnedAffinity, excluding: preferences.interests)
+    }
+
+    func addInterest(_ interest: Interest) {
+        preferences.interests.insert(interest)
+    }
+
+    /// Story sayfasından ayrılırken: okuma süresinin %60'ı kadar kalındıysa okunmuş, 8 saniyeden az kalındıysa geçilmiş sayılır.
+    func recordReading(_ story: Story, seconds: TimeInterval) {
+        if seconds >= max(20, Double(story.readingSeconds) * 0.6) {
+            interestSignals.record(.readThrough, for: story)
+        } else if seconds < 8 {
+            interestSignals.record(.skipped, for: story)
+        }
+    }
+
+    func recordDeepDive(_ story: Story) {
+        interestSignals.record(.deepDive, for: story)
     }
 
     // MARK: - Ücretsiz haklar

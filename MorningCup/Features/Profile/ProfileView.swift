@@ -20,6 +20,10 @@ struct ProfileView: View {
 
                 readerCard
 
+                if !model.suggestedInterests.isEmpty {
+                    suggestions
+                }
+
                 VStack(alignment: .leading, spacing: 10) {
                     SectionHeading("Seçkin")
                         .padding(.bottom, 4)
@@ -107,6 +111,33 @@ struct ProfileView: View {
         .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.sage))
+    }
+
+    /// Okurun seçmediği ama okurken ilgilendiği konular; tek dokunuşla ilgi alanına eklenir.
+    private var suggestions: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading("Son zamanlarda ilgini çekenler")
+            Text("Okurken bu konulara daha çok zaman ayırdın. Eklersen her gün doğrudan sayına girer.")
+                .font(.ui(15, relativeTo: .subheadline))
+                .foregroundStyle(Palette.coffeeSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            FlowLayout(spacing: 10, lineSpacing: 10) {
+                ForEach(model.suggestedInterests) { interest in
+                    Button {
+                        withAnimation { model.addInterest(interest) }
+                    } label: {
+                        Label(interest.title, systemImage: "plus")
+                            .font(.ui(15, weight: .medium, relativeTo: .subheadline))
+                            .foregroundStyle(Palette.coffee)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 44)
+                            .background(Capsule().fill(Palette.beige))
+                    }
+                    .buttonStyle(.pressable)
+                    .accessibilityLabel("\(interest.title) konusunu ilgi alanlarına ekle")
+                }
+            }
+        }
     }
 
     private var readingSummary: String {

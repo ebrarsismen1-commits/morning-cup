@@ -43,6 +43,7 @@ struct DeepDiveView: View {
         .tint(Palette.rose)
         .onAppear {
             model.events.track(.deepDiveOpened, issueID: model.issue?.id, storyID: story.id)
+            model.recordDeepDive(story)
         }
     }
 }

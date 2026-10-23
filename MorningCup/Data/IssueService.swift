@@ -15,11 +15,10 @@ struct IssueService {
     func todaysIssue(
         on date: Date,
         interests: Set<Interest>,
-        tagAffinity: [String: Int],
-        profile: ReaderProfile = ReaderProfile(),
-        savedTagCounts: [String: Int] = [:]
+        tagAffinity: [String: Double],
+        profile: ReaderProfile = ReaderProfile()
     ) async throws -> IssueAvailability {
-        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, savedTagCounts: savedTagCounts, persist: true)
+        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, persist: true)
     }
 
     /// Onboarding'in sonunda gösterilen ilk sayı. Kaydetmez; aynı girdilerle seçim belirlenimci olduğu için
@@ -27,19 +26,17 @@ struct IssueService {
     func preview(
         on date: Date,
         interests: Set<Interest>,
-        tagAffinity: [String: Int],
-        profile: ReaderProfile,
-        savedTagCounts: [String: Int]
+        tagAffinity: [String: Double],
+        profile: ReaderProfile
     ) async throws -> IssueAvailability {
-        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, savedTagCounts: savedTagCounts, persist: false)
+        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, persist: false)
     }
 
     private func availability(
         on date: Date,
         interests: Set<Interest>,
-        tagAffinity: [String: Int],
+        tagAffinity: [String: Double],
         profile: ReaderProfile,
-        savedTagCounts: [String: Int],
         persist: Bool
     ) async throws -> IssueAvailability {
         let day = IssueDay(date)
@@ -56,7 +53,7 @@ struct IssueService {
             tagAffinity: tagAffinity,
             readStoryIDs: store.readStoryIDs,
             profile: profile,
-            savedTagCounts: savedTagCounts
+            recentTagCounts: recentTagCounts(before: day, in: pool)
         )
         switch composer.compose(from: pool, context: context) {
         case .composed(let record):
@@ -67,5 +64,15 @@ struct IssueService {
             // Kaydedilmez; içerik onaylandığında tekrar denenir.
             return .delayed
         }
+    }
+
+    /// Son üç günün sayılarındaki etiketler ve kaç kez geçtikleri.
+    private func recentTagCounts(before day: IssueDay, in pool: ContentPool) -> [String: Int] {
+        store.records(before: day, days: 3)
+            .flatMap(\.storyIDs)
+            .compactMap { pool.story(id: $0)?.story.tags }
+            .reduce(into: [:]) { counts, tags in
+                for tag in tags { counts[tag, default: 0] += 1 }
+            }
     }
 }

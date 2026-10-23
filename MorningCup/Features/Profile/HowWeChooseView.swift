@@ -29,7 +29,7 @@ struct HowWeChooseView: View {
                         Signal(title: "Komşu konular", value: neighboursValue)
                         Signal(title: "Okuma amacın", value: model.preferences.motivation?.title ?? "Seçilmedi")
                         Signal(title: "Gündem tonu", value: model.preferences.newsAppetite.detail)
-                        Signal(title: "Geri bildirimlerin", value: feedbackValue)
+                        Signal(title: "Okurken yaptıkların", value: feedbackValue)
                         Signal(title: "Kaydettiklerin", value: savedValue)
                         Signal(title: "Tazelik", value: "Bugüne ait yazılar zamansız olanların önüne geçer.")
                     }
@@ -38,7 +38,7 @@ struct HowWeChooseView: View {
 
                 Step(
                     heading: "Sonra çeşitlendiriyoruz",
-                    text: "Aynı konu bir sayıda iki kez gelmez; aynı aileden konular da seyreltilir. Böylece sayın tek bir konuya kapanmaz."
+                    text: "Aynı konu bir sayıda iki kez gelmez; aynı aileden konular da seyreltilir. Son üç günde sık gördüğün konular bugün biraz geri çekilir. Böylece sayın tek bir konuya kapanmaz."
                 )
 
                 Step(
@@ -55,14 +55,17 @@ struct HowWeChooseView: View {
         .background(Palette.cream.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
-            "Geri bildirimler sıfırlansın mı?",
+            "Öğrendiklerimiz sıfırlansın mı?",
             isPresented: $isConfirmingReset,
             titleVisibility: .visible
         ) {
-            Button("Geri bildirimleri sıfırla", role: .destructive) { model.feedback.reset() }
+            Button("Sıfırla", role: .destructive) {
+                model.feedback.reset()
+                model.interestSignals.reset()
+            }
             Button("Vazgeç", role: .cancel) {}
         } message: {
-            Text("\"Daha fazla\" ve \"daha az\" işaretlerin silinir. Seçim yarından itibaren yalnızca profiline göre yapılır.")
+            Text("\"Daha fazla\" ve \"daha az\" işaretlerin ve okuma davranışından öğrendiklerimiz silinir. Kayıtların kalır. Seçim yarından itibaren profiline göre yeniden öğrenir.")
         }
     }
 
@@ -118,8 +121,11 @@ struct HowWeChooseView: View {
     private var feedbackValue: String {
         let more = model.feedback.moreCount
         let less = model.feedback.lessCount
-        guard more + less > 0 else { return "Okurken \"Daha fazla\" ya da \"Daha az\" dediğin konular öne çıkar ya da geri çekilir." }
-        return "\(more) kez daha fazla, \(less) kez daha az dedin."
+        let signals = model.interestSignals.signals.count
+        guard more + less + signals > 0 else {
+            return "\"Daha fazla\" ya da \"daha az\" dediğin, sonuna kadar okuduğun ya da hızla geçtiğin konular öne çıkar ya da geri çekilir. Eski sinyaller üç haftada yarıya iner."
+        }
+        return "\(more) kez daha fazla, \(less) kez daha az dedin; \(signals) okuma sinyali var. Eski sinyaller üç haftada yarıya iner."
     }
 
     private var savedValue: String {
@@ -129,8 +135,8 @@ struct HowWeChooseView: View {
 
     @ViewBuilder
     private var feedbackCard: some View {
-        if model.feedback.moreCount + model.feedback.lessCount > 0 {
-            Button("Geri bildirimlerimi sıfırla") { isConfirmingReset = true }
+        if model.feedback.moreCount + model.feedback.lessCount + model.interestSignals.signals.count > 0 {
+            Button("Öğrendiklerimizi sıfırla") { isConfirmingReset = true }
                 .font(.ui(15, relativeTo: .subheadline))
                 .foregroundStyle(Palette.rose)
                 .underline()

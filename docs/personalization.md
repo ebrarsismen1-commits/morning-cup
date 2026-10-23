@@ -50,16 +50,37 @@ Son adımda okur, cevaplarına göre seçilmiş ilk sayının içindekiler sayfa
 | Keşif | ilgi alanı seçilmiş, story ne doğrudan ne komşu; yalnızca keşif yerlerinde | sürpriz düzeyine göre −1,5 / +0,5 / +2 |
 | Okuma amacı | amacın sevdiği konular (en çok 2) | 0,75 |
 | Gündem tonu | dünya/ekonomi/iş etiketi varsa | +1,5 / 0 / −2 |
-| Geri bildirim | etiketlerin "daha fazla/az" toplamı | −3 … +3 |
-| Kayıtlar | kaydedilen story'lerin etiket sayısı × 0,5 | en çok 1,5 |
+| Öğrenilmiş ilgi | etiketlerin öğrenilmiş eğilim toplamı (§5) | −3 … +3 |
 | Tazelik | bugüne ait (zamansız değil) | +1 |
+| Yorgunluk | son 3 günün sayılarında etiketin her tekrarı (etiket başı en çok 3) | −0,3 her biri, toplam en çok −1,2 |
 | Okunmuş | daha önce okunduysa | −10 |
 | Çeşitlilik | sayıda seçilmiş her ortak etiket −1,5; her ortak aile −0,5 | — |
 | Eşitlik bozucu | gün+kimlik karması | 0 … 0,5 |
 
+**Soğuk başlangıç:** okur hiç ilgi alanı seçmediyse okuma amacının sevdiği konular yarım ağırlıkla ilgi alanı sayılır (ilgi alanı, komşu ve keşif bileşenleri buna göre hesaplanır).
+
 Ağırlıklar tek yerde: `IssueComposer.Weights`. Davranışı değiştirmek için yeniden eğitim gerekmez; ağırlık ayarlanır, testler çalıştırılır.
 
-## 5. Örnek okurlar (paketteki havuzla, `ReaderScenarioTests`)
+## 5. Öğrenilmiş ilgi (`InterestModel`)
+
+Okurun ne söylediği ve ne yaptığı, etiket başına tek bir eğilim puanında toplanır. Her sinyal zamanla söner: **yarı ömür 21 gün** (üç hafta önceki bir sinyal yarı etkilidir). Böylece ilgisi değişen okurun seçkisi de değişir.
+
+| Sinyal | Nereden | Ağırlık |
+|---|---|---|
+| Daha fazla buna benzer | Okuyucu alt çubuğu | +1 |
+| Daha az buna benzer | Okuyucu alt çubuğu | −1,5 |
+| Kaydetme | Kaydet | +0,75 |
+| Derin okumayı açma | Go Deeper | +0,5 |
+| Sonuna kadar okuma | Story sayfasında okuma süresinin %60'ı (en az 20 sn) kalmak | +0,3 |
+| Hızla geçme | Story sayfasında 8 saniyeden az kalmak | −0,3 |
+
+"Daha az" bilerek "daha fazla"dan ağırdır: istenmeyen konuyu göstermek, istenen konuyu kaçırmaktan daha çok güven kaybettirir.
+
+**Öneri:** okurun seçmediği bir konuda eğilim 1,5'i geçerse Profil'de "Son zamanlarda ilgini çekenler" altında önerilir (en çok 3 konu); tek dokunuşla ilgi alanına eklenir. Öneri, "daha fazla" + kaydetme ya da birkaç kez sonuna kadar okuma gibi tekrar eden bir davranış ister; tek bir okuma yetmez.
+
+Profil → "Seçkini nasıl yapıyoruz?" → "Öğrendiklerimizi sıfırla" geri bildirimleri ve okuma sinyallerini siler (kayıtlar kalır).
+
+## 6. Örnek okurlar (paketteki havuzla, `ReaderScenarioTests`)
 
 | Okur | Profil | Ne çıkar, neden |
 |---|---|---|
@@ -67,9 +88,10 @@ Ağırlıklar tek yerde: `IssueComposer.Weights`. Davranışı değiştirmek iç
 | Gündem takipçisi | Ekonomi + Dünya · dünyada ne olduğu · her şeyden haberdar | Gelişmelerde **Bulgaristan avroya geçti** (iki doğrudan eşleşme + amaç + gündem tonu + tazelik) |
 | Hayatın içinden | Sağlık + Psikoloji · hayatıma dokunan · gündemden uzak | Gelişmede **sıtma aşısı** (sağlık); "sana göre"de uyku değil **erteleme**: sıtma yazısı sağlık ve bilimi zaten getirdiği için çeşitlilik cezası uyku yazısını geri iter |
 
-## 6. Sınırlar ve sonraki adımlar
+## 7. Sınırlar ve sonraki adımlar
 
 - Havuz küçük (13 onaylı story); bazı yerlerde aday sayısı 2–3, bu yüzden profil farkı özellikle "sana göre" ve gelişme yerlerinde görünür. Havuz büyüdükçe fark artar; yeni kategoriler (iş, yapay zekâ, seyahat, kitaplar…) için henüz yazı yok.
-- Okuma süresi ve okumayı yarıda bırakma gibi örtük sinyaller henüz kullanılmıyor; olaylar (`page_viewed`, `reading_session`) zaten toplanıyor.
+- Öğrenilmiş ilgi cihazda; cihaz değişince sıfırlanır. Ağırlıklar tahmindir, pilot verisiyle ayarlanmalı (ör. hangi sinyal ertesi gün geri gelmeyi en iyi öngörüyor).
+- İçerik hacmi ve açık: `docs/launch-gaps.md`, `scripts/content_coverage.py`.
 - Onboarding cevapları sunucuya gönderilmiyor; analiz için yeni olay adı ve migration gerekir.
 - "Bu yazı neden karşımda?" açıklaması story düzeyinde gösterilmiyor; `ScoreBreakdown` buna hazır.
