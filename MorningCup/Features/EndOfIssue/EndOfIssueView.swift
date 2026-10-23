@@ -16,15 +16,17 @@ struct EndOfIssueView: View {
             Spacer()
 
             CupMark(size: 120)
+                .entrance(0)
 
             Text("That’s it\nfor today.")
                 .font(.display(52, relativeTo: .largeTitle))
+                .lineSpacing(0)
                 .multilineTextAlignment(.center)
                 .padding(.top, 16)
 
             Text("Bugünün sayısını bitirdin.\nYeni sayın yarın sabah hazır olacak.")
-                .font(.ui(15, relativeTo: .subheadline))
-                .foregroundStyle(Palette.coffeeSecondary)
+                .font(.ui(17, relativeTo: .body))
+                .foregroundStyle(Palette.coffee)
                 .multilineTextAlignment(.center)
                 .padding(.top, 12)
 
@@ -39,43 +41,31 @@ struct EndOfIssueView: View {
             .buttonStyle(.pill)
         }
         .padding(24)
-        .background(alignment: .bottom) {
-            HStack {
-                Image(systemName: "camera.macro")
-                Spacer()
-                Image(systemName: "camera.macro")
-            }
-            .font(.system(size: 40))
-            .foregroundStyle(Palette.pink.opacity(0.35))
-            .padding(.horizontal, 8)
-            .padding(.bottom, 110)
-            .accessibilityHidden(true)
-        }
         .animation(.default, value: learned)
     }
 
     private var learnedCard: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 18) {
             Text("Bugün yeni bir şey öğrendin mi?")
                 .font(.display(26, relativeTo: .title3))
                 .multilineTextAlignment(.center)
             if let learned {
                 Text(learned ? "Harika, bunu duymak güzel." : "Teşekkürler, yarın daha iyisini hedefliyoruz.")
-                    .font(.ui(14, relativeTo: .subheadline))
-                    .foregroundStyle(Palette.coffeeSecondary)
+                    .font(.ui(15, relativeTo: .subheadline))
+                    .foregroundStyle(Palette.coffee)
             } else {
                 HStack(spacing: 10) {
                     answerButton("Evet", value: true)
                     answerButton("Pek değil", value: false)
                 }
                 Text("İsteğe bağlı")
-                    .font(.ui(12, relativeTo: .caption))
-                    .foregroundStyle(Palette.coffeeSecondary.opacity(0.8))
+                    .font(.ui(15, relativeTo: .subheadline))
+                    .foregroundStyle(Palette.coffeeSecondary)
             }
         }
-        .padding(20)
+        .padding(22)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.card))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.beige))
     }
 
     private func answerButton(_ title: String, value: Bool) -> some View {
@@ -85,8 +75,9 @@ struct EndOfIssueView: View {
         }
             .font(.ui(15, weight: .medium, relativeTo: .subheadline))
             .foregroundStyle(Palette.rose)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 10)
-            .background(Capsule().fill(Palette.powder.opacity(0.45)))
+            .padding(.horizontal, 24)
+            .frame(minHeight: 44)
+            .background(Capsule().fill(Palette.powder))
+            .buttonStyle(.pressable)
     }
 }

@@ -1,5 +1,5 @@
 begin;
-select plan(35);
+select plan(36);
 
 -- Test kullanıcıları: bir okuyucu, bir başka okuyucu ve bir editör.
 insert into auth.users (id, email) values
@@ -71,6 +71,10 @@ select is(
 select is(
   public.record_events('[{"client_event_id":"11111111-1111-1111-1111-111111111111","name":"issue_started","issue_id":"issue-x","occurred_at":"2026-10-13T08:00:00Z"}]'),
   0, 'Tekrar gönderilen olay çift kaydedilmez'
+);
+select is(
+  public.record_events('[{"client_event_id":"11111111-1111-1111-1111-111111111113","name":"paywall_viewed","value":"quota","occurred_at":"2026-10-13T08:10:00Z"}]'),
+  1, 'Üyelik olayları kabul edilir'
 );
 select throws_ok(
   $$ select public.record_events('[{"client_event_id":"33333333-3333-3333-3333-333333333333","name":"made_up_event","occurred_at":"2026-10-13T08:00:00Z"}]') $$,

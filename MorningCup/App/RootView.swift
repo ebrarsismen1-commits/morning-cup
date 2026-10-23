@@ -12,6 +12,7 @@ struct RootView: View {
             }
         }
         .font(.ui(17))
+        .lineSpacing(Theme.lineSpacing)
         .foregroundStyle(Palette.coffee)
         .tint(Palette.rose)
         .animation(.default, value: model.preferences.hasCompletedOnboarding)
@@ -23,7 +24,7 @@ struct MainTabView: View {
     enum Tab: Hashable {
         case today
         case saved
-        case interests
+        case profile
     }
 
     @Environment(AppModel.self) private var model
@@ -44,10 +45,10 @@ struct MainTabView: View {
             .tag(Tab.saved)
 
             NavigationStack {
-                InterestsView(mode: .tab)
+                ProfileView()
             }
-            .tabItem { Label("İlgi alanları", systemImage: "square.grid.2x2") }
-            .tag(Tab.interests)
+            .tabItem { Label("Profil", systemImage: "person.crop.circle") }
+            .tag(Tab.profile)
         }
         .onOpenURL { url in
             selection = .today

@@ -104,15 +104,6 @@ enum StoryKind: String, Codable, Hashable {
         case .culture: "Kültür molası"
         }
     }
-
-    var symbol: String {
-        switch self {
-        case .development: "globe.europe.africa"
-        case .interest: "sparkles"
-        case .curiosity: "moon.stars"
-        case .culture: "building.columns"
-        }
-    }
 }
 
 struct Source: Codable, Hashable {

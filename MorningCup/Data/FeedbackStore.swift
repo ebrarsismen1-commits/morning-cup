@@ -50,25 +50,15 @@ final class FeedbackStore {
         }
     }
 
-    /// Etiket başına net eğilim: pozitif daha çok, negatif daha az istenen konular.
-    /// Eski geri bildirimler zamanla azalır (bkz. `decay`); okurun güncel ilgisi öne çıkar.
-    var tagAffinity: [String: Double] {
-        let now = now()
-        return entries.values.reduce(into: [:]) { result, entry in
-            let weight = Double(entry.signal.weight) * Self.decay(since: entry.recordedAt, now: now)
-            for tag in entry.tags {
-                result[tag, default: 0] += weight
-            }
-        }
-    }
+    /// Tarihleriyle birlikte tüm geri bildirimler; öğrenilmiş eğilim hesabında kullanılır.
+    var allEntries: [Entry] { Array(entries.values) }
 
-    /// Bu kadar gün önceki sinyal yarı ağırlıkla sayılır.
-    static let halfLifeDays = 60.0
+    var moreCount: Int { entries.values.filter { $0.signal == .more }.count }
+    var lessCount: Int { entries.values.filter { $0.signal == .less }.count }
 
-    /// Tam gün sayısına göre azalma: aynı gün içinde ağırlık değişmez, böylece seçim gün boyunca sabit kalır.
-    static func decay(since date: Date, now: Date, calendar: Calendar = .current) -> Double {
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
-        return pow(0.5, Double(max(days, 0)) / halfLifeDays)
+    /// Tüm geri bildirimleri siler; seçim yalnızca profil ve ilgi alanlarına göre yapılır.
+    func reset() {
+        entries = [:]
     }
 
     private func persist() {

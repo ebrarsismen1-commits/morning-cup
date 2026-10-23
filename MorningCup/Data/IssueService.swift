@@ -12,7 +12,33 @@ struct IssueService {
     let store: DailyIssueStore
     var composer = IssueComposer()
 
-    func todaysIssue(on date: Date, interests: Set<Interest>, tagAffinity: [String: Double]) async throws -> IssueAvailability {
+    func todaysIssue(
+        on date: Date,
+        interests: Set<Interest>,
+        tagAffinity: [String: Double],
+        profile: ReaderProfile = ReaderProfile()
+    ) async throws -> IssueAvailability {
+        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, persist: true)
+    }
+
+    /// Onboarding'in sonunda gösterilen ilk sayı. Kaydetmez; aynı girdilerle seçim belirlenimci olduğu için
+    /// okur Bugün ekranına geçtiğinde aynı sayıyı görür, geri dönüp cevabını değiştirirse sayı da değişir.
+    func preview(
+        on date: Date,
+        interests: Set<Interest>,
+        tagAffinity: [String: Double],
+        profile: ReaderProfile
+    ) async throws -> IssueAvailability {
+        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, persist: false)
+    }
+
+    private func availability(
+        on date: Date,
+        interests: Set<Interest>,
+        tagAffinity: [String: Double],
+        profile: ReaderProfile,
+        persist: Bool
+    ) async throws -> IssueAvailability {
         let day = IssueDay(date)
         let pool = try await poolProvider.pool(for: day)
 
@@ -25,16 +51,28 @@ struct IssueService {
             day: day,
             interests: interests,
             tagAffinity: tagAffinity,
-            readStoryIDs: store.readStoryIDs
+            readStoryIDs: store.readStoryIDs,
+            profile: profile,
+            recentTagCounts: recentTagCounts(before: day, in: pool)
         )
         switch composer.compose(from: pool, context: context) {
         case .composed(let record):
             guard let issue = composer.resolve(record, in: pool, day: day) else { return .delayed }
-            store.save(record)
+            if persist { store.save(record) }
             return .ready(issue)
         case .insufficient:
             // Kaydedilmez; içerik onaylandığında tekrar denenir.
             return .delayed
         }
+    }
+
+    /// Son üç günün sayılarındaki etiketler ve kaç kez geçtikleri.
+    private func recentTagCounts(before day: IssueDay, in pool: ContentPool) -> [String: Int] {
+        store.records(before: day, days: 3)
+            .flatMap(\.storyIDs)
+            .compactMap { pool.story(id: $0)?.story.tags }
+            .reduce(into: [:]) { counts, tags in
+                for tag in tags { counts[tag, default: 0] += 1 }
+            }
     }
 }

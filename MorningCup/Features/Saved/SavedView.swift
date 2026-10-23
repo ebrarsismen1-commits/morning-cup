@@ -32,7 +32,8 @@ struct SavedView: View {
                             SavedRow(item: item) { model.toggleSaved(item.story, kind: item.kind) }
                         }
                         .listRowBackground(Palette.cream)
-                        .listRowSeparatorTint(Palette.hairline)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 0, trailing: 16))
                     }
                     .onDelete { offsets in
                         for item in offsets.map({ items[$0] }) {
@@ -59,17 +60,20 @@ private struct SavedRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            PageArtwork(page: .story(item.story), cornerRadius: 10)
-                .frame(width: 60, height: 60)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 10) {
                 Text(item.kind == .deepDive ? item.story.deepDive?.title ?? item.story.title : item.story.title)
-                    .font(.display(19, relativeTo: .headline))
-                    .lineLimit(2)
-                Text(item.savedAt.formatted(.relative(presentation: .named).locale(Locale(identifier: "tr_TR"))))
-                    .font(.ui(12, relativeTo: .caption))
-                    .foregroundStyle(Palette.coffeeSecondary)
+                    .font(.display(24, relativeTo: .headline))
+                    .lineSpacing(0)
+                    .lineLimit(3)
+                (Text(item.story.kind.label).foregroundStyle(IssuePage.story(item.story).accentColor)
+                    + Text(" · " + item.savedAt.formatted(.relative(presentation: .named).locale(Locale(identifier: "tr_TR"))))
+                    .foregroundStyle(Palette.coffeeSecondary))
+                    .font(.ui(15, relativeTo: .subheadline))
             }
             Spacer(minLength: 0)
+            if let imageName = item.story.imageName {
+                StoryThumbnail(imageName: imageName)
+            }
             Button(action: onRemove) {
                 Image(systemName: "bookmark.fill")
                     .font(.system(size: 17))
@@ -79,7 +83,7 @@ private struct SavedRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Kayıtlardan kaldır")
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 18)
     }
 }
 
@@ -88,40 +92,30 @@ private struct SavedEmptyState: View {
     let onGoToToday: () -> Void
 
     var body: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            ZStack {
-                Circle()
-                    .fill(Palette.powder.opacity(0.45))
-                    .frame(width: 150, height: 150)
-                Image(systemName: "books.vertical")
-                    .font(.system(size: 52, weight: .light))
-                    .foregroundStyle(Palette.rose)
-                    .offset(x: -14, y: 10)
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 44, weight: .light))
-                    .foregroundStyle(Palette.sageDeep)
-                    .offset(x: 30, y: -22)
-            }
-            .accessibilityHidden(true)
-
-            Text(kind == .story ? "Henüz kaydedilmiş\nbir içerik yok." : "Henüz kaydedilmiş\nbir derin okuma yok.")
+        VStack(alignment: .leading, spacing: 16) {
+            Text(kind == .story ? "Henüz kaydettiğin bir story yok." : "Henüz kaydettiğin bir derin okuma yok.")
                 .font(.display(30, relativeTo: .title2))
-                .multilineTextAlignment(.center)
+                .lineSpacing(0)
+                .fixedSize(horizontal: false, vertical: true)
             Text(kind == .story
-                 ? "İlginç bulduğun story’leri kaydet, daha sonra burada tekrar oku."
-                 : "Derin okumaları kaydettiğinde burada toplanır.")
-                .font(.ui(15, relativeTo: .subheadline))
-                .foregroundStyle(Palette.coffeeSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
-            Spacer()
+                 ? "Okurken alttaki Kaydet’e dokun; story burada kalır ve sayı değişse de tekrar okuyabilirsin."
+                 : "Go Deeper’ı açtığında sağ üstteki işaretle derin okumayı buraya kaydedebilirsin.")
+                .font(.ui(17, relativeTo: .body))
+                .foregroundStyle(Palette.coffee)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 24)
+            // Boş rafın yerini sabah sahnesi tutar; ekranın tek bilinçli boşluğu.
+            MorningScene(showsCup: false)
+                .frame(height: 180)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            Spacer(minLength: 24)
             Button("Bugünün sayısına git", action: onGoToToday)
                 .buttonStyle(.pill)
-                .padding(.horizontal, 24)
                 .padding(.bottom, 16)
         }
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 24)
+        .padding(.top, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

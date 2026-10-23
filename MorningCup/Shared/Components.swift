@@ -9,7 +9,7 @@ struct CupMark: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(LinearGradient(colors: [Palette.powder, Palette.pink.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+                .fill(Palette.powder)
                 .frame(width: size * 0.52, height: size * 0.52)
                 .offset(y: -size * 0.12)
             Image(systemName: "leaf.fill")
@@ -37,71 +37,62 @@ struct CupMark: View {
     }
 }
 
-/// Uygulama ikonu biçiminde, yuvarlak köşeli zemin üzerinde marka işareti.
-struct AppIconMark: View {
-    var size: CGFloat = 88
-
-    var body: some View {
-        CupMark(size: size * 0.9)
-            .frame(width: size, height: size)
-            .background(
-                RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
-                    .fill(Palette.card)
-                    .shadow(color: Palette.rose.opacity(0.12), radius: 12, y: 6)
-            )
-    }
-}
-
 // MARK: - Sabah sahnesi
 
-/// Editoryal illüstrasyonlar gelene kadar kullanılan, paletle çizilmiş sakin bir sabah manzarası.
+/// Paletin düz renkleriyle çizilmiş sabah manzarası. Güneş, günün o anki saatine göre yükselir:
+/// sabah erken açan alçakta, öğlen açan tepede görür. Sahne göründüğünde güneş tepelerin ardından doğar.
 struct MorningScene: View {
     var showsCup = true
+    var date: Date = .now
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hasRisen = false
+
+    /// 0 ufukta, 1 tepede. 06.00'da doğar, 12.00'de tepede, 18.00'de batar; gece ufkun hemen üstünde kalır.
+    static func elevation(at date: Date, calendar: Calendar = .current) -> Double {
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        let hour = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60
+        guard (6...18).contains(hour) else { return 0.12 }
+        return max(0.12, sin(.pi * (hour - 6) / 12))
+    }
 
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
             ZStack(alignment: .topLeading) {
-                LinearGradient(colors: [Palette.cream, Palette.powder.opacity(0.55)], startPoint: .top, endPoint: .bottom)
+                Palette.cream
 
+                // Güneş çerçeveye sığar; tepesi kesik bir daire yarım kalmış görünür.
+                let sun = min(size.width * 0.42, size.height * 0.72)
+                let highest = size.height * 0.08 + sun / 2
+                let lowest = size.height * 0.58 + sun * 0.1
+                let resting = lowest - (lowest - highest) * Self.elevation(at: date)
                 Circle()
-                    .fill(LinearGradient(colors: [Palette.pink.opacity(0.55), Palette.powder], startPoint: .top, endPoint: .bottom))
-                    .frame(width: size.width * 0.42)
-                    .position(x: size.width * 0.6, y: size.height * 0.42)
+                    .fill(Palette.powder)
+                    .frame(width: sun, height: sun)
+                    .position(x: size.width * 0.6, y: hasRisen || reduceMotion ? resting : lowest + sun)
 
                 Hills(baseline: 0.58, amplitude: 0.08, phase: 0.3)
-                    .fill(Palette.cream)
-                Hills(baseline: 0.58, amplitude: 0.08, phase: 0.3)
-                    .fill(Palette.sage.opacity(0.55))
+                    .fill(Palette.sage)
                 Hills(baseline: 0.68, amplitude: 0.03, phase: 1.4)
-                    .fill(Palette.beige.opacity(0.9))
+                    .fill(Palette.beige)
                 Hills(baseline: 0.78, amplitude: 0.1, phase: 2.2)
-                    .fill(Palette.sageDeep.opacity(0.7))
-
-                flower(size: size.width * 0.09)
-                    .position(x: size.width * 0.1, y: size.height * 0.84)
-                flower(size: size.width * 0.06)
-                    .position(x: size.width * 0.2, y: size.height * 0.92)
-                flower(size: size.width * 0.07)
-                    .position(x: size.width * 0.92, y: size.height * 0.9)
+                    .fill(Palette.sageDeep)
 
                 if showsCup {
                     Image(systemName: "cup.and.saucer.fill")
                         .font(.system(size: size.width * 0.16))
                         .foregroundStyle(Palette.card)
-                        .shadow(color: Palette.coffee.opacity(0.18), radius: 8, y: 4)
                         .position(x: size.width * 0.74, y: size.height * 0.84)
                 }
             }
         }
         .clipped()
         .accessibilityHidden(true)
-    }
-
-    private func flower(size: CGFloat) -> some View {
-        Image(systemName: "camera.macro")
-            .font(.system(size: size))
-            .foregroundStyle(Palette.pink)
+        .onAppear {
+            guard !hasRisen else { return }
+            withAnimation(.easeOut(duration: 1.6).delay(0.2)) { hasRisen = true }
+        }
     }
 }
 
@@ -162,125 +153,198 @@ struct ArrowLabel: View {
     }
 }
 
-// MARK: - İçerik parçaları
-
-/// Küçük, büyük harfli bölüm etiketi: "ÖNEMLİ GELİŞME".
-struct Kicker: View {
-    let text: String
-    var color: Color = Palette.rose
-    /// Büyük harf dönüşümü için dil; İngilizce etiketlerde "i" → "İ" olmasın diye ayrı tutulur.
-    var locale = Locale(identifier: "tr_TR")
-
-    var body: some View {
-        Text(text.uppercased(with: locale))
-            .font(.ui(11, weight: .medium, relativeTo: .caption2))
-            .tracking(1.2)
-            .foregroundStyle(color)
+/// Kart biçimli dokunulabilir alanlar için basılma geri bildirimi.
+struct PressableButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .opacity(configuration.isPressed ? 0.88 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 
-/// Okuyucuda başlık üstündeki yumuşak hap etiket.
-struct KickerPill: View {
+extension ButtonStyle where Self == PressableButtonStyle {
+    static var pressable: PressableButtonStyle { PressableButtonStyle() }
+}
+
+// MARK: - Hareket
+
+/// Bölüm parçalarının sırayla girişi: başlık, metin, görsel 75 ms arayla, 24 pt aşağıdan belirerek.
+/// Hareketi azalt açıkken yalnızca belirir. İçerik hiçbir durumda gizli kalmaz; görünür olunca başlar.
+private struct Entrance: ViewModifier {
+    let order: Int
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isVisible = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isVisible ? 1 : 0)
+            .offset(y: isVisible || reduceMotion ? 0 : 24)
+            .onAppear {
+                withAnimation(.easeOut(duration: 0.45).delay(Double(order) * 0.075)) { isVisible = true }
+            }
+    }
+}
+
+extension View {
+    func entrance(_ order: Int) -> some View {
+        modifier(Entrance(order: order))
+    }
+}
+
+// MARK: - İçerik parçaları
+
+/// Bir bölümün başlığı: gövde metniyle aynı boyda, yalnızca ağırlıkla ayrılır.
+struct SectionHeading: View {
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.ui(17, weight: .semibold, relativeTo: .headline))
+            .foregroundStyle(Palette.coffee)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Başlığın altındaki tek satırlık künye: tür ve okuma süresi.
+struct MetaLine: View {
     let text: String
 
     var body: some View {
         Text(text)
-            .font(.ui(12, weight: .medium, relativeTo: .caption))
-            .foregroundStyle(Palette.rose)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Capsule().fill(Palette.powder.opacity(0.5)))
+            .font(.ui(15, relativeTo: .subheadline))
+            .foregroundStyle(Palette.coffeeSecondary)
     }
 }
 
-/// Sayı içeriğindeki numaralı daire; okunduysa onay işaretine döner.
-struct NumberBadge: View {
-    let number: Int
-    let color: Color
-    var isDone = false
+/// Sayfanın büyük başlığı. İki satıra sığıyorsa tam boyda, sığmıyorsa daha küçük boyda dizilir;
+/// başlık hiçbir zaman kesilmez.
+struct DisplayTitle: View {
+    let text: String
+    var size: CGFloat = 40
+    var fallbackSize: CGFloat = 32
 
     var body: some View {
-        ZStack {
-            Circle().fill(color)
-            if isDone {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 11, weight: .bold))
-            } else {
-                Text("\(number)")
-                    .font(.ui(12, weight: .semibold, relativeTo: .caption))
-            }
+        TwoLineFit {
+            // Ölçü: aynı fontta iki satırın yüksekliği. Görünmez.
+            Text("A\nA")
+                .font(.display(size, relativeTo: .largeTitle))
+                .hidden()
+            Text(text)
+                .font(.display(size, relativeTo: .largeTitle))
+            Text(text)
+                .font(.display(fallbackSize, relativeTo: .largeTitle))
         }
-        .foregroundStyle(.white)
-        .frame(width: 24, height: 24)
+        // Başlıklar fontun kendi satır aralığıyla dizilir; geniş satır arası yalnızca paragraflar için.
+        .lineSpacing(0)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Üç alt görünüm alır: iki satırlık ölçü, büyük başlık, küçük başlık. Büyük başlık verilen genişlikte
+/// ölçüden yüksek değilse onu, değilse küçüğünü yerleştirir. Seçilmeyenler ekran dışına konur.
+private struct TwoLineFit: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = ProposedViewSize(width: proposal.width, height: nil)
+        let size = subviews[chosenIndex(subviews, width: width)].sizeThatFits(width)
+        return CGSize(width: proposal.width ?? size.width, height: size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let width = ProposedViewSize(width: bounds.width, height: nil)
+        let chosen = chosenIndex(subviews, width: width)
+        for index in subviews.indices {
+            let origin = index == chosen ? bounds.origin : CGPoint(x: -10_000, y: -10_000)
+            subviews[index].place(at: origin, proposal: width)
+        }
+    }
+
+    private func chosenIndex(_ subviews: Subviews, width: ProposedViewSize) -> Int {
+        let twoLines = subviews[0].sizeThatFits(width).height
+        return subviews[1].sizeThatFits(width).height <= twoLines + 1 ? 1 : 2
     }
 }
 
 extension IssuePage {
+    /// Bölümün türünü taşıyan veri rengi; listede tür adında kullanılır.
     var accentColor: Color {
         switch self {
         case .story(let story):
             switch story.kind {
-            case .development: Palette.rose
-            case .interest: Palette.sageDeep
-            case .curiosity: Palette.sageDeep
-            case .culture: Palette.rose
+            case .development, .culture: Palette.rose
+            case .interest, .curiosity: Palette.sageDeep
             }
         case .todayILearned: Palette.sageDeep
         case .question: Palette.rose
         }
     }
 
-    var symbol: String {
+    /// Sayfanın başlığını taşıyan düz renk alanı.
+    var fieldColor: Color {
         switch self {
-        case .story(let story): story.kind.symbol
-        case .todayILearned: "lightbulb"
-        case .question: "questionmark.bubble"
+        case .story(let story):
+            switch story.kind {
+            case .development, .culture: Palette.powder
+            case .interest, .curiosity: Palette.sage
+            }
+        case .todayILearned: Palette.sage
+        case .question: Palette.powder
         }
     }
+}
 
-    /// Tasarımdaki İngilizce marka etiketleri ("Today’s curiosity", "Today I learned").
-    var kickerLocale: Locale {
-        switch self {
-        case .story(let story) where story.kind == .curiosity: Locale(identifier: "en_US")
-        case .todayILearned: Locale(identifier: "en_US")
-        default: Locale(identifier: "tr_TR")
-        }
-    }
-
+extension IssuePage {
     var imageName: String? {
         if case .story(let story) = self { return story.imageName }
         return nil
     }
 }
 
-/// Story görseli; illüstrasyon yoksa paletten bir degrade ve sembol gösterir.
-struct PageArtwork: View {
-    let page: IssuePage
-    var cornerRadius: CGFloat = 12
-    var symbolScale: CGFloat = 0.36
+/// Story'nin editoryal görseli; kadrajda çok yavaş kayar. Görseli olmayan story için hiçbir şey çizmez:
+/// yer tutucu bir sembol, boş bir kutudan daha kötüdür.
+struct StoryImage: View {
+    let story: Story
+    var height: CGFloat = 240
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isDrifting = false
 
     var body: some View {
-        GeometryReader { proxy in
-            ZStack {
-                if let imageName = page.imageName {
-                    Image(imageName)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    LinearGradient(
-                        colors: [Palette.powder.opacity(0.8), page.accentColor.opacity(0.55)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    Image(systemName: page.symbol)
-                        .font(.system(size: min(proxy.size.width, proxy.size.height) * symbolScale, weight: .light))
-                        .foregroundStyle(.white.opacity(0.9))
+        if let imageName = story.imageName {
+            Image(imageName)
+                .resizable()
+                .scaledToFill()
+                .scaleEffect(isDrifting ? 1.08 : 1, anchor: .center)
+                .frame(maxWidth: .infinity)
+                .frame(height: height)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .accessibilityHidden(true)
+                .onAppear {
+                    guard !reduceMotion else { return }
+                    withAnimation(.easeInOut(duration: 18).repeatForever(autoreverses: true)) { isDrifting = true }
                 }
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
         }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .accessibilityHidden(true)
+    }
+}
+
+/// Listelerde story görselinin kare kesiti.
+struct StoryThumbnail: View {
+    let imageName: String
+
+    var body: some View {
+        Image(imageName)
+            .resizable()
+            .scaledToFill()
+            .frame(width: 76, height: 76)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
