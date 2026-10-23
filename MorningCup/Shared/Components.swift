@@ -251,9 +251,15 @@ extension IssuePage {
         if case .story(let story) = self { return story.imageName }
         return nil
     }
+
+    var remoteImage: StoryImage? {
+        if case .story(let story) = self { return story.image }
+        return nil
+    }
 }
 
-/// Story görseli; illüstrasyon yoksa paletten bir degrade ve sembol gösterir.
+/// Story görseli: sunucudaki fotoğraf, yoksa paketteki illüstrasyon, o da yoksa paletten bir degrade ve sembol.
+/// Fotoğraf yüklenirken ya da bağlantı yokken yer tutucu görünür.
 struct PageArtwork: View {
     let page: IssuePage
     var cornerRadius: CGFloat = 12
@@ -262,25 +268,62 @@ struct PageArtwork: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                if let imageName = page.imageName {
+                if let remote = page.remoteImage {
+                    AsyncImage(url: remote.url, transaction: Transaction(animation: .easeOut(duration: 0.2))) { phase in
+                        if let image = phase.image {
+                            image.resizable().scaledToFill()
+                        } else {
+                            placeholder(size: proxy.size)
+                        }
+                    }
+                } else if let imageName = page.imageName {
                     Image(imageName)
                         .resizable()
                         .scaledToFill()
                 } else {
-                    LinearGradient(
-                        colors: [Palette.powder.opacity(0.8), page.accentColor.opacity(0.55)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    Image(systemName: page.symbol)
-                        .font(.system(size: min(proxy.size.width, proxy.size.height) * symbolScale, weight: .light))
-                        .foregroundStyle(.white.opacity(0.9))
+                    placeholder(size: proxy.size)
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .accessibilityHidden(true)
+    }
+
+    private func placeholder(size: CGSize) -> some View {
+        ZStack {
+            LinearGradient(
+                colors: [Palette.powder.opacity(0.8), page.accentColor.opacity(0.55)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            Image(systemName: page.symbol)
+                .font(.system(size: min(size.width, size.height) * symbolScale, weight: .light))
+                .foregroundStyle(.white.opacity(0.9))
+        }
+    }
+}
+
+/// Fotoğrafın hak sahibi ve lisansı; lisanslar atfın görünür olmasını ister.
+struct ImageCredit: View {
+    let image: StoryImage
+
+    var body: some View {
+        Group {
+            if let source = image.sourceUrl {
+                Link(destination: source) { label }
+            } else {
+                label
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(Palette.coffeeSecondary)
+    }
+
+    private var label: some View {
+        Text("Fotoğraf: \(image.attribution)")
+            .lineLimit(2)
+            .multilineTextAlignment(.leading)
     }
 }
 

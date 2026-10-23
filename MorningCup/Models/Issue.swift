@@ -74,6 +74,21 @@ struct Story: Codable, Identifiable, Hashable {
     let imageName: String?
     /// Önceden hazırlanmış ve onaylanmış derin okuma; yalnızca seçili story'lerde bulunur.
     let deepDive: DeepDive?
+    /// Telifsiz arşivden seçilmiş fotoğraf; yoksa `imageName` ya da yer tutucu gösterilir.
+    var image: StoryImage? = nil
+}
+
+/// Story fotoğrafı ve atfı. Lisansların çoğu hak sahibinin adının gösterilmesini ister.
+struct StoryImage: Codable, Hashable {
+    let url: URL
+    let credit: String
+    let license: String?
+    let sourceUrl: URL?
+
+    /// Görselin altında gösterilen atıf satırı.
+    var attribution: String {
+        [credit, license].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
 }
 
 /// 3–5 dakikalık isteğe bağlı derin okuma. Ana okuma süresine dahil değildir.

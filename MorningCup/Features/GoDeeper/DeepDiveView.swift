@@ -54,8 +54,13 @@ struct DeepDiveContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
-            PageArtwork(page: .story(story), cornerRadius: 18, symbolScale: 0.3)
-                .frame(height: 180)
+            VStack(alignment: .leading, spacing: 6) {
+                PageArtwork(page: .story(story), cornerRadius: 18, symbolScale: 0.3)
+                    .frame(height: 180)
+                if let image = story.image {
+                    ImageCredit(image: image)
+                }
+            }
 
             VStack(alignment: .leading, spacing: 12) {
                 KickerPill(text: "Derin okuma · \(deepDive.readingSeconds.readingDurationText)")

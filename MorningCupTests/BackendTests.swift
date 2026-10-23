@@ -119,6 +119,34 @@ struct DailyPoolContractTests {
         #expect(pool.questions.count == 2)
     }
 
+    @Test func storiesWithoutAnImageStillDecode() throws {
+        let pool = try BundledContentPoolProvider.decode(fixture("daily_pool_response"))
+        #expect(pool.stories.allSatisfy { $0.story.image == nil })
+    }
+
+    /// `get_daily_pool` görseli olan story'de `image` nesnesini, olmayanda `null` döner.
+    @Test func storyImageAndAttributionDecode() throws {
+        let json = """
+        {"stories": [
+          {"status": "approved", "isEvergreen": true, "story": {
+            "id": "gorselli", "kind": "curiosity", "title": "Başlık", "whatHappened": "a", "context": "b",
+            "whyItMatters": "c", "keyIdea": "d", "sources": [{"title": "K", "url": "https://example.org"}],
+            "tags": ["science"], "readingSeconds": 80, "imageName": null, "deepDive": null,
+            "image": {"url": "https://upload.wikimedia.org/a.jpg", "credit": "Ayşe Yılmaz",
+                      "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:A.jpg"}}},
+          {"status": "approved", "isEvergreen": true, "story": {
+            "id": "gorselsiz", "kind": "curiosity", "title": "Başlık", "whatHappened": "a", "context": "b",
+            "whyItMatters": "c", "keyIdea": "d", "sources": [{"title": "K", "url": "https://example.org"}],
+            "tags": ["science"], "readingSeconds": 80, "imageName": null, "deepDive": null, "image": null}}
+        ], "todayILearned": [], "questions": []}
+        """
+        let pool = try BundledContentPoolProvider.decode(Data(json.utf8))
+        let image = try #require(pool.stories.first?.story.image)
+        #expect(image.url.absoluteString == "https://upload.wikimedia.org/a.jpg")
+        #expect(image.attribution == "Ayşe Yılmaz · CC BY 4.0")
+        #expect(pool.stories.last?.story.image == nil)
+    }
+
     @Test func serverPoolComposesAFullIssue() throws {
         let pool = try BundledContentPoolProvider.decode(fixture("daily_pool_response"))
         let day = IssueDay(Date(timeIntervalSince1970: 1_790_000_000))
