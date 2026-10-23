@@ -9,7 +9,15 @@ what_happened) olabilir.
 import re
 from urllib.parse import urlparse
 
-TAGS = {"technology", "science", "world", "culture", "health", "economy", "psychology", "lifestyle", "arts"}
+# MorningCup/Models/Interest.swift ile aynı liste ve sıra; yeni konu önce orada eklenir.
+TAG_LIST = [
+    "world", "economy", "business",
+    "technology", "ai", "science", "space",
+    "nature", "environment", "health",
+    "psychology", "lifestyle", "food", "travel",
+    "culture", "history", "arts", "books",
+]
+TAGS = set(TAG_LIST)
 MAX_TITLE = 90
 MAX_SECTION = 600
 MAX_KEY_IDEA = 160

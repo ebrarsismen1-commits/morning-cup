@@ -41,7 +41,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODEL = "claude-opus-5-5"
 
 KINDS = ["development", "interest", "curiosity", "culture"]
-TAGS = ["technology", "science", "world", "culture", "health", "economy", "psychology", "lifestyle", "arts"]
+TAGS = quality.TAG_LIST
 
 SYSTEM_PROMPT = """Morning Cup için story taslağı yazıyorsun. Morning Cup, okuru günde 7-10 dakikada gerçekten \
 yeni bir şey öğrenmiş hissettiren, Türkçe, kişisel bir günlük okuma uygulaması.

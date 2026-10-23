@@ -50,6 +50,13 @@ final class SavedStore {
     }
 
     /// Kaydedilmişse kaldırır, değilse kaydeder. Sonuçta kayıtlı olup olmadığını döndürür.
+    /// Kaydedilen story'lerin etiketleri ve sayıları: seçimde örtük olumlu sinyal.
+    var tagCounts: [String: Int] {
+        items.filter { $0.kind == .story }.reduce(into: [:]) { result, item in
+            for tag in item.story.tags { result[tag, default: 0] += 1 }
+        }
+    }
+
     @discardableResult
     func toggle(_ story: Story, kind: SavedItem.Kind = .story) -> Bool {
         if isSaved(story.id, kind: kind) {
@@ -58,18 +65,6 @@ final class SavedStore {
         }
         items.append(SavedItem(kind: kind, story: story, savedAt: now()))
         return true
-    }
-
-    /// Kaydetmek, "daha fazla"dan daha zayıf bir ilgi işaretidir: etiket başına yarım ağırlık,
-    /// geri bildirimdeki gibi zamanla azalır.
-    var tagAffinity: [String: Double] {
-        let now = now()
-        return items.reduce(into: [:]) { result, item in
-            let weight = 0.5 * FeedbackStore.decay(since: item.savedAt, now: now)
-            for tag in Set(item.story.tags) {
-                result[tag, default: 0] += weight
-            }
-        }
     }
 
     func remove(_ id: String) {

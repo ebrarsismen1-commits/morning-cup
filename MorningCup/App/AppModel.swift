@@ -17,6 +17,9 @@ final class AppModel {
     let saved: SavedStore
     let feedback: FeedbackStore
     let dailyIssues: DailyIssueStore
+    let interestSignals: InterestSignalStore
+    let access: IssueAccessStore
+    let subscription: SubscriptionStore
     let events: any EventTracking
     private let widget: any WidgetPublishing
     private let poolProvider: any ContentPoolProvider
@@ -41,6 +44,9 @@ final class AppModel {
         saved: SavedStore = SavedStore(),
         feedback: FeedbackStore = FeedbackStore(),
         dailyIssues: DailyIssueStore = DailyIssueStore(),
+        interestSignals: InterestSignalStore = InterestSignalStore(),
+        access: IssueAccessStore = IssueAccessStore(),
+        subscription: SubscriptionStore = SubscriptionStore(),
         events: any EventTracking = LocalEventLog(),
         widget: any WidgetPublishing = WidgetCenterPublisher(),
         poolProvider: any ContentPoolProvider = BundledContentPoolProvider(),
@@ -51,6 +57,9 @@ final class AppModel {
         self.saved = saved
         self.feedback = feedback
         self.dailyIssues = dailyIssues
+        self.interestSignals = interestSignals
+        self.access = access
+        self.subscription = subscription
         self.events = events
         self.widget = widget
         self.poolProvider = poolProvider
@@ -62,12 +71,19 @@ final class AppModel {
     static func live() -> AppModel {
         // Birim testleri uygulamanın içinde çalışır; testler sırasında sunucuya bağlanılmaz.
         let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-        guard !isRunningTests, let config = BackendConfig.load() else { return AppModel() }
-        let client = SupabaseClient(config: config)
-        return AppModel(
-            events: SyncingEventTracker(local: LocalEventLog(), uploader: client),
-            poolProvider: RemoteContentPoolProvider(client: client)
-        )
+        guard !isRunningTests else { return AppModel() }
+        let model: AppModel
+        if let config = BackendConfig.load() {
+            let client = SupabaseClient(config: config)
+            model = AppModel(
+                events: SyncingEventTracker(local: LocalEventLog(), uploader: client),
+                poolProvider: RemoteContentPoolProvider(client: client)
+            )
+        } else {
+            model = AppModel()
+        }
+        model.subscription.start()
+        return model
     }
 
     /// Bugünün sayısı yüklüyse bir şey yapmaz; gün değiştiyse ya da sayı gecikmişse yeniden dener.
@@ -88,7 +104,12 @@ final class AppModel {
             defer { loadTask = nil }
             let service = IssueService(poolProvider: poolProvider, store: dailyIssues)
             do {
-                let availability = try await service.todaysIssue(on: day.date, interests: preferences.interests, tagAffinity: tagAffinity)
+                let availability = try await service.todaysIssue(
+                    on: day.date,
+                    interests: preferences.interests,
+                    tagAffinity: learnedAffinity,
+                    profile: preferences.profile
+                )
                 // Widget özeti yeni günün anahtarıyla yazılsın diye gün, durumdan önce güncellenir.
                 loadedDay = day
                 switch availability {
@@ -104,9 +125,17 @@ final class AppModel {
         }
     }
 
-    /// Seçimde kullanılan okur eğilimi: açık geri bildirim ve kaydedilen içerikler.
-    var tagAffinity: [String: Double] {
-        feedback.tagAffinity.merging(saved.tagAffinity, uniquingKeysWith: +)
+    /// Onboarding'in son adımında gösterilen, okurun cevaplarına göre seçilmiş ilk sayı.
+    func previewFirstIssue() async -> Issue? {
+        let service = IssueService(poolProvider: poolProvider, store: dailyIssues)
+        let result = try? await service.preview(
+            on: now(),
+            interests: preferences.interests,
+            tagAffinity: learnedAffinity,
+            profile: preferences.profile
+        )
+        if case .ready(let issue) = result { return issue }
+        return nil
     }
 
     /// Widget'taki özeti sayının ve okuma ilerlemesinin son haline getirir.
@@ -137,6 +166,63 @@ final class AppModel {
             await syncing.flush()
             if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
         }
+    }
+
+    // MARK: - Öğrenilmiş ilgi
+
+    /// Geri bildirim, kayıtlar ve okuma davranışından gelen, zamanla sönen etiket eğilimi.
+    var learnedAffinity: [String: Double] {
+        InterestModel().affinity(
+            feedback: feedback.allEntries,
+            saved: saved.items,
+            signals: interestSignals.signals,
+            now: now()
+        )
+    }
+
+    /// Okurun seçmediği ama okurken ilgilendiği konular; Profil'de eklenmesi önerilir.
+    var suggestedInterests: [Interest] {
+        InterestModel().suggestions(from: learnedAffinity, excluding: preferences.interests)
+    }
+
+    func addInterest(_ interest: Interest) {
+        preferences.interests.insert(interest)
+    }
+
+    /// Story sayfasından ayrılırken: okuma süresinin %60'ı kadar kalındıysa okunmuş, 8 saniyeden az kalındıysa geçilmiş sayılır.
+    func recordReading(_ story: Story, seconds: TimeInterval) {
+        if seconds >= max(20, Double(story.readingSeconds) * 0.6) {
+            interestSignals.record(.readThrough, for: story)
+        } else if seconds < 8 {
+            interestSignals.record(.skipped, for: story)
+        }
+    }
+
+    func recordDeepDive(_ story: Story) {
+        interestSignals.record(.deepDive, for: story)
+    }
+
+    // MARK: - Ücretsiz haklar
+
+    /// Başlanmış bir sayı her zaman açılır; böylece güncellemeden önce başlanan sayılar da kilitlenmez.
+    func access(to issue: Issue) -> IssueAccess {
+        if progress.progress(for: issue.id).isStarted { return .open }
+        return access.access(toIssue: issue.id, on: issue.date, isPremium: subscription.isPremium)
+    }
+
+    var remainingFreeIssuesThisWeek: Int {
+        access.remainingFreeIssues(on: now())
+    }
+
+    /// Sayıyı okumaya açar. İlk başlangıçta gerekiyorsa ücretsiz hak harcanır;
+    /// hak kalmadıysa `false` döner ve sayı başlatılmaz.
+    func beginReading(_ issue: Issue) -> Bool {
+        if progress.progress(for: issue.id).isStarted { return true }
+        let isPremium = subscription.isPremium
+        guard access.unlock(issue.id, on: issue.date, isPremium: isPremium) else { return false }
+        progress.start(issue.id)
+        events.track(.issueStarted, issueID: issue.id, value: isPremium ? "premium" : "free")
+        return true
     }
 
     // MARK: - Ölçüm kaydeden eylemler

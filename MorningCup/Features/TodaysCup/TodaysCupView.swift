@@ -4,6 +4,7 @@ struct TodaysCupView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @State private var isReading = false
+    @State private var isShowingPaywall = false
 
     var body: some View {
         Group {
@@ -41,6 +42,7 @@ struct TodaysCupView: View {
     private func content(for issue: Issue) -> some View {
         let progress = model.progress.progress(for: issue.id)
         let pages = issue.pages
+        let access = model.access(to: issue)
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -49,21 +51,19 @@ struct TodaysCupView: View {
 
                 MorningScene()
                     .frame(height: 150)
-                    .mask(LinearGradient(colors: [.clear, .black, .black], startPoint: .top, endPoint: .init(x: 0.5, y: 0.35)))
                     .padding(.top, 8)
 
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
                         ContentRow(
-                            number: index + 1,
                             page: page,
-                            isDone: progress.isCompleted || index < progress.currentPageIndex,
-                            isLast: index == pages.count - 1
+                            isDone: progress.isCompleted || index < progress.currentPageIndex
                         )
+                        .entrance(index)
                     }
                 }
-                .padding(.horizontal, 22)
-                .padding(.top, 32)
+                .padding(.horizontal, 24)
+                .padding(.top, 28)
                 .padding(.bottom, 24)
                 .background(
                     UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
@@ -78,78 +78,101 @@ struct TodaysCupView: View {
             Palette.card.frame(height: 200).ignoresSafeArea()
         }
         .safeAreaInset(edge: .bottom) {
-            Button {
-                if progress.isCompleted {
-                    model.progress.setPage(0, of: pages.count, for: issue.id)
+            VStack(spacing: 10) {
+                if let note = accessNote(access) {
+                    Text(note)
+                        .font(.ui(13, relativeTo: .footnote))
+                        .foregroundStyle(Palette.coffeeSecondary)
+                        .multilineTextAlignment(.center)
                 }
-                isReading = true
-            } label: {
-                ArrowLabel(title: primaryActionTitle(progress, pageCount: pages.count))
+                Button {
+                    startReading(issue)
+                } label: {
+                    if case .locked = access {
+                        ArrowLabel(title: "Premium ile oku")
+                    } else {
+                        ArrowLabel(title: primaryActionTitle(progress, pageCount: pages.count))
+                    }
+                }
+                .buttonStyle(.pill)
             }
-            .buttonStyle(.pill)
             .padding(.horizontal, 24)
-            .padding(.top, 8)
+            .padding(.top, 14)
             .padding(.bottom, 12)
-            .background(alignment: .top) {
-                // Listenin butonun altında kesilmesi yerine yumuşakça kaybolması için.
-                VStack(spacing: 0) {
-                    LinearGradient(colors: [Palette.card.opacity(0), Palette.card], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 24)
-                    Palette.card
-                }
-                .offset(y: -24)
-                .ignoresSafeArea(edges: .bottom)
-            }
+            .background(Palette.card.ignoresSafeArea(edges: .bottom))
         }
         .fullScreenCover(isPresented: $isReading) {
             ReaderView(issue: issue)
                 .font(.ui(17))
+                .lineSpacing(Theme.lineSpacing)
                 .foregroundStyle(Palette.coffee)
+        }
+        .sheet(isPresented: $isShowingPaywall, onDismiss: {
+            // Premium alındıysa okuma kaldığı yerden, ek dokunuş gerekmeden başlar.
+            if model.subscription.isPremium { startReading(issue) }
+        }) {
+            PaywallView(reason: .quota)
+                .font(.ui(17))
+                .lineSpacing(Theme.lineSpacing)
+                .foregroundStyle(Palette.coffee)
+        }
+    }
+
+    private func startReading(_ issue: Issue) {
+        guard model.beginReading(issue) else {
+            isShowingPaywall = true
+            return
+        }
+        if model.progress.progress(for: issue.id).isCompleted {
+            model.progress.setPage(0, of: issue.pages.count, for: issue.id)
+        }
+        isReading = true
+    }
+
+    private func accessNote(_ access: IssueAccess) -> String? {
+        switch access {
+        case .open:
+            return nil
+        case .freeAvailable(let remaining):
+            return "Bu hafta \(remaining) ücretsiz sayın kaldı. Başladığın sayı hep açık kalır."
+        case .locked(let renewsOn):
+            let day = renewsOn.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "tr_TR")))
+            return "Bu haftaki ücretsiz sayıların bitti. Haklar \(day) yenilenir."
         }
     }
 
     private func header(for issue: Issue) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(issue.date.issueDateLine)
-                    .font(.ui(12, relativeTo: .caption))
-                    .tracking(1.5)
-                    .foregroundStyle(Palette.coffeeSecondary)
-                Spacer()
-                Image(systemName: "sun.max")
-                    .font(.system(size: 22, weight: .light))
-                    .foregroundStyle(Palette.pink)
-                    .frame(width: 44, height: 44)
-                    .accessibilityHidden(true)
-            }
-            .padding(.top, 8)
+            Text(issue.date.issueDateLine)
+                .font(.ui(15, relativeTo: .subheadline))
+                .foregroundStyle(Palette.coffeeSecondary)
+                .padding(.top, 20)
 
-            // Instrument Serif'in satır aralığı geniş; iki satırı tasarımdaki gibi sıkı tutmak için ayrı yazılır.
-            VStack(alignment: .leading, spacing: -14) {
+            // Serifin satır aralığı geniş; iki satırı tasarımdaki gibi sıkı tutmak için ayrı yazılır.
+            // Ekranın tek italik başlığı: diğer başlıklar yarı kalın, selamlama onlardan ayrışır.
+            VStack(alignment: .leading, spacing: -12) {
                 Text("Good")
                 Text("morning.")
             }
-            .font(.display(56, relativeTo: .largeTitle))
-            .padding(.top, 12)
+            .font(.displayItalic(60, relativeTo: .largeTitle))
+            .padding(.top, 16)
 
             Text("Your cup is ready.")
                 .font(.display(26, relativeTo: .title2))
                 .foregroundStyle(Palette.coffee.opacity(0.85))
                 .padding(.top, 8)
 
-            HStack(spacing: 14) {
-                Label("\(issue.estimatedMinutes) dk", systemImage: "clock")
-                Rectangle().fill(Palette.hairline).frame(width: 1, height: 16)
-                Label("\(issue.pages.count) bölüm", systemImage: "square.stack.3d.up")
+            Group {
                 if model.progress.progress(for: issue.id).isCompleted {
-                    Rectangle().fill(Palette.hairline).frame(width: 1, height: 16)
-                    Label("Bitti", systemImage: "checkmark.circle")
-                        .foregroundStyle(Palette.sageDeep)
+                    Text("\(issue.estimatedMinutes) dakika · \(issue.pages.count) bölüm · ")
+                        + Text("Bitti").foregroundStyle(Palette.sageDeep)
+                } else {
+                    Text("\(issue.estimatedMinutes) dakika · \(issue.pages.count) bölüm")
                 }
             }
-            .font(.ui(15, relativeTo: .subheadline))
+            .font(.ui(17, relativeTo: .body))
             .foregroundStyle(Palette.coffee)
-            .padding(.top, 20)
+            .padding(.top, 16)
         }
     }
 
@@ -167,44 +190,38 @@ struct TodaysCupView: View {
     }
 }
 
+/// Sayının içindekiler satırı: başlık, altında tür ve süre, yanında story görseli. Okunanlar onayla işaretlenir.
 private struct ContentRow: View {
-    let number: Int
     let page: IssuePage
     let isDone: Bool
-    let isLast: Bool
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            VStack(spacing: 0) {
-                NumberBadge(number: number, color: page.accentColor, isDone: isDone)
-                    .padding(.top, 2)
-                if !isLast {
-                    Rectangle()
-                        .fill(Palette.hairline)
-                        .frame(width: 1)
-                        .frame(maxHeight: .infinity)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Kicker(text: page.kicker, color: page.accentColor, locale: page.kickerLocale)
+        HStack(alignment: .top, spacing: 16) {
+            VStack(alignment: .leading, spacing: 10) {
                 Text(page.title)
-                    .font(.display(21, relativeTo: .headline))
+                    .font(.display(24, relativeTo: .headline))
+                    .lineSpacing(0)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(page.readingSeconds.readingDurationText)
-                    .font(.ui(12, relativeTo: .caption))
-                    .foregroundStyle(Palette.coffeeSecondary)
+                meta
+                    .font(.ui(15, relativeTo: .subheadline))
             }
-            .padding(.bottom, 30)
-
             Spacer(minLength: 0)
-
-            PageArtwork(page: page)
-                .frame(width: 60, height: 60)
+            if let imageName = page.imageName {
+                StoryThumbnail(imageName: imageName)
+            }
         }
+        .padding(.vertical, 20)
         .opacity(isDone ? 0.6 : 1)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(isDone ? "Okundu" : "")
+    }
+
+    private var meta: Text {
+        let base = Text(page.kicker).foregroundStyle(page.accentColor)
+            + Text(" · \(page.readingSeconds.readingDurationText)").foregroundStyle(Palette.coffeeSecondary)
+        guard isDone else { return base }
+        return base + Text("  ") + Text(Image(systemName: "checkmark")).foregroundStyle(Palette.sageDeep)
     }
 }
 
@@ -234,6 +251,7 @@ private struct IssueStatusView: View {
             }
             Text(title)
                 .font(.display(38, relativeTo: .largeTitle))
+                .lineSpacing(0)
                 .multilineTextAlignment(.center)
             Text(message)
                 .font(.ui(15, relativeTo: .subheadline))

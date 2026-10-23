@@ -11,6 +11,8 @@ struct ReaderView: View {
     @State private var pageIndex = 0
     @State private var isShowingEnd = false
     @State private var sessionStart: Date?
+    /// Açık sayfaya giriş zamanı; story sayfasından ayrılırken okuma davranışı sinyaline çevrilir.
+    @State private var pageEnteredAt: Date?
 
     private var pages: [IssuePage] { issue.pages }
 
@@ -45,21 +47,21 @@ struct ReaderView: View {
         .animation(.easeInOut(duration: 0.2), value: pageIndex)
         .animation(.easeInOut(duration: 0.2), value: isShowingEnd)
         .onAppear {
-            if !model.progress.progress(for: issue.id).isStarted {
-                model.events.track(.issueStarted, issueID: issue.id)
-            }
-            model.progress.start(issue.id)
             model.updateWidget()
             // Editör bir story'yi kaldırdıysa sayfa sayısı azalmış olabilir; konum sınırlandırılır.
             pageIndex = min(model.progress.progress(for: issue.id).currentPageIndex, pages.count - 1)
             trackPageView()
             beginSession()
         }
-        .onDisappear(perform: endSession)
+        .onDisappear {
+            if !isShowingEnd { finishPage(pageIndex) }
+            endSession()
+        }
         .onChange(of: scenePhase) { _, phase in
             phase == .active ? beginSession() : endSession()
         }
-        .onChange(of: pageIndex) { _, newValue in
+        .onChange(of: pageIndex) { oldValue, newValue in
+            finishPage(oldValue)
             model.progress.setPage(newValue, of: pages.count, for: issue.id)
             model.updateWidget()
             trackPageView()
@@ -71,8 +73,8 @@ struct ReaderView: View {
             HStack(spacing: 4) {
                 ForEach(pages.indices, id: \.self) { index in
                     Capsule()
-                        .fill(index <= pageIndex || isShowingEnd ? Palette.rose : Palette.hairline)
-                        .frame(height: 3)
+                        .fill(index <= pageIndex || isShowingEnd ? Palette.rose : Palette.beige)
+                        .frame(height: 4)
                 }
             }
             HStack {
@@ -87,7 +89,7 @@ struct ReaderView: View {
                 .accessibilityLabel("Today’s Cup’a dön")
                 Spacer()
                 Text(isShowingEnd ? "Sayının sonu" : "\(pageIndex + 1) / \(pages.count)")
-                    .font(.ui(13, relativeTo: .footnote).monospacedDigit())
+                    .font(.ui(15, relativeTo: .subheadline).monospacedDigit())
                     .foregroundStyle(Palette.coffeeSecondary)
             }
         }
@@ -128,10 +130,7 @@ struct ReaderView: View {
         .padding(.horizontal, 18)
         .padding(.top, 10)
         .padding(.bottom, 6)
-        .background(Palette.cream)
-        .overlay(alignment: .top) {
-            Rectangle().fill(Palette.hairline).frame(height: 1)
-        }
+        .background(Palette.beige.ignoresSafeArea(edges: .bottom))
     }
 
     private func goForward() {
@@ -142,6 +141,7 @@ struct ReaderView: View {
                 model.events.track(.issueCompleted, issueID: issue.id)
             }
             model.progress.complete(issue.id)
+            finishPage(pageIndex)
             model.updateWidget()
             isShowingEnd = true
         }
@@ -153,9 +153,17 @@ struct ReaderView: View {
     }
 
     private func trackPageView() {
+        pageEnteredAt = .now
         model.events.track(.pageViewed, issueID: issue.id, storyID: pages[pageIndex].id, value: String(pageIndex))
         // Okunan story'ler sonraki sayılarda tekrar seçilmesin diye işaretlenir.
         if case .story(let story) = pages[pageIndex] { model.markRead(story.id) }
+    }
+
+    /// Story sayfasında geçen süreyi öğrenilmiş ilgiye işler (sonuna kadar okundu ya da hızla geçildi).
+    private func finishPage(_ index: Int) {
+        guard let enteredAt = pageEnteredAt, pages.indices.contains(index), case .story(let story) = pages[index] else { return }
+        pageEnteredAt = nil
+        model.recordReading(story, seconds: Date.now.timeIntervalSince(enteredAt))
     }
 
     /// Aktif ana okuma süresi: Reader ön plandayken geçen süre.
@@ -232,7 +240,7 @@ private struct ActionLabel: View {
                 .font(.system(size: 18))
                 .frame(height: 22)
             Text(title)
-                .font(.ui(10, relativeTo: .caption2))
+                .font(.ui(11, relativeTo: .caption2))
                 .lineLimit(1)
         }
         .foregroundStyle(isActive ? Palette.rose : Palette.coffeeSecondary)

@@ -1,42 +1,57 @@
 import SwiftUI
 
 struct WelcomeView: View {
+    let onStart: () -> Void
+
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 10) {
-                CupMark(size: 84)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                CupMark(size: 56)
                 Text("Morning Cup")
-                    .font(.display(46, relativeTo: .largeTitle))
-                Text("We do the choosing.\nYou do the reading.")
-                    .font(.ui(16, relativeTo: .callout))
-                    .foregroundStyle(Palette.coffeeSecondary)
-                    .multilineTextAlignment(.center)
+                    .font(.display(30, relativeTo: .title))
             }
-            .padding(.top, 32)
+            .padding(.top, 24)
+
+            Text("Her sabah 8 dakika.\nBitince gerçekten biter.")
+                .font(.display(36, relativeTo: .largeTitle))
+                .lineSpacing(0)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 36)
+
+            Text("Biz seçiyoruz, sen okuyorsun. Sana göre seçilmiş, kaynakları belli, bitirilebilir bir günlük sayı.")
+                .font(.ui(17, relativeTo: .body))
+                .foregroundStyle(Palette.coffee)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 16)
 
             MorningScene()
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 200, maxHeight: 320)
-                .mask(LinearGradient(colors: [.clear, .black, .black, .clear], startPoint: .top, endPoint: .bottom))
+                .frame(minHeight: 160, maxHeight: 280)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .padding(.vertical, 24)
 
-            Text("Her gün,\ngerçekten yeni bir şey\nöğrenmek için.")
-                .font(.display(30, relativeTo: .title2))
-                .multilineTextAlignment(.center)
-                .padding(.bottom, 28)
+            Spacer(minLength: 0)
 
-            NavigationLink(value: OnboardingStep.interests) {
-                ArrowLabel(title: "Başla")
+            VStack(spacing: 12) {
+                Button(action: onStart) {
+                    ArrowLabel(title: "Sayımı hazırla")
+                }
+                .buttonStyle(.pill)
+                Text("4 kısa soru, yaklaşık bir dakika.")
+                    .font(.ui(15, relativeTo: .subheadline))
+                    .foregroundStyle(Palette.coffeeSecondary)
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.pill)
-            .padding(.horizontal, 24)
             .padding(.bottom, 16)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.cream.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
     }
 }
 
 #Preview {
-    NavigationStack { WelcomeView() }
+    NavigationStack { WelcomeView {} }
 }

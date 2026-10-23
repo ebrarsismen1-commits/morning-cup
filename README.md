@@ -44,7 +44,7 @@ MorningCup/
   Backend/        Supabase istemcisi (anonim oturum, RPC)
   Data/           İçerik havuzu, sayı seçimi (IssueComposer, IssueService), kalite kontrolü, günlük kayıt; ilerleme, kayıt, geri bildirim ve olay depoları
   Features/       Onboarding, TodaysCup, Reader, GoDeeper, Saved, EndOfIssue
-  Resources/      ContentPool.json (örnek havuz), Assets, Fonts (Instrument Serif, Inter — OFL)
+  Resources/      ContentPool.json (örnek havuz), Assets, Fonts (Inter — OFL; başlıklar iOS'un New York fontuyla)
 Common/           Uygulama ve widget'ın paylaştığı kod: Palette, WidgetSnapshot
 MorningCupWidget/ Widget uzantısı (WidgetKit)
 Config/           Entitlements (App Group) ve Info.plist ekleri
@@ -83,7 +83,7 @@ python3 scripts/check_content.py --supabase                 # 4. taslakların ka
 - **İçerik:** `stories`, `today_i_learned`, `question_templates`. Okuyucular yalnızca onaylı ve yayın günü gelmiş içeriği görür. Günün havuzu `get_daily_pool(p_day)` ile uygulamanın beklediği biçimde döner.
 - **Editör onayı:** Yalnızca `editors` tablosundaki kullanıcılar içeriği onaylayabilir ve onaylı içeriği düzeltebilir. Yapay zekâ taslaklarını ekleyen servis hesabı taslak ekleyebilir ama onaylayamaz ve onaylı içeriği değiştiremez. Kaynaksız story onaylanamaz. Silme yoktur; içerik `withdrawn` yapılarak yayından kaldırılır.
 - **Okuyucu kimliği:** Uygulama anonim oturum açar; oturum Keychain'de saklanır. Hesaplar Faz 3'te bağlanacak.
-- **Ölçüm:** Olaylar cihazda kuyruğa yazılır, `record_events` ile toplu ve tekrarsız gönderilir. Bağlantı yokken kuyrukta bekler. Kullanıcılar olayları okuyamaz; analiz `analytics.weekly_learners` (ana ölçüt) ve `analytics.weekly_issue_funnel` görünümlerinden panelde okunur.
+- **Ölçüm:** Olaylar cihazda kuyruğa yazılır, `record_events` ile toplu ve tekrarsız gönderilir. Bağlantı yokken kuyrukta bekler. Kullanıcılar olayları okuyamaz; analiz `analytics.weekly_learners` (ana ölçüt), `analytics.weekly_issue_funnel` ve `analytics.weekly_membership` (ücretsizden ücretliye dönüşüm) görünümlerinden panelde okunur.
 - **Bağlantı yokken:** Aynı günün havuzu cihazda saklanır; başlanan sayı çevrimdışı okunmaya devam eder. Hiç kayıt yoksa “İnternet bağlantısı yok” mesajı gösterilir.
 
 Yerel geliştirme (Docker gerekir):
