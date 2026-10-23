@@ -84,6 +84,13 @@ final class IssueAccessStore {
         return true
     }
 
+    /// Sayı kimliğine göre açılış kayıtları; hesapla eşitlenir, böylece haklar cihaz değişince geri gelmez.
+    var allUnlocks: [String: Unlock] { unlocks }
+
+    func replaceAll(_ unlocks: [String: Unlock]) {
+        self.unlocks = unlocks
+    }
+
     private func week(of date: Date) -> (key: String, end: Date) {
         let interval = calendar.dateInterval(of: .weekOfYear, for: date) ?? DateInterval(start: date, duration: 7 * 86_400)
         return (IssueDay(interval.start, calendar: calendar).key, interval.end)

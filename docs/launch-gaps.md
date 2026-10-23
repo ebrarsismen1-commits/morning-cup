@@ -7,9 +7,9 @@
 
 | Eksik | Kapsam | Not |
 |---|---|---|
-| Ana ekran widget'ı | Faz 3 | Hiç başlanmadı. |
-| Hesap: çıkış ve hesap silme | Faz 3 | Oturum anonim; App Store, hesap oluşturan uygulamada silme ister. |
-| Tercih ve kayıtların cihazlar arası senkronu | Faz 3 | Tercihler, kayıtlar, ilerleme ve ücretsiz kota yalnızca cihazda; yeniden kurulumda sıfırlanır. |
+| Apple ile girişi açmak | Faz 3 | Kod hazır. Apple Developer'da App ID'ye "Sign in with Apple" eklenmeli; Supabase'te Apple sağlayıcısı açılıp Bundle ID (`com.ebrarsismen.MorningCup`) "Client IDs"e yazılmalı. |
+| Hesap silinirken Apple belirtecinin iptali | Faz 3 | App Store kuralı (5.1.1(v)): hesap silinince Apple'ın REST API'siyle belirteç iptal edilmeli. Sunucu tarafında Apple anahtarı gerekir (Edge Function); henüz yok. |
+| Girişsiz okurun verisi | Bilinçli sınır | Giriş yapmayan okurun tercihleri, kayıtları ve ücretsiz kotası yalnızca cihazda; giriş yapınca hesaba taşınır. |
 | Paywall'da Kullanım Koşulları ve Gizlilik Politikası bağlantıları | Faz 3 | App Store incelemesi için zorunlu; sayfalar yok. |
 | App Store Connect'te abonelik ürünü | Faz 3 | `com.ebrarsismen.MorningCup.premium.monthly`; fiyat (29,90 TL) hâlâ hipotez. |
 | StoreKit testleri | Faz 3 | Yazıldı, bu ortamda koşmadı; Xcode'da doğrulanmalı. |
