@@ -41,14 +41,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODEL = "claude-opus-5-5"
 
 KINDS = ["development", "interest", "curiosity", "culture"]
-# MorningCup/Models/Interest.swift ile aynı liste; yeni etiket önce orada eklenir.
-TAGS = [
-    "world", "economy", "business",
-    "technology", "ai", "science", "space",
-    "nature", "environment", "health",
-    "psychology", "lifestyle", "food", "travel",
-    "culture", "history", "arts", "books",
-]
+TAGS = quality.TAG_LIST
 
 SYSTEM_PROMPT = """Morning Cup için story taslağı yazıyorsun. Morning Cup, okuru günde 7-10 dakikada gerçekten \
 yeni bir şey öğrenmiş hissettiren, Türkçe, kişisel bir günlük okuma uygulaması.
