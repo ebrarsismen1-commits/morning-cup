@@ -14,8 +14,32 @@ struct IssueRecord: Codable, Equatable {
 struct SelectionContext {
     var day: IssueDay
     var interests: Set<Interest> = []
+    /// "Daha fazla / daha az buna benzer" geri bildirimlerinin etiket başına toplamı.
     var tagAffinity: [String: Int] = [:]
     var readStoryIDs: Set<String> = []
+    var profile = ReaderProfile()
+    /// Kaydedilen story'lerin etiket sayıları.
+    var savedTagCounts: [String: Int] = [:]
+}
+
+/// Bir adayın puanının bileşenleri. Toplamı seçimi belirler; bileşenler testte ve
+/// "seçkini nasıl yapıyoruz" açıklamasında kullanılır.
+struct ScoreBreakdown: Equatable {
+    var interest = 0.0
+    var adjacent = 0.0
+    var motivation = 0.0
+    var newsAppetite = 0.0
+    var feedback = 0.0
+    var saved = 0.0
+    var discovery = 0.0
+    var freshness = 0.0
+    var alreadyRead = 0.0
+    var diversity = 0.0
+    var tieBreak = 0.0
+
+    var total: Double {
+        interest + adjacent + motivation + newsAppetite + feedback + saved + discovery + freshness + alreadyRead + diversity + tieBreak
+    }
 }
 
 enum CompositionResult: Equatable {
@@ -26,20 +50,42 @@ enum CompositionResult: Equatable {
 
 /// Ortak havuzdan kişisel sayıyı seçer: 2 önemli gelişme, 1 ilgi alanından konu,
 /// 1 gündem dışı merak, 1 kültür molası, Today I Learned ve günün sorusu.
+///
+/// Akış (ayrıntı: docs/personalization.md): onaylı adaylar → yer türüne göre süzme →
+/// her aday için bileşenli puan → yer sırasıyla açgözlü seçim (seçilenlerle çakışma cezası
+/// sonraki yerleri etkiler) → kimliklerle kayıt.
 struct IssueComposer {
     struct Slot {
         let kind: StoryKind
         let count: Int
         /// İlgi alanı eşleşmesinin bu yerdeki ağırlığı; "Sana göre" yerinde en yüksektir.
         let interestWeight: Double
+        /// Keşif puanının bu yerdeki ağırlığı; merak ve kültür molası keşif yerleridir.
+        let discoveryWeight: Double
     }
 
     static let slots: [Slot] = [
-        Slot(kind: .development, count: 2, interestWeight: 1),
-        Slot(kind: .interest, count: 1, interestWeight: 3),
-        Slot(kind: .curiosity, count: 1, interestWeight: 1.5),
-        Slot(kind: .culture, count: 1, interestWeight: 1.5),
+        Slot(kind: .development, count: 2, interestWeight: 1, discoveryWeight: 0),
+        Slot(kind: .interest, count: 1, interestWeight: 3, discoveryWeight: 0),
+        Slot(kind: .curiosity, count: 1, interestWeight: 1.5, discoveryWeight: 1),
+        Slot(kind: .culture, count: 1, interestWeight: 1.5, discoveryWeight: 1),
     ]
+
+    /// Puan bileşenlerinin ağırlıkları. Davranışı değiştirmek için yalnızca burası ayarlanır.
+    struct Weights {
+        var adjacent = 0.75
+        var motivation = 0.75
+        var feedbackLimit = 3.0
+        var savedPerTag = 0.5
+        var savedLimit = 1.5
+        var freshness = 1.0
+        var alreadyRead = -10.0
+        var tagOverlap = -1.5
+        var familyOverlap = -0.5
+        var tieBreak = 0.5
+    }
+
+    var weights = Weights()
 
     var now: () -> Date = Date.init
 
@@ -110,18 +156,54 @@ struct IssueComposer {
     // MARK: - Puanlama
 
     func score(_ entry: PoolStory, slot: Slot, context: SelectionContext, selectedTags: Set<String>) -> Double {
-        let tags = Set(entry.story.tags)
-        let interestTags = Set(context.interests.map(\.rawValue))
+        breakdown(entry, slot: slot, context: context, selectedTags: selectedTags).total
+    }
 
-        var score = Double(min(tags.intersection(interestTags).count, 2)) * slot.interestWeight
-        let affinity = tags.reduce(0) { $0 + (context.tagAffinity[$1] ?? 0) }
-        score += Double(min(max(affinity, -3), 3))
-        score += entry.isEvergreen ? 0 : 1
-        if context.readStoryIDs.contains(entry.id) { score -= 10 }
-        score -= 1.5 * Double(tags.intersection(selectedTags).count)
+    func breakdown(_ entry: PoolStory, slot: Slot, context: SelectionContext, selectedTags: Set<String>) -> ScoreBreakdown {
+        let tags = Set(entry.story.tags)
+        let topics = Set(entry.story.tags.compactMap(Interest.init(rawValue:)))
+        let families = Set(topics.map(\.family))
+        let interestFamilies = Set(context.interests.map(\.family))
+        let profile = context.profile
+        var result = ScoreBreakdown()
+
+        // Ana ilgi: seçilen konularla doğrudan eşleşme.
+        let direct = topics.intersection(context.interests)
+        result.interest = Double(min(direct.count, 2)) * slot.interestWeight
+
+        // Komşu ilgi: doğrudan eşleşme yoksa aynı aileden bir konu.
+        if direct.isEmpty, !families.isDisjoint(with: interestFamilies) {
+            result.adjacent = weights.adjacent * slot.interestWeight * profile.surprise.adjacentMultiplier
+        }
+
+        // Keşif: hiçbir ilgi alanına ya da komşusuna dokunmayan story, yalnızca keşif yerlerinde.
+        if !context.interests.isEmpty, direct.isEmpty, families.isDisjoint(with: interestFamilies) {
+            result.discovery = profile.surprise.discoveryWeight * slot.discoveryWeight
+        }
+
+        if let motivation = profile.motivation {
+            result.motivation = Double(min(topics.intersection(motivation.favoredTopics).count, 2)) * weights.motivation
+        }
+        if !topics.isDisjoint(with: NewsAppetite.hardNewsTopics) {
+            result.newsAppetite = profile.newsAppetite.hardNewsWeight
+        }
+
+        let affinity = Double(tags.reduce(0) { $0 + (context.tagAffinity[$1] ?? 0) })
+        result.feedback = min(max(affinity, -weights.feedbackLimit), weights.feedbackLimit)
+        let saved = Double(tags.reduce(0) { $0 + (context.savedTagCounts[$1] ?? 0) })
+        result.saved = min(saved * weights.savedPerTag, weights.savedLimit)
+
+        result.freshness = entry.isEvergreen ? 0 : weights.freshness
+        if context.readStoryIDs.contains(entry.id) { result.alreadyRead = weights.alreadyRead }
+
+        // Çeşitlilik: aynı sayıda seçilmiş konular ve aileler tekrarlanmasın.
+        let selectedFamilies = Set(selectedTags.compactMap(Interest.init(rawValue:)).map(\.family))
+        result.diversity = weights.tagOverlap * Double(tags.intersection(selectedTags).count)
+            + weights.familyOverlap * Double(families.intersection(selectedFamilies).count)
+
         // Eşit puanlarda günden güne çeşitlilik; aynı gün her zaman aynı sonuç.
-        score += Self.stableFraction("\(context.day.key)|\(entry.id)") * 0.5
-        return score
+        result.tieBreak = Self.stableFraction("\(context.day.key)|\(entry.id)") * weights.tieBreak
+        return result
     }
 
     private func pick<T>(_ items: [T], day: IssueDay, id: (T) -> String, freshness: (T) -> Double) -> T? {

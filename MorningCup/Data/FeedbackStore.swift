@@ -50,6 +50,14 @@ final class FeedbackStore {
         }
     }
 
+    var moreCount: Int { entries.values.filter { $0.signal == .more }.count }
+    var lessCount: Int { entries.values.filter { $0.signal == .less }.count }
+
+    /// Tüm geri bildirimleri siler; seçim yalnızca profil ve ilgi alanlarına göre yapılır.
+    func reset() {
+        entries = [:]
+    }
+
     /// Etiket başına net eğilim: pozitif daha çok, negatif daha az istenen konular.
     var tagAffinity: [String: Int] {
         entries.values.reduce(into: [:]) { result, entry in

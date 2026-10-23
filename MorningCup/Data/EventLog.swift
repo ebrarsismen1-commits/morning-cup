@@ -15,6 +15,9 @@ struct AppEvent: Codable, Equatable, Identifiable {
         case feedbackGiven = "feedback_given"
         case deepDiveOpened = "deep_dive_opened"
         case sourceOpened = "source_opened"
+        case paywallViewed = "paywall_viewed"
+        case subscriptionPurchased = "subscription_purchased"
+        case purchasesRestored = "purchases_restored"
     }
 
     /// Sunucuda çift kaydı önleyen kimlik.

@@ -45,10 +45,6 @@ struct ReaderView: View {
         .animation(.easeInOut(duration: 0.2), value: pageIndex)
         .animation(.easeInOut(duration: 0.2), value: isShowingEnd)
         .onAppear {
-            if !model.progress.progress(for: issue.id).isStarted {
-                model.events.track(.issueStarted, issueID: issue.id)
-            }
-            model.progress.start(issue.id)
             // Editör bir story'yi kaldırdıysa sayfa sayısı azalmış olabilir; konum sınırlandırılır.
             pageIndex = min(model.progress.progress(for: issue.id).currentPageIndex, pages.count - 1)
             trackPageView()
@@ -69,8 +65,8 @@ struct ReaderView: View {
             HStack(spacing: 4) {
                 ForEach(pages.indices, id: \.self) { index in
                     Capsule()
-                        .fill(index <= pageIndex || isShowingEnd ? Palette.rose : Palette.hairline)
-                        .frame(height: 3)
+                        .fill(index <= pageIndex || isShowingEnd ? Palette.rose : Palette.beige)
+                        .frame(height: 4)
                 }
             }
             HStack {
@@ -85,7 +81,7 @@ struct ReaderView: View {
                 .accessibilityLabel("Today’s Cup’a dön")
                 Spacer()
                 Text(isShowingEnd ? "Sayının sonu" : "\(pageIndex + 1) / \(pages.count)")
-                    .font(.ui(13, relativeTo: .footnote).monospacedDigit())
+                    .font(.ui(15, relativeTo: .subheadline).monospacedDigit())
                     .foregroundStyle(Palette.coffeeSecondary)
             }
         }
@@ -126,10 +122,7 @@ struct ReaderView: View {
         .padding(.horizontal, 18)
         .padding(.top, 10)
         .padding(.bottom, 6)
-        .background(Palette.cream)
-        .overlay(alignment: .top) {
-            Rectangle().fill(Palette.hairline).frame(height: 1)
-        }
+        .background(Palette.beige.ignoresSafeArea(edges: .bottom))
     }
 
     private func goForward() {
@@ -229,7 +222,7 @@ private struct ActionLabel: View {
                 .font(.system(size: 18))
                 .frame(height: 22)
             Text(title)
-                .font(.ui(10, relativeTo: .caption2))
+                .font(.ui(11, relativeTo: .caption2))
                 .lineLimit(1)
         }
         .foregroundStyle(isActive ? Palette.rose : Palette.coffeeSecondary)
