@@ -1,0 +1,118 @@
+"""İçerik kalite kontrolü. Uygulamadaki `ContentQuality.swift` ile aynı kurallar.
+
+- blocking: okura gösterilmemesi gereken eksik ya da bozuk içerik; taslak eklenmez, uygulama seçmez.
+- warning: editörün bakması gereken ama yayını engellemeyen durumlar.
+
+Satırlar uygulama biçiminde (camelCase: whatHappened) ya da veritabanı biçiminde (snake_case:
+what_happened) olabilir.
+"""
+import re
+from urllib.parse import urlparse
+
+TAGS = {"technology", "science", "world", "culture", "health", "economy", "psychology", "lifestyle", "arts"}
+MAX_TITLE = 90
+MAX_SECTION = 600
+MAX_KEY_IDEA = 160
+READING_SECONDS = (15, 600)
+WORDS_PER_MINUTE = (40.0, 250.0)
+
+BLOCKING = "blocking"
+WARNING = "warning"
+
+
+def _field(row, camel, snake):
+    return row.get(camel, row.get(snake)) or ""
+
+
+def _sentence_count(text):
+    """Cümle sonu: noktalama, boşluk ve büyük harf. "1.5 derece" gibi sayılar cümle saymaz."""
+    if not text.strip():
+        return 0
+    return len(re.findall(r"[.!?…]+\s+[A-ZÇĞİÖŞÜ]", text)) + 1
+
+
+def _check_sources(sources):
+    findings = []
+    seen = set()
+    for source in sources:
+        url = (source.get("url") or "").strip()
+        scheme = urlparse(url).scheme.lower()
+        if scheme == "http":
+            findings.append((WARNING, f"Kaynak https değil: {url}"))
+        elif scheme != "https" or not urlparse(url).netloc:
+            findings.append((BLOCKING, f"Kaynak bağlantısı geçersiz: {url}"))
+        if not (source.get("title") or "").strip():
+            findings.append((WARNING, f"Kaynak başlığı boş: {url}"))
+        if url.lower() in seen:
+            findings.append((WARNING, f"Aynı kaynak iki kez: {url}"))
+        seen.add(url.lower())
+    return findings
+
+
+def check_story(row):
+    """Bir story için (önem, mesaj) listesi döner."""
+    findings = []
+    sections = [
+        ("Başlık", _field(row, "title", "title")),
+        ("Ne oldu?", _field(row, "whatHappened", "what_happened")),
+        ("Bağlam", _field(row, "context", "context")),
+        ("Neden önemli?", _field(row, "whyItMatters", "why_it_matters")),
+        ("Akılda kalsın", _field(row, "keyIdea", "key_idea")),
+    ]
+    for name, text in sections:
+        if not text.strip():
+            findings.append((BLOCKING, f"{name} boş"))
+
+    sources = row.get("sources") or []
+    if not sources:
+        findings.append((BLOCKING, "Kaynak yok"))
+    findings += _check_sources(sources)
+
+    tags = row.get("tags") or []
+    if not tags:
+        findings.append((BLOCKING, "Etiket yok"))
+    seconds = row.get("readingSeconds", row.get("reading_seconds")) or 0
+    if not READING_SECONDS[0] <= seconds <= READING_SECONDS[1]:
+        findings.append((BLOCKING, f"Okuma süresi {seconds} sn; {READING_SECONDS[0]}–{READING_SECONDS[1]} arası olmalı"))
+
+    title = sections[0][1]
+    if len(title) > MAX_TITLE:
+        findings.append((WARNING, f"Başlık {len(title)} karakter; en çok {MAX_TITLE}"))
+    for name, text in sections[1:4]:
+        if len(text) > MAX_SECTION:
+            findings.append((WARNING, f"{name} {len(text)} karakter; en çok {MAX_SECTION}"))
+    key_idea = sections[4][1]
+    if len(key_idea) > MAX_KEY_IDEA:
+        findings.append((WARNING, f"Akılda kalsın {len(key_idea)} karakter; tek kısa cümle olmalı"))
+    if _sentence_count(key_idea) > 1:
+        findings.append((WARNING, "Akılda kalsın birden fazla cümle"))
+
+    unknown = sorted(set(tags) - TAGS)
+    if unknown:
+        findings.append((WARNING, f"Bilinmeyen etiket: {', '.join(unknown)}"))
+
+    words = sum(len(text.split()) for _, text in sections)
+    if seconds > 0 and all(text for _, text in sections):
+        wpm = words / seconds * 60
+        if not WORDS_PER_MINUTE[0] <= wpm <= WORDS_PER_MINUTE[1]:
+            findings.append((WARNING, f"Okuma süresi metinle uyuşmuyor ({words} kelime, {seconds} sn)"))
+
+    deep_dive = row.get("deepDive", row.get("deep_dive"))
+    if deep_dive:
+        if not deep_dive.get("sources"):
+            findings.append((BLOCKING, "Derin okumanın kaynağı yok"))
+        if not deep_dive.get("sections"):
+            findings.append((BLOCKING, "Derin okumanın bölümü yok"))
+        findings += _check_sources(deep_dive.get("sources") or [])
+    return findings
+
+
+def check_til(row):
+    findings = []
+    if not (row.get("title") or "").strip() or not (row.get("text", row.get("body")) or "").strip():
+        findings.append((BLOCKING, "Başlık ya da metin boş"))
+    return findings + _check_sources([row.get("source") or {}])
+
+
+def is_blocked(findings):
+    return any(severity == BLOCKING for severity, _ in findings)

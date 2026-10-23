@@ -1,0 +1,12 @@
+{
+  "_note": "Sınırlı, seçilmiş kaynak listesi (MVP kapsamı §3). Editör ekler/çıkarır; collect_candidates.py yalnızca buradaki akışları okur.",
+  "feeds": [
+    {"name": "BBC Türkçe", "url": "https://feeds.bbci.co.uk/turkce/rss.xml", "tags": ["world"]},
+    {"name": "WHO News", "url": "https://www.who.int/rss-feeds/news-english.xml", "tags": ["health"]},
+    {"name": "NASA", "url": "https://www.nasa.gov/news-release/feed/", "tags": ["science"]},
+    {"name": "Quanta Magazine", "url": "https://www.quantamagazine.org/feed/", "tags": ["science"]},
+    {"name": "ScienceDaily", "url": "https://www.sciencedaily.com/rss/top/science.xml", "tags": ["science", "health"]},
+    {"name": "Our World in Data", "url": "https://ourworldindata.org/atom.xml", "tags": ["economy", "world"]},
+    {"name": "Smithsonian Magazine", "url": "https://www.smithsonianmag.com/rss/latest_articles/", "tags": ["culture", "arts"]}
+  ]
+}

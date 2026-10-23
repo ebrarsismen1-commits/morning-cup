@@ -21,10 +21,15 @@ final class AppModel {
     let access: IssueAccessStore
     let subscription: SubscriptionStore
     let events: any EventTracking
+    private let widget: any WidgetPublishing
     private let poolProvider: any ContentPoolProvider
     private let now: () -> Date
 
-    private(set) var issueState: IssueState = .loading
+    private(set) var issueState: IssueState = .loading {
+        didSet { updateWidget() }
+    }
+    /// Widget'a dokunulunca Today's Cup okumayı açar; açılınca sıfırlanır.
+    var isContinueReadingRequested = false
     private var loadedDay: IssueDay?
     private var loadTask: Task<Void, Never>?
 
@@ -43,6 +48,7 @@ final class AppModel {
         access: IssueAccessStore = IssueAccessStore(),
         subscription: SubscriptionStore = SubscriptionStore(),
         events: any EventTracking = LocalEventLog(),
+        widget: any WidgetPublishing = WidgetCenterPublisher(),
         poolProvider: any ContentPoolProvider = BundledContentPoolProvider(),
         now: @escaping () -> Date = Date.init
     ) {
@@ -55,6 +61,7 @@ final class AppModel {
         self.access = access
         self.subscription = subscription
         self.events = events
+        self.widget = widget
         self.poolProvider = poolProvider
         self.now = now
     }
@@ -97,16 +104,18 @@ final class AppModel {
             defer { loadTask = nil }
             let service = IssueService(poolProvider: poolProvider, store: dailyIssues)
             do {
-                switch try await service.todaysIssue(
+                let availability = try await service.todaysIssue(
                     on: day.date,
                     interests: preferences.interests,
                     tagAffinity: learnedAffinity,
                     profile: preferences.profile
-                ) {
+                )
+                // Widget özeti yeni günün anahtarıyla yazılsın diye gün, durumdan önce güncellenir.
+                loadedDay = day
+                switch availability {
                 case .ready(let issue): issueState = .ready(issue)
                 case .delayed: issueState = .delayed
                 }
-                loadedDay = day
             } catch {
                 // Aynı günün sayısı zaten açıksa okumayı bölmeden onu korur.
                 if loadedDay != day || issue == nil {
@@ -127,6 +136,20 @@ final class AppModel {
         )
         if case .ready(let issue) = result { return issue }
         return nil
+    }
+
+    /// Widget'taki özeti sayının ve okuma ilerlemesinin son haline getirir.
+    func updateWidget() {
+        let progress = issue.map { self.progress.progress(for: $0.id) } ?? IssueProgress()
+        guard let snapshot = WidgetSnapshot(state: issueState, progress: progress, day: loadedDay ?? IssueDay(now())) else { return }
+        widget.publish(snapshot)
+    }
+
+    /// Widget'tan gelen bağlantı: okumaya kaldığı yerden devam edilir.
+    func handle(_ url: URL) {
+        guard url.scheme == WidgetSnapshot.continueReadingURL.scheme else { return }
+        isContinueReadingRequested = true
+        loadTodaysIssueIfNeeded()
     }
 
     /// Bekleyen ölçüm olaylarını gönderir. Uygulama arka plana geçerken iOS'tan kısa bir süre istenir;

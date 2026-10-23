@@ -1,13 +1,14 @@
 import Foundation
 
 /// Okurun konulara öğrenilmiş eğilimi: açık geri bildirim, kayıtlar ve okuma davranışı tek bir
-/// etiket başı puanda toplanır. Eski sinyaller zamanla söner (yarı ömür 21 gün); böylece ilgisi
-/// değişen okurun seçkisi de değişir.
+/// etiket başı puanda toplanır. Eski sinyaller zamanla söner (yarı ömür 21 gün, tam gün sayısıyla:
+/// gün içinde ağırlık değişmez, sayı gün boyu sabit kalır); böylece ilgisi değişen okurun seçkisi de değişir.
 struct InterestModel {
     struct Weights {
         var more = 1.0
         var less = -1.5
-        var saved = 0.75
+        /// Kaydetmek "daha fazla"dan zayıf bir işarettir; story ve derin okuma kaydı ayrı ayrı sayılır.
+        var saved = 0.5
         var deepDive = 0.5
         var readThrough = 0.3
         var skipped = -0.3
@@ -34,8 +35,8 @@ struct InterestModel {
         for entry in feedback {
             add(entry.tags, entry.signal == .more ? weights.more : weights.less, at: entry.recordedAt)
         }
-        for item in saved where item.kind == .story {
-            add(item.story.tags, weights.saved, at: item.savedAt)
+        for item in saved {
+            add(Array(Set(item.story.tags)), weights.saved, at: item.savedAt)
         }
         for signal in signals {
             let weight = switch signal.kind {
@@ -61,9 +62,9 @@ struct InterestModel {
         return candidates.prefix(3).map(\.interest)
     }
 
-    /// 1 bugün, yarı ömür kadar önce 0,5.
-    func decay(from date: Date, to now: Date) -> Double {
-        let days = max(now.timeIntervalSince(date), 0) / 86_400
-        return pow(0.5, days / weights.halfLifeDays)
+    /// 1 bugün, yarı ömür kadar gün önce 0,5. Tam gün sayılır: aynı gün içinde değer değişmez.
+    func decay(from date: Date, to now: Date, calendar: Calendar = .current) -> Double {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
+        return pow(0.5, Double(max(days, 0)) / weights.halfLifeDays)
     }
 }

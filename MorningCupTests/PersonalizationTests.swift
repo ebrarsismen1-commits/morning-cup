@@ -9,7 +9,7 @@ private func story(_ id: String, _ kind: StoryKind, _ tags: [Interest], evergree
         status: .approved,
         isEvergreen: evergreen,
         story: Story(
-            id: id, kind: kind, title: id, whatHappened: "", context: "", whyItMatters: "", keyIdea: "",
+            id: id, kind: kind, title: id, whatHappened: "Ne oldu.", context: "Bağlam.", whyItMatters: "Neden önemli.", keyIdea: "Fikir.",
             sources: [Source(title: "Kaynak", url: URL(string: "https://example.org")!)],
             tags: tags.map(\.rawValue), readingSeconds: 90, imageName: nil, deepDive: nil
         )
@@ -18,7 +18,7 @@ private func story(_ id: String, _ kind: StoryKind, _ tags: [Interest], evergree
 
 private let til = PoolTodayILearned(
     id: "til", status: .approved, isEvergreen: true,
-    item: TodayILearned(title: "Kısa bilgi", text: "", source: Source(title: "Kaynak", url: URL(string: "https://example.org")!), readingSeconds: 20)
+    item: TodayILearned(title: "Kısa bilgi", text: "Metin.", source: Source(title: "Kaynak", url: URL(string: "https://example.org")!), readingSeconds: 20)
 )
 private let question = QuestionTemplate(id: "q", status: .approved, prompt: "Soru?", detail: nil, readingSeconds: 40)
 private let day = IssueDay(Date(timeIntervalSince1970: 1_790_000_000))
@@ -245,7 +245,7 @@ struct InterestModelTests {
             ],
             now: now
         )
-        #expect(abs((affinity["space"] ?? 0) - 2.25) < 0.0001)
+        #expect(abs((affinity["space"] ?? 0) - 2.0) < 0.0001)
         #expect(abs((affinity["economy"] ?? 0) - -0.3) < 0.0001)
     }
 
@@ -270,6 +270,24 @@ struct InterestModelTests {
         #expect(abs((affinity["history"] ?? 0) - 0.5) < 0.0001)
     }
 
+    @Test func weightIsStableWithinADay() {
+        let start = Calendar.current.startOfDay(for: now)
+        #expect(InterestModel().decay(from: start, to: start.addingTimeInterval(86_399)) == 1)
+    }
+
+    @Test func savedStoriesAndDeepDivesCountAsWeakInterest() {
+        let saved = story([.science])
+        let affinity = InterestModel().affinity(
+            feedback: [],
+            saved: [
+                SavedItem(kind: .story, story: saved, savedAt: now),
+                SavedItem(kind: .deepDive, story: saved, savedAt: now),
+            ],
+            signals: [], now: now
+        )
+        #expect(affinity == ["science": 1])
+    }
+
     @Test func suggestsStrongTopicsTheReaderHasNotChosen() {
         let model = InterestModel()
         let affinity = ["history": 2.0, "space": 3.0, "food": 0.5, "unknown-tag": 5.0]
@@ -289,7 +307,8 @@ struct InterestModelTests {
             interestSignals: InterestSignalStore(defaults: defaults),
             access: IssueAccessStore(defaults: defaults),
             subscription: SubscriptionStore(defaults: defaults),
-            events: LocalEventLog(defaults: defaults)
+            events: LocalEventLog(defaults: defaults),
+            widget: NoWidget()
         )
         let space = story([.space])
         model.recordReading(space, seconds: 80)

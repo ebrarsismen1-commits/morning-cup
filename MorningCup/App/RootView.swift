@@ -27,6 +27,7 @@ struct MainTabView: View {
         case profile
     }
 
+    @Environment(AppModel.self) private var model
     @State private var selection: Tab = .today
 
     var body: some View {
@@ -48,6 +49,10 @@ struct MainTabView: View {
             }
             .tabItem { Label("Profil", systemImage: "person.crop.circle") }
             .tag(Tab.profile)
+        }
+        .onOpenURL { url in
+            selection = .today
+            model.handle(url)
         }
     }
 }

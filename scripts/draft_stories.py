@@ -5,6 +5,10 @@ Kullanım:
     scripts/.venv/bin/python scripts/draft_stories.py URL [URL ...]
     scripts/.venv/bin/python scripts/draft_stories.py --dry-run URL      # yalnızca göster, ekleme
     scripts/.venv/bin/python scripts/draft_stories.py --from-json taslaklar.json
+    scripts/.venv/bin/python scripts/draft_stories.py --urls-file scripts/drafts/candidates-2026-10-18.txt
+
+`--urls-file`, collect_candidates.py'nin yazdığı ve editörün ayıkladığı aday listesidir: her satırda
+bir link; `#` ile başlayan satırlar ve boş satırlar yok sayılır.
 
 `--from-json`, Claude API'si çağrılmadan önceden hazırlanmış taslakları (ör. Claude Code oturumunda
 yazılanları) aynı denetimlerden geçirip ekler. Dosya, DRAFT_SCHEMA biçiminde tek bir taslak ya da
@@ -30,6 +34,8 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 import anthropic
+
+import quality
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODEL = "claude-opus-5-5"
@@ -229,7 +235,14 @@ def validate(draft, fetched, publish_on):
         "ai_drafted": True,
         "status": "draft",
     }
-    return row, dropped
+
+    # Uygulamanın ve veritabanının engelleyici kuralları: bu taslak onaylanamayacağı için eklenmez.
+    findings = quality.check_story(row)
+    if quality.is_blocked(findings):
+        problems = "; ".join(message for severity, message in findings if severity == quality.BLOCKING)
+        raise DraftError(f"Kalite kontrolünden geçmedi: {problems}")
+    warnings = [message for severity, message in findings if severity == quality.WARNING]
+    return row, dropped, warnings
 
 
 def insert_draft(supabase_url, secret_key, row):
@@ -253,7 +266,7 @@ def insert_draft(supabase_url, secret_key, row):
         raise DraftError(f"Supabase hatası {error.code}: {body}") from None
 
 
-def print_draft(row, notes, dropped, usage):
+def print_draft(row, notes, dropped, warnings, usage):
     print(f"\n── {row['id']}  ({row['kind']}, {', '.join(row['tags'])}, {row['reading_seconds']} sn)")
     print(f"   {row['title']}\n")
     for label, key in [("Ne oldu?", "what_happened"), ("Arka plan", "context"),
@@ -265,6 +278,8 @@ def print_draft(row, notes, dropped, usage):
         print(f"   Okunmadığı için çıkarılan kaynaklar: {', '.join(dropped)}")
     if notes:
         print(f"\n   Editör notu: {notes}")
+    for warning in warnings:
+        print(f"   Kalite uyarısı: {warning}")
     if usage:
         print(f"\n   Kullanım: {usage['input_tokens']} girdi, {usage['output_tokens']} çıktı token")
 
@@ -273,11 +288,15 @@ def main():
     parser = argparse.ArgumentParser(description="Linklerden story taslağı üretir ve draft olarak ekler.")
     parser.add_argument("urls", nargs="*", help="Kaynak linkleri")
     parser.add_argument("--from-json", type=pathlib.Path, help="Claude API yerine bu dosyadaki hazır taslakları kullan")
+    parser.add_argument("--urls-file", type=pathlib.Path, help="Her satırda bir link (collect_candidates.py çıktısı)")
     parser.add_argument("--dry-run", action="store_true", help="Taslağı göster, veritabanına ekleme")
     parser.add_argument("--publish-on", help="Güne bağlı taslaklar için yayın günü (YYYY-AA-GG); varsayılan bugün")
     args = parser.parse_args()
+    if args.urls_file:
+        lines = args.urls_file.read_text(encoding="utf-8").splitlines()
+        args.urls += [line.strip() for line in lines if line.strip() and not line.lstrip().startswith("#")]
     if bool(args.urls) == bool(args.from_json):
-        parser.error("Ya link(ler) ya da --from-json verin.")
+        parser.error("Ya link(ler) / --urls-file ya da --from-json verin.")
 
     load_env_file()
     if not args.dry_run:
@@ -297,8 +316,8 @@ def main():
         print(f"\n{label} hazırlanıyor…")
         try:
             draft, fetched, usage = produce()
-            row, dropped = validate(draft, fetched, publish_on)
-            print_draft(row, draft["editor_notes"], dropped, usage)
+            row, dropped, warnings = validate(draft, fetched, publish_on)
+            print_draft(row, draft["editor_notes"], dropped, warnings, usage)
             if args.dry_run:
                 print("   (--dry-run: eklenmedi)")
             else:

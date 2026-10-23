@@ -8,6 +8,8 @@ Platform: **iOS (SwiftUI, iOS 17+)**.
 
 - **Faz 1:** Welcome → Interests → Today’s Cup → Reader → End of Issue, elle hazırlanmış örnek sayıyla.
 - **Faz 2 (uygulama tarafı):** alt menü, Kaydedilenler (story ve derin okuma), “Daha fazla / Daha az buna benzer” geri bildirimi, Go Deeper, cihazda ölçüm kaydı, ortak içerik havuzu ve kişisel sayı seçimi. Havuz, editör onayı ve ölçüm Supabase'de; editörler şimdilik Supabase panelini kullanıyor.
+- **İçerik hattı:** seçilmiş kaynak listesinden aday toplama, yapay zekâ taslağı, kalite kontrolü ve editör onayı (bkz. [İçerik hattı](#içerik-hattı)).
+- **Faz 3'ten:** ana ekran ve kilit ekranı widget'ı (günün sayısının durumu, okumaya devam bağlantısı).
 
 ## Kişisel sayı nasıl seçilir?
 
@@ -16,10 +18,12 @@ Platform: **iOS (SwiftUI, iOS 17+)**.
 `IssueComposer` sayıyı şu yerlere doldurur: 2 önemli gelişme, 1 sana göre, 1 merak, 1 kültür molası, Today I Learned ve günün sorusu. Her aday şöyle puanlanır:
 
 - İlgi alanıyla eşleşme (en çok “Sana göre” yerinde)
-- “Daha fazla / Daha az” geri bildirimlerinin etiket bazındaki toplamı
+- “Daha fazla / Daha az” geri bildirimlerinin etiket bazındaki toplamı; kaydedilen içerikler yarım ağırlıkla “daha fazla” sayılır. Eski sinyaller 60 günde yarıya iner, böylece okurun güncel ilgisi öne çıkar (aynı gün içinde ağırlık değişmez).
 - Güne bağlı içerik zamansız içerikten önce gelir; havuz yetersizse zamansız içerik boşluğu doldurur
 - Daha önce okunan story sona düşer
 - Sayıda zaten seçilmiş bir etiket puan kaybettirir (konu çeşitliliği)
+
+Onaylı olsa bile kalite kontrolünün engelleyici kurallarına takılan içerik (boş bölüm, kaynaksız ya da geçersiz kaynaklı story) seçilmez.
 
 Puanı eşit adaylar, gün ve kimlikten üretilen sabit bir değerle sıralanır. Sayı ilk açılışta oluşturulup kaydedilir (`DailyIssueStore`) ve aynı gün tekrar açıldığında değişmez. Kayıt yalnızca kimlikleri tuttuğu için editörün düzeltmeleri açık sayılara da yansır, yayından kaldırılan story sayıdan çıkar. Bir yer için onaylı içerik yoksa sayı çıkarılmaz ve “Bugünün sayısı biraz gecikti” ekranı gösterilir.
 
@@ -35,17 +39,42 @@ xcodebuild test -project MorningCup.xcodeproj -scheme MorningCup -destination 'p
 
 ```
 MorningCup/
-  App/            Uygulama girişi, kök gezinme, AppModel
+  App/            Uygulama girişi, kök gezinme, AppModel, widget özeti
   Models/         Issue, Story, ContentPool, Interest
   Backend/        Supabase istemcisi (anonim oturum, RPC)
-  Data/           İçerik havuzu, sayı seçimi (IssueComposer, IssueService), günlük kayıt; ilerleme, kayıt, geri bildirim ve olay depoları
+  Data/           İçerik havuzu, sayı seçimi (IssueComposer, IssueService), kalite kontrolü, günlük kayıt; ilerleme, kayıt, geri bildirim ve olay depoları
   Features/       Onboarding, TodaysCup, Reader, GoDeeper, Saved, EndOfIssue
   Resources/      ContentPool.json (örnek havuz), Assets, Fonts (Inter — OFL; başlıklar iOS'un New York fontuyla)
+Common/           Uygulama ve widget'ın paylaştığı kod: Palette, WidgetSnapshot
+MorningCupWidget/ Widget uzantısı (WidgetKit)
+Config/           Entitlements (App Group) ve Info.plist ekleri
 MorningCupTests/  Seçim kuralları, havuz içeriği, günlük kayıt, depo ve backend istemcisi testleri
 supabase/         Şema (migrations), güvenlik testleri (tests), örnek veri (seed.sql)
 ```
 
 Örnek içeriği değiştirmek için `MorningCup/Resources/ContentPool.json` dosyasını düzenle. Testler, onaylı her story'nin kaynaklı olduğunu, etiketlerin ilgi alanlarıyla eşleştiğini ve her ilgi alanı birleşiminde bir hafta boyunca 7–10 dakikalık tam bir sayı çıkabildiğini kontrol eder.
+
+## Widget
+
+Ana ekranda küçük ve orta boy, kilit ekranında dikdörtgen widget: günün sayısının durumu (hazır, devam ediyor, bitti, gecikti), okuma ilerlemesi ve sıradaki bölüm. Widget'a dokununca uygulama açılır ve okuma kaldığı yerden devam eder (`morningcup://today/continue`).
+
+Widget içerik havuzuna ya da sunucuya hiç erişmez. Uygulama, sayı yüklendiğinde, sayfa değiştikçe ve arka plana geçerken küçük bir özeti (`WidgetSnapshot`) `group.com.ebrarsismen.MorningCup` App Group'una yazar; widget yalnızca onu okur. Gece yarısı widget kendiliğinden “Bugünün fincanı seni bekliyor” durumuna geçer. Widget olmadan da uygulama eksiksiz çalışır.
+
+Gerçek cihazda çalıştırmak için Apple Developer hesabında App Group'u tanımlayıp iki hedefin de (uygulama ve `MorningCupWidgetExtension`) imzalama ayarlarında ekibini seç.
+
+## İçerik hattı
+
+```bash
+python3 scripts/collect_candidates.py                       # 1. seçilmiş akışlardan günün adayları
+# 2. scripts/drafts/candidates-<gün>.txt dosyasından istemediğin satırları sil
+scripts/.venv/bin/python scripts/draft_stories.py --urls-file scripts/drafts/candidates-<gün>.txt   # 3. yapay zekâ taslakları
+python3 scripts/check_content.py --supabase                 # 4. taslakların kalite raporu
+# 5. Supabase panelinde düzelt ve onayla
+```
+
+- **Kaynak listesi:** `scripts/sources.json`. Yalnızca buradaki akışlar okunur; editör ekler ya da çıkarır. Daha önce önerilen linkler `scripts/drafts/seen.json` dosyasında tutulur ve tekrar önerilmez; `--supabase` ile zaten bir story'de kullanılan kaynaklar da elenir.
+- **Taslak:** `draft_stories.py` her linki Claude ile okuyup story taslağı yazar, okunmayan kaynakları atar ve kalite kontrolünden geçmeyen taslağı eklemez. Taslaklar her zaman `draft` girer; onay editörde.
+- **Kalite kontrolü:** aynı kurallar üç yerde: `scripts/quality.py` (taslak ve rapor), `ContentQuality.swift` (uygulama seçmeden önce) ve veritabanı (onay anında). Engelleyici: boş bölüm, etiketsiz story, kaynaksız ya da http(s) dışı kaynak, kaynaksız/bölümsüz derin okuma, 15–600 sn dışı okuma süresi. Uyarı: uzun başlık ya da bölüm, birden fazla cümlelik “Akılda kalsın”, metinle uyuşmayan okuma süresi, tekrarlanan ya da https olmayan kaynak. `python3 scripts/check_content.py` paketteki örnek havuzu denetler.
 
 ## Backend (Supabase)
 

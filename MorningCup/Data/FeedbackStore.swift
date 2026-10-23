@@ -61,15 +61,6 @@ final class FeedbackStore {
         entries = [:]
     }
 
-    /// Etiket başına net eğilim: pozitif daha çok, negatif daha az istenen konular.
-    var tagAffinity: [String: Int] {
-        entries.values.reduce(into: [:]) { result, entry in
-            for tag in entry.tags {
-                result[tag, default: 0] += entry.signal.weight
-            }
-        }
-    }
-
     private func persist() {
         guard let data = try? JSONEncoder().encode(entries) else { return }
         defaults.set(data, forKey: Self.key)
