@@ -31,6 +31,8 @@ struct TodaysCupView: View {
         .background(Palette.cream.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { model.loadTodaysIssueIfNeeded() }
+        .onChange(of: model.isContinueReadingRequested, initial: true) { _, _ in openReaderIfRequested() }
+        .onChange(of: model.issue?.id) { _, _ in openReaderIfRequested() }
         .onChange(of: scenePhase) { _, phase in
             // Uygulama gece açık kaldıysa yeni günün sayısına geçilir.
             if phase == .active { model.loadTodaysIssueIfNeeded() }
@@ -172,6 +174,13 @@ struct TodaysCupView: View {
             .foregroundStyle(Palette.coffee)
             .padding(.top, 16)
         }
+    }
+
+    /// Widget'tan gelindiyse sayı hazır olur olmaz okuma kaldığı yerden açılır.
+    private func openReaderIfRequested() {
+        guard model.isContinueReadingRequested, model.issue != nil else { return }
+        model.isContinueReadingRequested = false
+        isReading = true
     }
 
     private func primaryActionTitle(_ progress: IssueProgress, pageCount: Int) -> String {

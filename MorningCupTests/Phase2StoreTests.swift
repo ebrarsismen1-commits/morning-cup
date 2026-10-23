@@ -62,16 +62,20 @@ struct FeedbackStoreTests {
         #expect(store.signal(for: "s1") == .less)
     }
 
-    @Test func tagAffinityAggregatesAndPersists() {
+    @Test func feedbackPersistsWithItsTags() {
         let defaults = makeDefaults()
         let store = FeedbackStore(defaults: defaults)
         store.toggle(.more, for: makeStory(id: "a", tags: ["space", "science"]))
-        store.toggle(.more, for: makeStory(id: "b", tags: ["space"]))
         store.toggle(.less, for: makeStory(id: "c", tags: ["economy"]))
 
         let reopened = FeedbackStore(defaults: defaults)
-        #expect(reopened.tagAffinity == ["space": 2, "science": 1, "economy": -1])
+        #expect(reopened.allEntries.count == 2)
+        #expect(reopened.moreCount == 1 && reopened.lessCount == 1)
     }
+}
+
+struct NoWidget: WidgetPublishing {
+    func publish(_ snapshot: WidgetSnapshot) {}
 }
 
 struct EventLogTests {

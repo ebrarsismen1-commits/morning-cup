@@ -24,6 +24,16 @@ struct ContentPoolTests {
         }
     }
 
+    /// Paketteki onaylı içerik kalite kontrolünden uyarısız geçmeli.
+    @Test func approvedContentPassesQualityChecks() {
+        for entry in approvedStories {
+            #expect(ContentQuality.check(entry).isEmpty, "\(ContentQuality.check(entry))")
+        }
+        for entry in pool.todayILearned where entry.status == .approved {
+            #expect(ContentQuality.check(entry).isEmpty, "\(ContentQuality.check(entry))")
+        }
+    }
+
     @Test func tagsMatchKnownInterests() {
         let known = Set(Interest.allCases.map(\.rawValue))
         for entry in pool.stories {

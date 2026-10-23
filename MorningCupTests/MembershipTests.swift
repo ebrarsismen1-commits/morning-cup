@@ -110,6 +110,7 @@ struct IssueGatingTests {
             access: makeAccessStore(defaults),
             subscription: SubscriptionStore(defaults: defaults),
             events: LocalEventLog(defaults: defaults),
+            widget: NoWidget(),
             now: { date }
         )
         return (model, issue)

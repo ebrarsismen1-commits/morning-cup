@@ -1,0 +1,232 @@
+import SwiftUI
+import WidgetKit
+
+@main
+struct MorningCupWidgetBundle: WidgetBundle {
+    var body: some Widget {
+        MorningCupWidget()
+    }
+}
+
+/// Günün sayısının durumu ve okumaya devam bağlantısı. Widget olmadan da uygulama eksiksiz çalışır.
+struct MorningCupWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: WidgetSnapshot.widgetKind, provider: Provider()) { entry in
+            MorningCupWidgetView(entry: entry)
+                .containerBackground(Palette.cream, for: .widget)
+                .widgetURL(WidgetSnapshot.continueReadingURL)
+        }
+        .configurationDisplayName("Today’s Cup")
+        .description("Günün sayısı ve kaldığın yer.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+    }
+}
+
+// MARK: - Zaman çizelgesi
+
+struct Entry: TimelineEntry {
+    let date: Date
+    let snapshot: WidgetSnapshot?
+
+    /// Widget'ın göstereceği durum. Özet başka bir güne aitse yeni gün başlamıştır.
+    var state: State {
+        guard let snapshot, snapshot.dayKey == WidgetSnapshot.dayKey(for: date) else { return .newDay }
+        if snapshot.status == .delayed { return .delayed }
+        if snapshot.isCompleted { return .completed(snapshot) }
+        if snapshot.isStarted { return .inProgress(snapshot) }
+        return .ready(snapshot)
+    }
+
+    enum State {
+        /// Bugün uygulama henüz açılmadı; sayı ilk açılışta hazırlanır.
+        case newDay
+        case delayed
+        case ready(WidgetSnapshot)
+        case inProgress(WidgetSnapshot)
+        case completed(WidgetSnapshot)
+    }
+}
+
+struct Provider: TimelineProvider {
+    private let store = WidgetSnapshotStore()
+
+    func placeholder(in context: Context) -> Entry {
+        Entry(date: .now, snapshot: .preview)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
+        let snapshot = context.isPreview ? .preview : store.load()
+        completion(Entry(date: .now, snapshot: snapshot))
+    }
+
+    /// Şimdiki durum ve gece yarısı: yeni gün başlayınca widget "yeni sayın hazır" der.
+    /// Okuma ilerledikçe uygulama widget'ı ayrıca yeniler.
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+        let now = Date.now
+        let snapshot = store.load()
+        let midnight = Calendar.current.nextDate(after: now, matching: DateComponents(hour: 0, minute: 0), matchingPolicy: .nextTime) ?? now.addingTimeInterval(86_400)
+        let entries = [Entry(date: now, snapshot: snapshot), Entry(date: midnight, snapshot: snapshot)]
+        completion(Timeline(entries: entries, policy: .after(midnight.addingTimeInterval(60))))
+    }
+}
+
+extension WidgetSnapshot {
+    static let preview = WidgetSnapshot(
+        dayKey: WidgetSnapshot.dayKey(for: .now),
+        status: .ready,
+        estimatedMinutes: 8,
+        pageCount: 7,
+        currentPage: 2,
+        isStarted: true,
+        nextKicker: "Sana göre",
+        nextTitle: "Uykunun hafızayı nasıl düzenlediği"
+    )
+}
+
+// MARK: - Görünümler
+
+struct MorningCupWidgetView: View {
+    let entry: Entry
+
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        switch family {
+        case .accessoryRectangular: AccessoryView(state: entry.state)
+        case .systemMedium: MediumView(entry: entry)
+        default: SmallView(entry: entry)
+        }
+    }
+}
+
+private struct SmallView: View {
+    let entry: Entry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Image(systemName: "cup.and.saucer.fill")
+                    .foregroundStyle(Palette.rose)
+                Spacer()
+                Text(entry.date, format: .dateTime.day().month(.abbreviated).locale(Locale(identifier: "tr_TR")))
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Palette.coffeeSecondary)
+            }
+            .font(.system(size: 16))
+
+            Spacer(minLength: 0)
+
+            Text(entry.state.headline)
+                .font(.system(size: 20, design: .serif))
+                .foregroundStyle(Palette.coffee)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
+
+            StatusLine(state: entry.state)
+        }
+    }
+}
+
+private struct MediumView: View {
+    let entry: Entry
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            SmallView(entry: entry)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let snapshot = entry.state.snapshot, let title = snapshot.nextTitle {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text((snapshot.isCompleted ? "Bugün okudun" : snapshot.nextKicker ?? "Sıradaki").uppercased(with: Locale(identifier: "tr_TR")))
+                        .font(.system(size: 10, weight: .semibold))
+                        .tracking(1)
+                        .foregroundStyle(Palette.rose)
+                    Text(title)
+                        .font(.system(size: 17, design: .serif))
+                        .foregroundStyle(Palette.coffee)
+                        .lineLimit(4)
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.beige))
+            }
+        }
+    }
+}
+
+private struct StatusLine: View {
+    let state: Entry.State
+
+    var body: some View {
+        switch state {
+        case .inProgress(let snapshot), .ready(let snapshot), .completed(let snapshot):
+            VStack(alignment: .leading, spacing: 5) {
+                ProgressView(value: snapshot.fractionRead)
+                    .tint(snapshot.isCompleted ? Palette.sageDeep : Palette.rose)
+                Text(state.detail)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Palette.coffeeSecondary)
+            }
+        case .newDay, .delayed:
+            Text(state.detail)
+                .font(.system(size: 11))
+                .foregroundStyle(Palette.coffeeSecondary)
+        }
+    }
+}
+
+private struct AccessoryView: View {
+    let state: Entry.State
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Label("Today’s Cup", systemImage: "cup.and.saucer.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .widgetAccentable()
+            Text(state.headline)
+                .font(.system(size: 13))
+                .lineLimit(1)
+            Text(state.detail)
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+    }
+}
+
+private extension Entry.State {
+    var snapshot: WidgetSnapshot? {
+        switch self {
+        case .ready(let snapshot), .inProgress(let snapshot), .completed(let snapshot): snapshot
+        case .newDay, .delayed: nil
+        }
+    }
+
+    var headline: String {
+        switch self {
+        case .newDay: "Bugünün fincanı seni bekliyor."
+        case .delayed: "Bugünün sayısı biraz gecikti."
+        case .ready: "Your cup is ready."
+        case .inProgress: "Kaldığın yerden devam et."
+        case .completed: "Bugünün sayısını bitirdin."
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .newDay: "Açmak için dokun"
+        case .delayed: "Hazır olunca burada"
+        case .ready(let snapshot): "\(snapshot.estimatedMinutes) dk · \(snapshot.pageCount) bölüm"
+        case .inProgress(let snapshot): "\(min(snapshot.currentPage + 1, snapshot.pageCount))/\(snapshot.pageCount) bölüm"
+        case .completed: "Yarın yeni sayı"
+        }
+    }
+}
+
+#Preview(as: .systemMedium) {
+    MorningCupWidget()
+} timeline: {
+    Entry(date: .now, snapshot: .preview)
+    Entry(date: .now, snapshot: nil)
+}

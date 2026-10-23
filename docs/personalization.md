@@ -63,13 +63,13 @@ Ağırlıklar tek yerde: `IssueComposer.Weights`. Davranışı değiştirmek iç
 
 ## 5. Öğrenilmiş ilgi (`InterestModel`)
 
-Okurun ne söylediği ve ne yaptığı, etiket başına tek bir eğilim puanında toplanır. Her sinyal zamanla söner: **yarı ömür 21 gün** (üç hafta önceki bir sinyal yarı etkilidir). Böylece ilgisi değişen okurun seçkisi de değişir.
+Okurun ne söylediği ve ne yaptığı, etiket başına tek bir eğilim puanında toplanır. Her sinyal zamanla söner: **yarı ömür 21 gün** (üç hafta önceki bir sinyal yarı etkilidir). Günler tam gün sayılır; aynı gün içinde ağırlık değişmez, sayı gün boyu sabit kalır. Böylece ilgisi değişen okurun seçkisi de değişir.
 
 | Sinyal | Nereden | Ağırlık |
 |---|---|---|
 | Daha fazla buna benzer | Okuyucu alt çubuğu | +1 |
 | Daha az buna benzer | Okuyucu alt çubuğu | −1,5 |
-| Kaydetme | Kaydet | +0,75 |
+| Kaydetme | Kaydet (story ve derin okuma kaydı ayrı sayılır) | +0,5 |
 | Derin okumayı açma | Go Deeper | +0,5 |
 | Sonuna kadar okuma | Story sayfasında okuma süresinin %60'ı (en az 20 sn) kalmak | +0,3 |
 | Hızla geçme | Story sayfasında 8 saniyeden az kalmak | −0,3 |

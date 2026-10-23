@@ -47,6 +47,7 @@ struct ReaderView: View {
         .animation(.easeInOut(duration: 0.2), value: pageIndex)
         .animation(.easeInOut(duration: 0.2), value: isShowingEnd)
         .onAppear {
+            model.updateWidget()
             // Editör bir story'yi kaldırdıysa sayfa sayısı azalmış olabilir; konum sınırlandırılır.
             pageIndex = min(model.progress.progress(for: issue.id).currentPageIndex, pages.count - 1)
             trackPageView()
@@ -62,6 +63,7 @@ struct ReaderView: View {
         .onChange(of: pageIndex) { oldValue, newValue in
             finishPage(oldValue)
             model.progress.setPage(newValue, of: pages.count, for: issue.id)
+            model.updateWidget()
             trackPageView()
         }
     }
@@ -140,6 +142,7 @@ struct ReaderView: View {
             }
             model.progress.complete(issue.id)
             finishPage(pageIndex)
+            model.updateWidget()
             isShowingEnd = true
         }
     }

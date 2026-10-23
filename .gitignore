@@ -17,3 +17,4 @@ supabase/.temp
 scripts/.venv/
 scripts/.env
 scripts/drafts/
+__pycache__/
