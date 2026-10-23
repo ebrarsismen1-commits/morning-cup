@@ -1,5 +1,5 @@
 begin;
-select plan(35);
+select plan(40);
 
 -- Test kullanıcıları: bir okuyucu, bir başka okuyucu ve bir editör.
 insert into auth.users (id, email) values
@@ -109,6 +109,19 @@ select throws_ok(
   $$ update public.stories set title = 'Otomatik düzeltme' where id = 'eu-ai-act' $$,
   '42501', 'Onaylı içeriği yalnızca editörler değiştirebilir', 'Servis hesabı onaylı içeriği değiştiremez'
 );
+select lives_ok(
+  $$ update public.stories set image = '{"url":"https://upload.wikimedia.org/a.jpg","credit":"Fotoğrafçı","license":"CC BY 4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:A.jpg"}'
+     where id = 'ai-draft' $$,
+  'Servis hesabı taslağa görsel ekleyebilir'
+);
+select throws_ok(
+  $$ update public.stories set image = '{"url":"http://example.org/a.jpg","credit":"Fotoğrafçı"}' where id = 'ai-draft' $$,
+  '23514', null, 'Görsel adresi https olmalı'
+);
+select throws_ok(
+  $$ update public.stories set image = '{"url":"https://upload.wikimedia.org/a.jpg","credit":" "}' where id = 'ai-draft' $$,
+  '23514', null, 'Hak sahibi yazılmadan görsel eklenemez'
+);
 
 -- ---------------------------------------------------------------- Editör
 reset role;
@@ -155,6 +168,21 @@ select throws_ok(
      values ('quality-til', 'Kısa bilgi', '', '{"title":"K","url":"https://example.org"}', 20, true, 'approved') $$,
   '23514', null, 'Metni boş kısa bilgi onaylanamaz'
 );
+
+-- ---------------------------------------------------------------- Görsel havuzda
+reset role;
+update public.stories set image = '{"url":"https://upload.wikimedia.org/b.jpg","credit":"Arşiv"}' where id = 'eu-ai-act';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
+select ok(
+  (public.get_daily_pool(public.istanbul_today()) -> 'stories') @> '[{"story":{"id":"eu-ai-act","image":{"url":"https://upload.wikimedia.org/b.jpg","credit":"Arşiv"}}}]',
+  'Havuz story görselini ve hak sahibini döner'
+);
+select ok(
+  (select bool_and(s -> 'story' ? 'image') from jsonb_array_elements(public.get_daily_pool(public.istanbul_today()) -> 'stories') s),
+  'Görseli olmayan story''lerde de image alanı (null) bulunur'
+);
+reset role;
 
 select * from finish();
 rollback;

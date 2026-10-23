@@ -7,8 +7,13 @@ struct StoryPageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 32) {
-            PageArtwork(page: .story(story), cornerRadius: 18, symbolScale: 0.3)
-                .frame(height: 200)
+            VStack(alignment: .leading, spacing: 6) {
+                PageArtwork(page: .story(story), cornerRadius: 18, symbolScale: 0.3)
+                    .frame(height: 200)
+                if let image = story.image {
+                    ImageCredit(image: image)
+                }
+            }
 
             VStack(alignment: .leading, spacing: 14) {
                 KickerPill(text: "\(story.kind.label) · \(story.readingSeconds.readingDurationText)")
