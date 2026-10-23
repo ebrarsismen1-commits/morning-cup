@@ -14,12 +14,12 @@ struct IssueRecord: Codable, Equatable {
 struct SelectionContext {
     var day: IssueDay
     var interests: Set<Interest> = []
-    /// "Daha fazla / daha az buna benzer" geri bildirimlerinin etiket başına toplamı.
-    var tagAffinity: [String: Int] = [:]
+    /// Öğrenilmiş eğilim (`InterestModel`): geri bildirim, kayıtlar ve okuma davranışı, zamanla sönümlü.
+    var tagAffinity: [String: Double] = [:]
     var readStoryIDs: Set<String> = []
     var profile = ReaderProfile()
-    /// Kaydedilen story'lerin etiket sayıları.
-    var savedTagCounts: [String: Int] = [:]
+    /// Son birkaç günün sayılarında her etiketin kaç kez geçtiği; yorgunluk denetimi için.
+    var recentTagCounts: [String: Int] = [:]
 }
 
 /// Bir adayın puanının bileşenleri. Toplamı seçimi belirler; bileşenler testte ve
@@ -29,16 +29,16 @@ struct ScoreBreakdown: Equatable {
     var adjacent = 0.0
     var motivation = 0.0
     var newsAppetite = 0.0
-    var feedback = 0.0
-    var saved = 0.0
+    var learned = 0.0
     var discovery = 0.0
     var freshness = 0.0
+    var fatigue = 0.0
     var alreadyRead = 0.0
     var diversity = 0.0
     var tieBreak = 0.0
 
     var total: Double {
-        interest + adjacent + motivation + newsAppetite + feedback + saved + discovery + freshness + alreadyRead + diversity + tieBreak
+        interest + adjacent + motivation + newsAppetite + learned + discovery + freshness + fatigue + alreadyRead + diversity + tieBreak
     }
 }
 
@@ -75,10 +75,13 @@ struct IssueComposer {
     struct Weights {
         var adjacent = 0.75
         var motivation = 0.75
-        var feedbackLimit = 3.0
-        var savedPerTag = 0.5
-        var savedLimit = 1.5
+        var learnedLimit = 3.0
+        /// İlgi alanı seçmemiş okurda okuma amacının konuları bu oranda ilgi alanı sayılır.
+        var coldStart = 0.5
         var freshness = 1.0
+        /// Son günlerde gösterilmiş her etiket tekrarı için; toplamı `fatigueLimit` ile sınırlı.
+        var fatigueStep = -0.3
+        var fatigueLimit = -1.2
         var alreadyRead = -10.0
         var tagOverlap = -1.5
         var familyOverlap = -0.5
@@ -163,21 +166,26 @@ struct IssueComposer {
         let tags = Set(entry.story.tags)
         let topics = Set(entry.story.tags.compactMap(Interest.init(rawValue:)))
         let families = Set(topics.map(\.family))
-        let interestFamilies = Set(context.interests.map(\.family))
         let profile = context.profile
         var result = ScoreBreakdown()
 
+        // Soğuk başlangıç: ilgi alanı seçilmemişse okuma amacının konuları yarım ağırlıkla ilgi alanı sayılır.
+        let isColdStart = context.interests.isEmpty
+        let interests = isColdStart ? (profile.motivation?.favoredTopics ?? []) : context.interests
+        let interestScale = isColdStart ? weights.coldStart : 1
+        let interestFamilies = Set(interests.map(\.family))
+
         // Ana ilgi: seçilen konularla doğrudan eşleşme.
-        let direct = topics.intersection(context.interests)
-        result.interest = Double(min(direct.count, 2)) * slot.interestWeight
+        let direct = topics.intersection(interests)
+        result.interest = Double(min(direct.count, 2)) * slot.interestWeight * interestScale
 
         // Komşu ilgi: doğrudan eşleşme yoksa aynı aileden bir konu.
         if direct.isEmpty, !families.isDisjoint(with: interestFamilies) {
-            result.adjacent = weights.adjacent * slot.interestWeight * profile.surprise.adjacentMultiplier
+            result.adjacent = weights.adjacent * slot.interestWeight * profile.surprise.adjacentMultiplier * interestScale
         }
 
         // Keşif: hiçbir ilgi alanına ya da komşusuna dokunmayan story, yalnızca keşif yerlerinde.
-        if !context.interests.isEmpty, direct.isEmpty, families.isDisjoint(with: interestFamilies) {
+        if !interests.isEmpty, direct.isEmpty, families.isDisjoint(with: interestFamilies) {
             result.discovery = profile.surprise.discoveryWeight * slot.discoveryWeight
         }
 
@@ -188,12 +196,16 @@ struct IssueComposer {
             result.newsAppetite = profile.newsAppetite.hardNewsWeight
         }
 
-        let affinity = Double(tags.reduce(0) { $0 + (context.tagAffinity[$1] ?? 0) })
-        result.feedback = min(max(affinity, -weights.feedbackLimit), weights.feedbackLimit)
-        let saved = Double(tags.reduce(0) { $0 + (context.savedTagCounts[$1] ?? 0) })
-        result.saved = min(saved * weights.savedPerTag, weights.savedLimit)
+        // Öğrenilmiş eğilim: okurun ne dediği ve ne yaptığı.
+        let affinity = tags.reduce(0.0) { $0 + (context.tagAffinity[$1] ?? 0) }
+        result.learned = min(max(affinity, -weights.learnedLimit), weights.learnedLimit)
 
         result.freshness = entry.isEvergreen ? 0 : weights.freshness
+
+        // Yorgunluk: son günlerde sık gösterilen konu bugün biraz geri çekilir.
+        let repeats = tags.reduce(0) { $0 + min(context.recentTagCounts[$1] ?? 0, 3) }
+        result.fatigue = max(Double(repeats) * weights.fatigueStep, weights.fatigueLimit)
+
         if context.readStoryIDs.contains(entry.id) { result.alreadyRead = weights.alreadyRead }
 
         // Çeşitlilik: aynı sayıda seçilmiş konular ve aileler tekrarlanmasın.

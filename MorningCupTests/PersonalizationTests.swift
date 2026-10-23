@@ -43,13 +43,15 @@ private func context(
     motivation: ReadingMotivation? = nil,
     news: NewsAppetite = .essentials,
     surprise: SurpriseLevel = .balanced,
-    saved: [String: Int] = [:]
+    learned: [String: Double] = [:],
+    recent: [String: Int] = [:]
 ) -> SelectionContext {
     SelectionContext(
         day: day,
         interests: interests,
+        tagAffinity: learned,
         profile: ReaderProfile(motivation: motivation, newsAppetite: news, surprise: surprise),
-        savedTagCounts: saved
+        recentTagCounts: recent
     )
 }
 
@@ -86,9 +88,37 @@ struct PersonalizationSignalTests {
         #expect(everything.contains("dev-world") && everything.contains("dev-economy"))
     }
 
-    @Test func savedTopicsComeForward() {
+    @Test func learnedTopicsComeForward() {
         let candidates = pool(interest: [story("int-food", .interest, [.food]), story("int-books", .interest, [.books])])
-        #expect(selected(candidates, context(saved: ["food": 3])).contains("int-food"))
+        #expect(selected(candidates, context(learned: ["food": 1.5])).contains("int-food"))
+        #expect(selected(candidates, context(learned: ["food": -1.5])).contains("int-books"))
+    }
+
+    @Test func recentlyShownTopicsTireOut() {
+        let candidates = pool(interest: [story("int-space", .interest, [.space]), story("int-science", .interest, [.science])])
+        // İkisi de ilgi alanı; uzay son günlerde üç kez göründüyse bugün bilim öne geçer.
+        let tired = context(interests: [.space, .science], recent: ["space": 3])
+        #expect(selected(candidates, tired).contains("int-science"))
+    }
+
+    @Test func fatigueIsCapped() {
+        let composer = IssueComposer()
+        let slot = IssueComposer.slots.first { $0.kind == .interest }!
+        let breakdown = composer.breakdown(
+            story("int-x", .interest, [.space, .science]), slot: slot,
+            context: context(recent: ["space": 9, "science": 9]), selectedTags: []
+        )
+        #expect(breakdown.fatigue == IssueComposer.Weights().fatigueLimit)
+    }
+
+    @Test func coldStartUsesTheMotivationsTopics() {
+        let candidates = pool(interest: [story("int-space", .interest, [.space]), story("int-books", .interest, [.books])])
+        #expect(selected(candidates, context(motivation: .understand)).contains("int-space"))
+        let composer = IssueComposer()
+        let slot = IssueComposer.slots.first { $0.kind == .interest }!
+        let cold = composer.breakdown(story("int-space", .interest, [.space]), slot: slot, context: context(motivation: .understand), selectedTags: [])
+        let chosen = composer.breakdown(story("int-space", .interest, [.space]), slot: slot, context: context(interests: [.space]), selectedTags: [])
+        #expect(cold.interest == chosen.interest / 2)
     }
 
     @Test func surpriseLevelSetsTheDiscoveryWeight() {
@@ -189,5 +219,85 @@ struct ReaderProfilePersistenceTests {
 
         let reopened = PreferencesStore(defaults: defaults)
         #expect(reopened.profile == ReaderProfile(motivation: .wonder, newsAppetite: .light, surprise: .adventurous))
+    }
+}
+
+// MARK: - Öğrenilmiş ilgi
+
+struct InterestModelTests {
+    private let now = Date(timeIntervalSince1970: 1_790_000_000)
+
+    private func story(_ tags: [Interest]) -> Story {
+        Story(
+            id: UUID().uuidString, kind: .interest, title: "", whatHappened: "", context: "", whyItMatters: "", keyIdea: "",
+            sources: [], tags: tags.map(\.rawValue), readingSeconds: 90, imageName: nil, deepDive: nil
+        )
+    }
+
+    @Test func signalsAddUpWithTheirWeights() {
+        let model = InterestModel()
+        let affinity = model.affinity(
+            feedback: [FeedbackStore.Entry(signal: .more, tags: ["space"], recordedAt: now)],
+            saved: [SavedItem(kind: .story, story: story([.space]), savedAt: now)],
+            signals: [
+                InterestSignal(kind: .deepDive, tags: ["space"], at: now),
+                InterestSignal(kind: .skipped, tags: ["economy"], at: now),
+            ],
+            now: now
+        )
+        #expect(abs((affinity["space"] ?? 0) - 2.25) < 0.0001)
+        #expect(abs((affinity["economy"] ?? 0) - -0.3) < 0.0001)
+    }
+
+    @Test func lessLikeThisOutweighsMoreLikeThis() {
+        let affinity = InterestModel().affinity(
+            feedback: [
+                FeedbackStore.Entry(signal: .more, tags: ["food"], recordedAt: now),
+                FeedbackStore.Entry(signal: .less, tags: ["food"], recordedAt: now),
+            ],
+            saved: [], signals: [], now: now
+        )
+        #expect((affinity["food"] ?? 0) < 0)
+    }
+
+    @Test func oldSignalsFade() {
+        let model = InterestModel()
+        let threeWeeksAgo = now.addingTimeInterval(-21 * 86_400)
+        let affinity = model.affinity(
+            feedback: [FeedbackStore.Entry(signal: .more, tags: ["history"], recordedAt: threeWeeksAgo)],
+            saved: [], signals: [], now: now
+        )
+        #expect(abs((affinity["history"] ?? 0) - 0.5) < 0.0001)
+    }
+
+    @Test func suggestsStrongTopicsTheReaderHasNotChosen() {
+        let model = InterestModel()
+        let affinity = ["history": 2.0, "space": 3.0, "food": 0.5, "unknown-tag": 5.0]
+        #expect(model.suggestions(from: affinity, excluding: [.space]) == [.history])
+    }
+
+    @Test func readingTimeBecomesASignal() {
+        let suite = "test.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        let model = AppModel(
+            preferences: PreferencesStore(defaults: defaults),
+            progress: ReadingProgressStore(defaults: defaults),
+            saved: SavedStore(defaults: defaults),
+            feedback: FeedbackStore(defaults: defaults),
+            dailyIssues: DailyIssueStore(defaults: defaults),
+            interestSignals: InterestSignalStore(defaults: defaults),
+            access: IssueAccessStore(defaults: defaults),
+            subscription: SubscriptionStore(defaults: defaults),
+            events: LocalEventLog(defaults: defaults)
+        )
+        let space = story([.space])
+        model.recordReading(space, seconds: 80)
+        model.recordReading(story([.economy]), seconds: 3)
+        model.recordReading(story([.food]), seconds: 30)
+
+        #expect(model.interestSignals.signals.map(\.kind) == [.readThrough, .skipped])
+        #expect((model.learnedAffinity["space"] ?? 0) > 0)
+        #expect((model.learnedAffinity["economy"] ?? 0) < 0)
     }
 }

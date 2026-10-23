@@ -11,6 +11,8 @@ struct ReaderView: View {
     @State private var pageIndex = 0
     @State private var isShowingEnd = false
     @State private var sessionStart: Date?
+    /// Açık sayfaya giriş zamanı; story sayfasından ayrılırken okuma davranışı sinyaline çevrilir.
+    @State private var pageEnteredAt: Date?
 
     private var pages: [IssuePage] { issue.pages }
 
@@ -50,11 +52,15 @@ struct ReaderView: View {
             trackPageView()
             beginSession()
         }
-        .onDisappear(perform: endSession)
+        .onDisappear {
+            if !isShowingEnd { finishPage(pageIndex) }
+            endSession()
+        }
         .onChange(of: scenePhase) { _, phase in
             phase == .active ? beginSession() : endSession()
         }
-        .onChange(of: pageIndex) { _, newValue in
+        .onChange(of: pageIndex) { oldValue, newValue in
+            finishPage(oldValue)
             model.progress.setPage(newValue, of: pages.count, for: issue.id)
             trackPageView()
         }
@@ -133,6 +139,7 @@ struct ReaderView: View {
                 model.events.track(.issueCompleted, issueID: issue.id)
             }
             model.progress.complete(issue.id)
+            finishPage(pageIndex)
             isShowingEnd = true
         }
     }
@@ -143,9 +150,17 @@ struct ReaderView: View {
     }
 
     private func trackPageView() {
+        pageEnteredAt = .now
         model.events.track(.pageViewed, issueID: issue.id, storyID: pages[pageIndex].id, value: String(pageIndex))
         // Okunan story'ler sonraki sayılarda tekrar seçilmesin diye işaretlenir.
         if case .story(let story) = pages[pageIndex] { model.markRead(story.id) }
+    }
+
+    /// Story sayfasında geçen süreyi öğrenilmiş ilgiye işler (sonuna kadar okundu ya da hızla geçildi).
+    private func finishPage(_ index: Int) {
+        guard let enteredAt = pageEnteredAt, pages.indices.contains(index), case .story(let story) = pages[index] else { return }
+        pageEnteredAt = nil
+        model.recordReading(story, seconds: Date.now.timeIntervalSince(enteredAt))
     }
 
     /// Aktif ana okuma süresi: Reader ön plandayken geçen süre.

@@ -1,0 +1,79 @@
+# Morning Cup — Eksikler ve içerik hacmi
+23 Ekim 2026 · `docs/mvp-scope.md` §6 "Yayına hazır olma ölçütleri"ne göre
+
+## 1. Eksikler listesi
+
+**Ürün (kod)**
+
+| Eksik | Kapsam | Not |
+|---|---|---|
+| Ana ekran widget'ı | Faz 3 | Hiç başlanmadı. |
+| Hesap: çıkış ve hesap silme | Faz 3 | Oturum anonim; App Store, hesap oluşturan uygulamada silme ister. |
+| Tercih ve kayıtların cihazlar arası senkronu | Faz 3 | Tercihler, kayıtlar, ilerleme ve ücretsiz kota yalnızca cihazda; yeniden kurulumda sıfırlanır. |
+| Paywall'da Kullanım Koşulları ve Gizlilik Politikası bağlantıları | Faz 3 | App Store incelemesi için zorunlu; sayfalar yok. |
+| App Store Connect'te abonelik ürünü | Faz 3 | `com.ebrarsismen.MorningCup.premium.monthly`; fiyat (29,90 TL) hâlâ hipotez. |
+| StoreKit testleri | Faz 3 | Yazıldı, bu ortamda koşmadı; Xcode'da doğrulanmalı. |
+| Supabase migration testleri | Faz 2–3 | `supabase test db` Docker olmadığı için koşmadı. |
+| Onboarding cevaplarının ölçümü | Faz 2 | Cevaplar sunucuya gitmiyor; yeni olay adı ve migration gerekir. |
+| "Bu yazı neden karşımda?" | Sonraki | `ScoreBreakdown` hazır, arayüzde yok. |
+| Story görselleri | İçerik | Alan var (`imageName`), görsel yok. |
+| Sabah bildirimi | Kapsam dışı (henüz kararlaştırılmadı) | Kancayı güçlendirir; izin akışı gerekir. |
+| Explore ekranı | Konsept, MVP dışı | Konsept dokümanında var, kapsamda yok. |
+
+**Operasyon**
+
+| Eksik | Not |
+|---|---|
+| Editör paneli | Onay ve düzeltme şimdilik SQL ile; günlük yayın için arayüz gerekir. |
+| Yayın gecikmesi uyarısı | Bir yer boş kalırsa sayı çıkmaz; editöre haber veren bir kontrol yok. |
+| Konsept dokümanındaki font | Doküman Instrument Serif diyor; uygulama New York kullanıyor. |
+
+**İçerik (bugün)**
+
+13 onaylı story (4 gelişme, 5 sana göre, 2 merak, 2 kültür), 2 Today I Learned, 2 soru kalıbı, 2 derin okuma. 18 kategorinin 4'ünde (`business`, `travel`, `arts`, `books`) hiç yazı yok. Bu havuz bir haftalık demo içindir; aşağıdaki hacim pilot ve lansman içindir. Güncel açığı görmek için:
+
+```bash
+python3 scripts/content_coverage.py --tier pilot
+```
+
+## 2. Ne kadar içerik hazırlanmalı
+
+### Varsayımlar
+
+- Premium okur günde 5 story okur (2 gelişme, 1 sana göre, 1 merak, 1 kültür); ücretsiz okur haftada 3 sayı.
+- Okunan story bir daha gelmez. Today I Learned ve soru kalıpları herkese aynı gün aynıdır.
+- Okur ortalama 3 konu seçer. 3 konulu okur bir konudan günde ~1/3 "sana göre" yazısı tüketir; tek konulu okur günde 1.
+- Kişiselleştirmenin işlemesi için her yerde günde en az 3 aday olmalı; tek aday varsa herkes aynı yazıyı görür.
+- Süre: gelişme ~90 sn, sana göre 90–120 sn, merak ~60 sn, kültür ~90 sn, Today I Learned ~20 sn, soru ~40 sn; toplam 7–10 dk.
+
+### Hesap
+
+| Tür | Kural | Pilot (14 gün, ≥3 konulu okur) | Lansman (30 gün koşu payı) |
+|---|---|---|---|
+| Önemli gelişme (güne bağlı) | Günde 4 (2 gündem + 2 bilim/sağlık/çevre/teknoloji) | 4/gün → **56** | 5/gün → **150/ay** |
+| Önemli gelişme (zamansız yedek) | Haber az olduğu günler için | **10** | **20** |
+| Sana göre | Konu başına koşu payı ÷ ortalama konu sayısı | 18 konu × 5 = **90** | 18 konu × 12 = **216** |
+| Merak | Günde 1, her aileden aday | 5 aile × 4 = **20** | 5 aile × 8 = **40** |
+| Kültür molası | Günde 1; kültür, tarih, sanat, kitaplar, yeme içme, seyahat | **20** | **40** |
+| Today I Learned | Günde 1 | **14** | **30** |
+| Soru kalıbı | Dönerek kullanılır | **7** | **14** |
+| Derin okuma | Story'lerin ~üçte biri | **~40** | **~100** |
+| **Toplam story** | | **~196** | **~316 zamansız + 150/ay güne bağlı** |
+
+### Sürekli üretim (lansman sonrası, haftalık)
+
+| Tür | Haftalık |
+|---|---|
+| Önemli gelişme | 35 (günde 5) |
+| Sana göre | ~42 (18 konu × 7 gün ÷ 3 konu) |
+| Merak | 7 |
+| Kültür molası | 7 |
+| Today I Learned | 7 |
+| Derin okuma | ~15 |
+| **Toplam** | **~110 parça/hafta**, yani her gün ~15 parçanın editörce gözden geçirilmesi |
+
+Yapay zekâ taslakları (`scripts/draft_stories.py`) yazma yükünü alır; onay, kaynak kontrolü ve düzeltme editörde kalır. Kapasite yetmezse önce "sana göre" bankası küçültülür ve okurdan en az 3 konu seçmesi istenir (tek konulu okur bankayı üç kat hızlı tüketir).
+
+### Önce hangi kategoriler
+
+Onboarding'de en sık seçilecek konular henüz ölçülmedi. Pilotta ilk iki hafta her konuya eşit (5'er) hazırlanır; sonra onboarding seçim oranlarına göre dağıtılır. Bunun için onboarding cevaplarının ölçülmesi (yukarıdaki eksik) önce gelir.

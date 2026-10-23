@@ -36,6 +36,11 @@ final class DailyIssueStore {
         records[day.key]
     }
 
+    /// Verilen günden önceki son `days` günün kayıtları; yorgunluk denetiminde kullanılır.
+    func records(before day: IssueDay, days: Int) -> [IssueRecord] {
+        records.keys.filter { $0 < day.key }.sorted().suffix(days).compactMap { records[$0] }
+    }
+
     func save(_ record: IssueRecord) {
         var updated = records
         updated[record.dayKey] = record
