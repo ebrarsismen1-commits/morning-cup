@@ -24,7 +24,7 @@
 
 | Eksik | Not |
 |---|---|
-| Editör paneli | Yapıldı: morningcupapp.github.io/editor (kaynağı github.com/morningcupapp/morningcupapp.github.io). Editör hesabıyla giriş; taslak, onay, düzeltme, geri çekme ve içerik durumu. Derin okuma panelden düzenlenmiyor. |
+| Editör paneli | Yapıldı: `scripts/editor.sh` (`tools/editor/index.html`) bu bilgisayarda açar; internete konmaz. Editör hesabıyla giriş; taslak, onay, düzeltme, geri çekme ve içerik durumu. Derin okuma panelden düzenlenmiyor. |
 | Yayın gecikmesi uyarısı | Bir yer boş kalırsa sayı çıkmaz; editöre haber veren bir kontrol yok. |
 | Konsept dokümanındaki font | Doküman Instrument Serif diyor; uygulama New York kullanıyor. |
 
