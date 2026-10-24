@@ -36,6 +36,13 @@ final class ReadingProgressStore {
         }
     }
 
+    /// Sayı kimliğine göre tüm ilerleme; hesapla eşitlenir.
+    var allEntries: [String: IssueProgress] { entries }
+
+    func replaceAll(_ entries: [String: IssueProgress]) {
+        self.entries = entries
+    }
+
     /// Bitirilen sayıların sayısı; profilde gösterilir.
     var completedCount: Int {
         entries.values.filter(\.isCompleted).count
