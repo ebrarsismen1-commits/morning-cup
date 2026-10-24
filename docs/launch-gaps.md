@@ -10,7 +10,7 @@
 | Apple ile girişi açmak | Faz 3 | Kod hazır. Apple Developer'da App ID'ye "Sign in with Apple" eklenmeli; Supabase'te Apple sağlayıcısı açılıp Bundle ID (`com.ebrarsismen.MorningCup`) "Client IDs"e yazılmalı. |
 | Hesap silinirken Apple belirtecinin iptali | Faz 3 | App Store kuralı (5.1.1(v)): hesap silinince Apple'ın REST API'siyle belirteç iptal edilmeli. Sunucu tarafında Apple anahtarı gerekir (Edge Function); henüz yok. |
 | Girişsiz okurun verisi | Bilinçli sınır | Giriş yapmayan okurun tercihleri, kayıtları ve ücretsiz kotası yalnızca cihazda; giriş yapınca hesaba taşınır. |
-| Paywall'da Kullanım Koşulları ve Gizlilik Politikası bağlantıları | Yapıldı | Sayfalar github.com/bahusena/morningcup'ta, adresler `LegalLinks`'te. App Store Connect'e de gizlilik adresi girilmeli. |
+| Paywall'da Kullanım Koşulları ve Gizlilik Politikası bağlantıları | Yapıldı | Sayfalar github.com/morningcupapp/morningcupapp.github.io'ta, adresler `LegalLinks`'te. App Store Connect'e de gizlilik adresi girilmeli. |
 | Gizlilik bildirimi (`PrivacyInfo.xcprivacy`) | Yapıldı | Uygulama ve widget için. App Store Connect'teki "App Privacy" cevapları bununla aynı olmalı: kullanıcı kimliği, ürün etkileşimi, satın alma geçmişi; izleme yok. |
 | Uygulama ikonu | Faz 3 | `AppIcon.appiconset` boş; 1024×1024 görsel gerekir. |
 | Geliştirici ekibi (imzalama) | Faz 3 | Projede `DEVELOPMENT_TEAM` seçili değil; arşivleyip yüklemeden önce seçilmeli. |
