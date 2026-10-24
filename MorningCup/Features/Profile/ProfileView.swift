@@ -78,6 +78,8 @@ struct ProfileView: View {
                 .buttonStyle(.pressable)
 
                 membership
+
+                AccountSection()
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 32)

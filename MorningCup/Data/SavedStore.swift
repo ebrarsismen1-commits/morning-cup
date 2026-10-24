@@ -22,16 +22,26 @@ struct SavedItem: Codable, Identifiable, Hashable {
 @Observable
 final class SavedStore {
     private static let key = "saved.v1"
+    private static let updatedKey = "saved.updatedAt"
 
     private let defaults: UserDefaults
     private let now: () -> Date
+    private var isApplyingSynced = false
     private(set) var items: [SavedItem] {
-        didSet { persist() }
+        didSet {
+            persist()
+            if !isApplyingSynced { updatedAt = now() }
+        }
+    }
+    /// Son yerel değişiklik; cihazlar arası birleştirmede yenisi kazanır.
+    private(set) var updatedAt: Date? {
+        didSet { defaults.set(updatedAt, forKey: Self.updatedKey) }
     }
 
     init(defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
         self.defaults = defaults
         self.now = now
+        updatedAt = defaults.object(forKey: Self.updatedKey) as? Date
         if let data = defaults.data(forKey: Self.key),
            let decoded = try? JSONDecoder().decode([SavedItem].self, from: data) {
             items = decoded
@@ -50,13 +60,6 @@ final class SavedStore {
     }
 
     /// Kaydedilmişse kaldırır, değilse kaydeder. Sonuçta kayıtlı olup olmadığını döndürür.
-    /// Kaydedilen story'lerin etiketleri ve sayıları: seçimde örtük olumlu sinyal.
-    var tagCounts: [String: Int] {
-        items.filter { $0.kind == .story }.reduce(into: [:]) { result, item in
-            for tag in item.story.tags { result[tag, default: 0] += 1 }
-        }
-    }
-
     @discardableResult
     func toggle(_ story: Story, kind: SavedItem.Kind = .story) -> Bool {
         if isSaved(story.id, kind: kind) {
@@ -65,6 +68,18 @@ final class SavedStore {
         }
         items.append(SavedItem(kind: kind, story: story, savedAt: now()))
         return true
+    }
+
+    /// Hesaptan gelen kayıtlar; yerel değişiklik sayılmaz.
+    func applySynced(_ items: [SavedItem], updatedAt: Date?) {
+        isApplyingSynced = true
+        self.items = items
+        self.updatedAt = updatedAt
+        isApplyingSynced = false
+    }
+
+    func reset() {
+        applySynced([], updatedAt: nil)
     }
 
     func remove(_ id: String) {

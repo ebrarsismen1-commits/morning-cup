@@ -51,6 +51,10 @@ final class InterestSignalStore {
         signals = []
     }
 
+    func replaceAll(_ signals: [InterestSignal]) {
+        self.signals = Array(signals.suffix(Self.retainedSignals))
+    }
+
     private func persist() {
         guard let data = try? JSONEncoder().encode(signals) else { return }
         defaults.set(data, forKey: Self.key)

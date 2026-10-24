@@ -63,12 +63,17 @@ enum BackendError: LocalizedError, Equatable {
 
 // MARK: - Oturum
 
-/// Anonim Supabase oturumu. Hesap açmadan okuyucuyu tanır; hesaplar Faz 3'te bağlanır.
+/// Supabase oturumu. Okur hesap açmadan anonim bir kullanıcıyla tanınır; Apple ile giriş yapınca
+/// oturum o hesaba geçer.
 struct AuthSession: Codable, Equatable {
     let accessToken: String
     let refreshToken: String
     let expiresAt: Date
     let userID: String
+    /// Eski sürümlerin sakladığı oturumlarda yoktur; onlar anonimdir.
+    var anonymous: Bool? = nil
+
+    var isAnonymous: Bool { anonymous ?? true }
 }
 
 protocol SessionStore: AnyObject {
@@ -121,7 +126,8 @@ final class InMemorySessionStore: SessionStore {
 
 // MARK: - İstemci
 
-/// Morning Cup'ın ihtiyaç duyduğu kadar Supabase: anonim giriş, oturum yenileme ve RPC çağrısı.
+/// Morning Cup'ın ihtiyaç duyduğu kadar Supabase: anonim giriş, Apple ile giriş, oturum yenileme,
+/// RPC ve okur durumu için REST çağrıları.
 final class SupabaseClient {
     let config: BackendConfig
     private let urlSession: URLSession
@@ -144,11 +150,61 @@ final class SupabaseClient {
 
     /// Bir RPC fonksiyonunu çağırır ve ham yanıtı döndürür.
     func rpc(_ function: String, body: some Encodable) async throws -> Data {
-        let session = try await validSession()
         var request = URLRequest(url: config.url.appending(path: "rest/v1/rpc/\(function)"))
         request.httpMethod = "POST"
-        request.setValue("Bearer \(session.accessToken)", forHTTPHeaderField: "Authorization")
         request.httpBody = try JSONEncoder.supabase.encode(body)
+        return try await sendAuthorized(request)
+    }
+
+    /// Bir tabloya REST isteği (PostgREST). Satır düzeyi güvenlik okura yalnızca kendi satırlarını açar.
+    func rest(_ method: String, table: String, query: [URLQueryItem] = [], body: Data? = nil, prefer: String? = nil) async throws -> Data {
+        var url = config.url.appending(path: "rest/v1/\(table)")
+        if !query.isEmpty { url.append(queryItems: query) }
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.httpBody = body
+        if let prefer { request.setValue(prefer, forHTTPHeaderField: "Prefer") }
+        return try await sendAuthorized(request)
+    }
+
+    /// Saklı oturum; ağa çıkmaz.
+    var currentSession: AuthSession? { sessionStore.load() }
+
+    /// Apple'ın verdiği kimlik belirteciyle oturum açar; önceki (anonim) oturumun yerini alır.
+    /// `nonce`, Apple'a özeti gönderilen ham değerdir.
+    @discardableResult
+    func signInWithApple(idToken: String, nonce: String) async throws -> AuthSession {
+        let session = try await authenticate(
+            path: "auth/v1/token",
+            query: [URLQueryItem(name: "grant_type", value: "id_token")],
+            body: ["provider": "apple", "id_token": idToken, "nonce": nonce]
+        )
+        sessionStore.save(session)
+        return session
+    }
+
+    /// Sunucudaki oturumu kapatır ve cihazdakini siler; sonraki istek yeni bir anonim oturum açar.
+    func signOut() async {
+        if let session = sessionStore.load() {
+            var request = URLRequest(url: config.url.appending(path: "auth/v1/logout"))
+            request.httpMethod = "POST"
+            request.setValue("Bearer \(session.accessToken)", forHTTPHeaderField: "Authorization")
+            // Sunucuya ulaşılamasa da cihazdaki oturum silinir.
+            _ = try? await send(request)
+        }
+        sessionStore.save(nil)
+    }
+
+    /// Hesabı ve ona bağlı tüm sunucu verisini siler, sonra cihazdaki oturumu kapatır.
+    func deleteAccount() async throws {
+        _ = try await rpc("delete_account", body: [String: String]())
+        sessionStore.save(nil)
+    }
+
+    private func sendAuthorized(_ request: URLRequest) async throws -> Data {
+        var request = request
+        let session = try await validSession()
+        request.setValue("Bearer \(session.accessToken)", forHTTPHeaderField: "Authorization")
         do {
             return try await send(request)
         } catch BackendError.http(status: 401, _) {
@@ -186,7 +242,10 @@ final class SupabaseClient {
     }
 
     private struct AuthResponse: Decodable {
-        struct User: Decodable { let id: String }
+        struct User: Decodable {
+            let id: String
+            let is_anonymous: Bool?
+        }
         let access_token: String
         let refresh_token: String
         let expires_in: Double
@@ -207,7 +266,8 @@ final class SupabaseClient {
             accessToken: response.access_token,
             refreshToken: response.refresh_token,
             expiresAt: now().addingTimeInterval(response.expires_in),
-            userID: response.user.id
+            userID: response.user.id,
+            anonymous: response.user.is_anonymous ?? (path == "auth/v1/signup")
         )
     }
 
