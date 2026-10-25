@@ -49,8 +49,10 @@ struct TodaysCupView: View {
                 header(for: issue)
                     .padding(.horizontal, 24)
 
+                // Sahne ve kart yan güvenli alanlara da uzanır (iPhone Duo'da kamera sütunu).
                 MorningScene()
                     .frame(height: 150)
+                    .ignoresSafeArea(edges: .horizontal)
                     .padding(.top, 8)
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -68,7 +70,7 @@ struct TodaysCupView: View {
                 .background(
                     UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
                         .fill(Palette.card)
-                        .ignoresSafeArea(edges: .bottom)
+                        .ignoresSafeArea(edges: [.horizontal, .bottom])
                 )
                 .offset(y: -28)
                 .padding(.bottom, -28)
@@ -99,7 +101,7 @@ struct TodaysCupView: View {
             .padding(.horizontal, 24)
             .padding(.top, 14)
             .padding(.bottom, 12)
-            .background(Palette.card.ignoresSafeArea(edges: .bottom))
+            .background(Palette.card.ignoresSafeArea(edges: [.horizontal, .bottom]))
         }
         .fullScreenCover(isPresented: $isReading) {
             ReaderView(issue: issue)

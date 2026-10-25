@@ -172,6 +172,26 @@ private struct Hills: Shape {
     }
 }
 
+// MARK: - Alt şerit
+
+extension View {
+    /// Kaydırılan içeriğin altına sabitlenen şeridin zemini. Üst kenarı yumuşakça kaybolur ki
+    /// altına giren kart kesilmiş değil, devam ediyormuş gibi görünsün; zemin yan güvenli alanlara da
+    /// uzanır (iPhone Duo'da kamera sütunu).
+    func bottomBarBackground(_ color: Color) -> some View {
+        background(alignment: .top) {
+            ZStack(alignment: .top) {
+                color.ignoresSafeArea(edges: [.horizontal, .bottom])
+                LinearGradient(colors: [color.opacity(0), color], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+                    .offset(y: -24)
+                    .ignoresSafeArea(edges: .horizontal)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
 // MARK: - Butonlar
 
 /// Fincan gülü renginde, tam genişlikte hap biçimli ana eylem butonu.

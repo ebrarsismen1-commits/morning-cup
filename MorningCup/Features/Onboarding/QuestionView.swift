@@ -140,7 +140,7 @@ struct QuestionScreen<Choice: ProfileChoice>: View {
                     .underline()
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .padding(.bottom, 8)
-                    .background(Palette.cream.ignoresSafeArea(edges: .bottom))
+                    .bottomBarBackground(Palette.cream)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
