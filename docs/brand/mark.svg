@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Morning Cup işareti: güneş, iki yaprak, yapraklardan fincan ve parıltı. Zeminsiz. -->
+  <g transform="translate(512 520) scale(0.92) translate(-541 -520)" stroke="#FBF3EF" stroke-width="16" stroke-linejoin="round" paint-order="stroke">
+    <!-- Güneş -->
+    <circle cx="500" cy="478" r="182" fill="#ECB3B5" stroke="none"/>
+    <!-- Parıltı -->
+    <path d="M752 196 C760 260 776 278 846 292 C776 306 760 324 752 388 C744 324 728 306 658 292 C728 278 744 260 752 196 Z" fill="#E07A97" stroke="none"/>
+    <!-- Yapraklar -->
+    <path d="M206 404 C320 430 470 530 500 724 C420 686 300 610 264 528 C246 486 226 440 206 404 Z" fill="#C9CBA5"/>
+    <path d="M794 404 C680 430 530 530 500 724 C580 686 700 610 736 528 C754 486 774 440 794 404 Z" fill="#C9CBA5"/>
+    <!-- Fincan: iki yaprak -->
+    <path d="M144 484 C300 508 452 598 500 752 L500 848 C420 826 270 778 206 664 C172 604 150 548 144 484 Z" fill="#D3908E"/>
+    <path d="M856 484 C700 508 548 598 500 752 L500 848 C580 826 730 778 794 664 C828 604 850 548 856 484 Z" fill="#D3908E"/>
+    <!-- Kulp -->
+    <path d="M806 530 C886 466 942 496 922 566 C904 628 840 668 730 698" fill="none" stroke="#D3908E" stroke-width="34" stroke-linecap="round" paint-order="normal"/>
+  </g>
+</svg>
