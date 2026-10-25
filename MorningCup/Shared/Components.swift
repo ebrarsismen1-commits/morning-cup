@@ -2,38 +2,92 @@ import SwiftUI
 
 // MARK: - Marka işareti
 
-/// Pudra pembe güneşin önünde fincan, yanlarda adaçayı yaprakları ve bir parıltı.
+/// Uygulama ikonundaki işaret (`docs/brand/mark.svg`): güneşin önünde iki adaçayı yaprağı,
+/// iki yapraktan oluşan kulplu fincan ve bir parıltı. Parçalar arasındaki ince boşluklar
+/// zemin rengine boyanmak yerine oyulur; işaret her zeminde ve koyu modda aynı görünür.
 struct CupMark: View {
     var size: CGFloat = 96
 
+    private static let sun = Color(red: 0xEC / 255, green: 0xB3 / 255, blue: 0xB5 / 255)
+    private static let leaf = Color(red: 0xC9 / 255, green: 0xCB / 255, blue: 0xA5 / 255)
+    private static let cup = Color(red: 0xD3 / 255, green: 0x90 / 255, blue: 0x8E / 255)
+    private static let sparkle = Color(red: 0xE0 / 255, green: 0x7A / 255, blue: 0x97 / 255)
+
     var body: some View {
+        let gap = MarkShape.scale(for: size) * 16
         ZStack {
-            Circle()
-                .fill(Palette.powder)
-                .frame(width: size * 0.52, height: size * 0.52)
-                .offset(y: -size * 0.12)
-            Image(systemName: "leaf.fill")
-                .font(.system(size: size * 0.26))
-                .foregroundStyle(Palette.sageDeep)
-                .rotationEffect(.degrees(-60))
-                .offset(x: -size * 0.26, y: size * 0.12)
-            Image(systemName: "leaf.fill")
-                .font(.system(size: size * 0.26))
-                .foregroundStyle(Palette.sageDeep)
-                .rotationEffect(.degrees(150))
-                .scaleEffect(x: -1)
-                .offset(x: size * 0.26, y: size * 0.12)
-            Image(systemName: "cup.and.saucer.fill")
-                .font(.system(size: size * 0.36))
-                .foregroundStyle(Palette.rose)
-                .offset(y: size * 0.1)
-            Image(systemName: "sparkle")
-                .font(.system(size: size * 0.16))
-                .foregroundStyle(Palette.pink)
-                .offset(x: size * 0.28, y: -size * 0.3)
+            MarkShape(part: .sun).fill(Self.sun)
+            MarkShape(part: .sparkle).fill(Self.sparkle)
+            ForEach([MarkShape.Part.leftLeaf, .rightLeaf, .leftPetal, .rightPetal], id: \.self) { part in
+                MarkShape(part: part)
+                    .stroke(style: StrokeStyle(lineWidth: gap, lineJoin: .round))
+                    .blendMode(.destinationOut)
+                MarkShape(part: part).fill(part.isLeaf ? Self.leaf : Self.cup)
+            }
+            MarkShape(part: .handle)
+                .stroke(Self.cup, style: StrokeStyle(lineWidth: MarkShape.scale(for: size) * 34, lineCap: .round))
         }
+        .compositingGroup()
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+}
+
+/// İşaretin parçaları; koordinatlar `mark.svg` ile aynıdır ve kare bir çerçeveye ölçeklenir.
+private struct MarkShape: Shape {
+    enum Part: Hashable {
+        case sun, sparkle, leftLeaf, rightLeaf, leftPetal, rightPetal, handle
+
+        var isLeaf: Bool { self == .leftLeaf || self == .rightLeaf }
+    }
+
+    let part: Part
+
+    /// SVG'de işaretin kapladığı kare: x 130…950, y 110…930.
+    private static let origin = CGPoint(x: 130, y: 110)
+    private static let side: CGFloat = 820
+
+    static func scale(for size: CGFloat) -> CGFloat { size / side }
+
+    func path(in rect: CGRect) -> Path {
+        let scale = min(rect.width, rect.height) / Self.side
+        let mirrored = part == .rightLeaf || part == .rightPetal
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + ((mirrored ? 1000 - x : x) - Self.origin.x) * scale,
+                    y: rect.minY + (y - Self.origin.y) * scale)
+        }
+
+        var path = Path()
+        switch part {
+        case .sun:
+            let r = 182 * scale
+            path.addEllipse(in: CGRect(x: p(500, 478).x - r, y: p(500, 478).y - r, width: r * 2, height: r * 2))
+        case .sparkle:
+            path.move(to: p(752, 196))
+            path.addCurve(to: p(846, 292), control1: p(760, 260), control2: p(776, 278))
+            path.addCurve(to: p(752, 388), control1: p(776, 306), control2: p(760, 324))
+            path.addCurve(to: p(658, 292), control1: p(744, 324), control2: p(728, 306))
+            path.addCurve(to: p(752, 196), control1: p(728, 278), control2: p(744, 260))
+            path.closeSubpath()
+        case .leftLeaf, .rightLeaf:
+            path.move(to: p(206, 404))
+            path.addCurve(to: p(500, 724), control1: p(320, 430), control2: p(470, 530))
+            path.addCurve(to: p(264, 528), control1: p(420, 686), control2: p(300, 610))
+            path.addCurve(to: p(206, 404), control1: p(246, 486), control2: p(226, 440))
+            path.closeSubpath()
+        case .leftPetal, .rightPetal:
+            path.move(to: p(144, 484))
+            path.addCurve(to: p(500, 752), control1: p(300, 508), control2: p(452, 598))
+            path.addLine(to: p(500, 848))
+            path.addCurve(to: p(206, 664), control1: p(420, 826), control2: p(270, 778))
+            path.addCurve(to: p(144, 484), control1: p(172, 604), control2: p(150, 548))
+            path.closeSubpath()
+        case .handle:
+            path.move(to: p(806, 530))
+            path.addCurve(to: p(922, 566), control1: p(886, 466), control2: p(942, 496))
+            path.addCurve(to: p(730, 698), control1: p(904, 628), control2: p(840, 668))
+        }
+        return path
     }
 }
 
