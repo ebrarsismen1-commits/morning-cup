@@ -7,11 +7,36 @@ import StoreKit
 @Observable
 final class SubscriptionStore {
     static let monthlyProductID = "com.ebrarsismen.MorningCup.premium.monthly"
-    static let productIDs: Set<String> = [monthlyProductID]
+    static let yearlyProductID = "com.ebrarsismen.MorningCup.premium.yearly"
+    static let productIDs: Set<String> = [monthlyProductID, yearlyProductID]
+
+    /// Paywall'da sunulan planlar. Yıllık plan yüklenemezse yalnızca aylık sunulur.
+    struct Plans: Equatable {
+        var monthly: Product
+        var yearly: Product?
+        /// Ücretsiz deneme abonelik grubunda bir kez kullanılabilir; daha önce abone olan bir daha alamaz.
+        var isEligibleForTrial: Bool
+
+        /// Önce yıllık: varsayılan seçim odur.
+        var all: [Product] { [yearly, monthly].compactMap(\.self) }
+
+        /// Seçilen planın ücretsiz denemesi; okur uygun değilse `nil`.
+        func trial(for product: Product) -> Product.SubscriptionOffer? {
+            guard isEligibleForTrial,
+                  let offer = product.subscription?.introductoryOffer,
+                  offer.paymentMode == .freeTrial else { return nil }
+            return offer
+        }
+
+        /// Yıllık planın aylığa göre yüzde kaç ucuz olduğu.
+        var yearlySavingsPercent: Int? {
+            yearly.map { SubscriptionStore.savingsPercent(monthly: monthly.price, yearly: $0.price) }
+        }
+    }
 
     enum ProductState: Equatable {
         case loading
-        case loaded(Product)
+        case loaded(Plans)
         case unavailable
     }
 
@@ -41,8 +66,8 @@ final class SubscriptionStore {
     }
     private(set) var productState: ProductState = .loading
 
-    var product: Product? {
-        if case .loaded(let product) = productState { return product }
+    var plans: Plans? {
+        if case .loaded(let plans) = productState { return plans }
         return nil
     }
 
@@ -74,7 +99,16 @@ final class SubscriptionStore {
         productState = .loading
         do {
             let products = try await Product.products(for: Self.productIDs)
-            productState = products.first { $0.id == Self.monthlyProductID }.map(ProductState.loaded) ?? .unavailable
+            guard let monthly = products.first(where: { $0.id == Self.monthlyProductID }) else {
+                productState = .unavailable
+                return
+            }
+            let isEligibleForTrial = await monthly.subscription?.isEligibleForIntroOffer ?? false
+            productState = .loaded(Plans(
+                monthly: monthly,
+                yearly: products.first { $0.id == Self.yearlyProductID },
+                isEligibleForTrial: isEligibleForTrial
+            ))
         } catch {
             productState = .unavailable
         }
@@ -115,5 +149,35 @@ final class SubscriptionStore {
     func restore() async throws {
         try await AppStore.sync()
         await refreshEntitlements()
+    }
+
+    // MARK: - Paywall metinleri
+
+    nonisolated static func savingsPercent(monthly: Decimal, yearly: Decimal) -> Int {
+        guard monthly > 0 else { return 0 }
+        let ratio = NSDecimalNumber(decimal: yearly / (monthly * 12)).doubleValue
+        return max(0, Int((1 - ratio) * 100))
+    }
+
+    /// "7 gün", "1 ay" gibi; tek haftalık deneme okura daha somut geldiği için gün olarak söylenir.
+    nonisolated static func durationText(value: Int, unit: Product.SubscriptionPeriod.Unit) -> String {
+        switch unit {
+        case .day: "\(value) gün"
+        case .week: "\(value * 7) gün"
+        case .month: "\(value) ay"
+        case .year: "\(value) yıl"
+        @unknown default: "\(value) gün"
+        }
+    }
+
+    /// Fiyatın yanındaki dönem: "ay", "yıl".
+    nonisolated static func periodText(_ period: Product.SubscriptionPeriod) -> String {
+        switch period.unit {
+        case .day: period.value == 1 ? "gün" : "\(period.value) gün"
+        case .week: period.value == 1 ? "hafta" : "\(period.value) hafta"
+        case .month: period.value == 1 ? "ay" : "\(period.value) ay"
+        case .year: period.value == 1 ? "yıl" : "\(period.value) yıl"
+        @unknown default: "dönem"
+        }
     }
 }

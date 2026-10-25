@@ -4,6 +4,8 @@
   "products" : [],
   "settings" : {
     "_failTransactionsEnabled" : false,
+    "_locale" : "tr_TR",
+    "_storefront" : "TUR",
     "_storeKitErrors" : []
   },
   "subscriptionGroups" : [
@@ -15,16 +17,47 @@
         {
           "adHocOffers" : [],
           "codeOffers" : [],
-          "displayPrice" : "29.90",
+          "displayPrice" : "399.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6F1C2A93",
+          "introductoryOffer" : {
+            "internalID" : "6F1C2A95",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
+          "localizations" : [
+            {
+              "description" : "Her sabah sana özel yeni bir sayı, yıllık ödemeyle.",
+              "displayName" : "Morning Cup Premium Yıllık",
+              "locale" : "tr"
+            }
+          ],
+          "productID" : "com.ebrarsismen.MorningCup.premium.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Premium Yıllık",
+          "subscriptionGroupID" : "6F1C2A91",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "49.99",
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "6F1C2A92",
-          "introductoryOffer" : null,
+          "introductoryOffer" : {
+            "internalID" : "6F1C2A94",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
           "localizations" : [
             {
               "description" : "Her sabah sana özel yeni bir sayı.",
               "displayName" : "Morning Cup Premium",
-              "locale" : "en_US"
+              "locale" : "tr"
             }
           ],
           "productID" : "com.ebrarsismen.MorningCup.premium.monthly",
