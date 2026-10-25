@@ -11,6 +11,7 @@ struct AccountSection: View {
     @State private var isWorking = false
     @State private var isConfirmingSignOut = false
     @State private var isConfirmingDelete = false
+    @State private var reauthentication = AppleReauthentication()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -43,10 +44,10 @@ struct AccountSection: View {
             Text("Tercihlerin, kayıtların ve okuma geçmişin hesabında saklı kalır; bu cihazdan silinir. Tekrar giriş yaptığında geri gelir.")
         }
         .confirmationDialog("Hesabın silinsin mi?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button("Hesabımı sil", role: .destructive) { run { try await model.deleteAccount() } }
+            Button("Apple ile doğrula ve sil", role: .destructive) { deleteAccount() }
             Button("Vazgeç", role: .cancel) {}
         } message: {
-            Text("Tercihlerin, kayıtların ve okuma geçmişin kalıcı olarak silinir; bu geri alınamaz. Premium aboneliğin varsa App Store'dan ayrıca iptal etmelisin.")
+            Text("Tercihlerin, kayıtların ve okuma geçmişin kalıcı olarak silinir ve Morning Cup'ın Apple hesabına bağlantısı kaldırılır; bu geri alınamaz. Son bir kez Apple ile doğrulaman istenecek. Premium aboneliğin varsa App Store'dan ayrıca iptal etmelisin.")
         }
     }
 
@@ -132,6 +133,30 @@ struct AccountSection: View {
         return "Son eşitleme \(time). Tercihlerin, kayıtların ve okuma geçmişin bütün cihazlarında aynı."
     }
 
+    /// Apple bağlantısının iptali için silmeden hemen önce Apple ile yeniden doğrulanır;
+    /// Apple'ın verdiği tek kullanımlık kod sunucuya gider ve orada belirteç iptal edilir.
+    private func deleteAccount() {
+        isWorking = true
+        message = nil
+        Task {
+            defer { isWorking = false }
+            let code: String
+            do {
+                code = try await reauthentication.authorizationCode()
+            } catch let error as ASAuthorizationError where error.code == .canceled {
+                return
+            } catch {
+                message = "Apple ile doğrulama tamamlanamadı; hesabın silinmedi. Tekrar dene."
+                return
+            }
+            do {
+                try await model.deleteAccount(appleAuthorizationCode: code)
+            } catch {
+                message = "Hesabın silinemedi; Apple bağlantısı kaldırılamadı ya da sunucuya ulaşılamadı. Verilerin yerinde, birazdan tekrar dene."
+            }
+        }
+    }
+
     // MARK: - Yardımcılar
 
     private func run(_ operation: @escaping () async throws -> Void) {
@@ -156,5 +181,48 @@ struct AccountSection: View {
 
     static func sha256(_ input: String) -> String {
         SHA256.hash(data: Data(input.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+/// Apple ile yeniden doğrulama: hesap silinmeden önce Apple'dan taze, tek kullanımlık bir
+/// `authorizationCode` alır. Kod sunucuda Apple belirtecine çevrilip iptal edilir.
+@MainActor
+final class AppleReauthentication: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
+    private var continuation: CheckedContinuation<String, Error>?
+
+    func authorizationCode() async throws -> String {
+        let request = ASAuthorizationAppleIDProvider().createRequest()
+        request.requestedScopes = []
+        let controller = ASAuthorizationController(authorizationRequests: [request])
+        controller.delegate = self
+        controller.presentationContextProvider = self
+        return try await withCheckedThrowingContinuation { continuation in
+            self.continuation = continuation
+            controller.performRequests()
+        }
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let data = credential.authorizationCode,
+              let code = String(data: data, encoding: .utf8) else {
+            finish(.failure(ASAuthorizationError(.failed)))
+            return
+        }
+        finish(.success(code))
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        finish(.failure(error))
+    }
+
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? ASPresentationAnchor()
+    }
+
+    private func finish(_ result: Result<String, Error>) {
+        continuation?.resume(with: result)
+        continuation = nil
     }
 }
