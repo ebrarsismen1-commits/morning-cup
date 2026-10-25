@@ -34,7 +34,7 @@ struct CupMark: View {
 }
 
 /// İşaretin parçaları; koordinatlar `mark.svg` ile aynıdır ve kare bir çerçeveye ölçeklenir.
-private struct MarkShape: Shape {
+private nonisolated struct MarkShape: Shape {
     enum Part: Hashable {
         case sun, sparkle, leftLeaf, rightLeaf, leftPetal, rightPetal, handle
 
