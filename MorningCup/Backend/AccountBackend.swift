@@ -7,7 +7,8 @@ protocol AccountBackend: AnyObject {
     @discardableResult
     func signInWithApple(idToken: String, nonce: String) async throws -> AuthSession
     func signOut() async
-    func deleteAccount() async throws
+    /// Apple ile giriş yapılmış hesapta Apple belirtecini iptal edip hesabı siler.
+    func deleteAccount(appleAuthorizationCode: String?) async throws
     /// Hesabın saklı durumu; daha önce hiç eşitlenmediyse `nil`.
     func fetchReaderState() async throws -> ReaderStateDocument?
     func saveReaderState(_ document: ReaderStateDocument) async throws

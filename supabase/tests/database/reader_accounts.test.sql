@@ -31,13 +31,14 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b1","r
 select is((select count(*)::int from public.reader_state), 0, 'Okur başkasının durumunu göremez');
 
 -- ---------------------------------------------------------------- Hesap silme
-set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
-select public.delete_account();
+-- Hesap `delete-account` Edge Function'ında Apple iptalinden sonra yönetici yetkisiyle silinir;
+-- burada o silmenin zincirleme etkisi denenir. SQL'den iptalsiz silme yolu yoktur.
 reset role;
-select is(
-  (select count(*)::int from auth.users where id = '00000000-0000-0000-0000-0000000000a1'),
-  0, 'Hesap silinir'
+select ok(
+  not exists (select 1 from pg_proc where proname = 'delete_account'),
+  'Apple iptalini atlayan SQL silme fonksiyonu yok'
 );
+delete from auth.users where id = '00000000-0000-0000-0000-0000000000a1';
 select is(
   (select count(*)::int from public.reader_state where user_id = '00000000-0000-0000-0000-0000000000a1')
     + (select count(*)::int from public.events where user_id = '00000000-0000-0000-0000-0000000000a1'),
