@@ -30,6 +30,7 @@ The Xcode project uses folder synchronization: files added under `MorningCup/`, 
 # Content pipeline (see README "İçerik hattı")
 python3 scripts/collect_candidates.py
 python3 scripts/check_content.py            # lint the bundled pool; --supabase for pending drafts
+scripts/editor.sh                           # editor panel (tools/editor) on 127.0.0.1:8787, uses Backend.plist
 ```
 
 ## Architecture

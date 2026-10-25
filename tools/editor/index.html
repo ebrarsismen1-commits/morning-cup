@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Editör Masası · Morning Cup</title>
+<style>
+:root {
+  --cream: #fcf8f3; --paper: #ffffff; --coffee: #3b302c; --muted: #7a6c66; --line: #e8ddd7;
+  --rose: #b06c69; --rose-soft: #f3e1df; --beige: #f1e6e1; --sage: #c7cab3; --sage-dark: #6f7a55;
+  --warn: #9a6a12; --warn-soft: #fbf0d9; --bad: #a23b36; --bad-soft: #f8dedc;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--cream); color: var(--coffee); }
+body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+h1, h2, h3 { font-family: "New York", Georgia, serif; font-weight: 600; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; border-radius: 999px; padding: 8px 16px; background: var(--beige); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--rose); color: #fff; }
+button.ghost { background: transparent; text-decoration: underline; padding: 8px 6px; color: var(--muted); }
+button.danger { background: var(--bad-soft); color: var(--bad); }
+input[type=text], input[type=email], input[type=password], input[type=url], input[type=number], input[type=date], select, textarea {
+  width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--paper);
+}
+textarea { resize: vertical; min-height: 96px; line-height: 1.55; }
+label { display: block; font-weight: 600; margin: 18px 0 6px; }
+.hint { color: var(--muted); font-size: 13px; font-weight: 400; }
+.hidden { display: none !important; }
+
+/* Giriş */
+#login { max-width: 380px; margin: 12vh auto; padding: 0 16px; }
+#login h1 { font-size: 34px; margin-bottom: 6px; }
+#login form { margin-top: 20px; }
+#login button { margin-top: 20px; width: 100%; }
+.msg { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--rose-soft); }
+
+/* Üst çubuk */
+header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--cream); position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 22px; margin-right: 8px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button.on { background: var(--coffee); color: #fff; }
+header .spacer { flex: 1; }
+header .who { color: var(--muted); font-size: 13px; }
+
+/* Yerleşim */
+#app main { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; min-height: calc(100vh - 64px); }
+@media (max-width: 860px) { #app main { grid-template-columns: 1fr; } #listPane { max-height: 45vh; } }
+#listPane { border-right: 1px solid var(--line); overflow: auto; }
+.filters { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--cream); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { padding: 5px 12px; font-size: 13px; }
+.chips button.on { background: var(--rose); color: #fff; }
+.row { padding: 12px 14px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.row:hover { background: var(--beige); }
+.row.on { background: var(--rose-soft); }
+.row .t { font-weight: 600; }
+.row .m { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.badge { display: inline-block; font-size: 11.5px; border-radius: 999px; padding: 1px 8px; margin-left: 4px; vertical-align: 1px; }
+.badge.bad { background: var(--bad-soft); color: var(--bad); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.ai { background: var(--sage); color: var(--coffee); }
+.empty { padding: 28px 16px; color: var(--muted); text-align: center; }
+
+#editPane { overflow: auto; padding: 22px 28px 120px; }
+@media (max-width: 860px) { #editPane { padding: 18px 16px 120px; } }
+.edit-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.edit-head h2 { font-size: 26px; flex: 1; min-width: 200px; }
+.status { font-size: 12.5px; padding: 2px 10px; border-radius: 999px; background: var(--beige); }
+.status.approved { background: var(--sage); }
+.status.withdrawn { background: var(--bad-soft); color: var(--bad); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+.count { float: right; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.count.over { color: var(--bad); font-weight: 600; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags button { padding: 4px 11px; font-size: 13px; }
+.tags button.on { background: var(--coffee); color: #fff; }
+.tagfam { font-size: 12px; color: var(--muted); width: 100%; margin-top: 6px; }
+.source { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; margin-bottom: 8px; }
+@media (max-width: 560px) { .source { grid-template-columns: 1fr; } }
+.findings { margin: 20px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--beige); }
+.findings li { margin: 3px 0; }
+.findings .bad { color: var(--bad); }
+.findings .warn { color: var(--warn); }
+.findings.ok { background: #e7ecdc; }
+.deep { margin-top: 18px; padding: 14px; border-radius: 12px; background: var(--beige); font-size: 14px; }
+.actions { position: fixed; bottom: 0; right: 0; left: 0; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; padding: 12px 20px; background: rgba(252,248,243,.96); border-top: 1px solid var(--line); z-index: 6; }
+.actions .note { margin-right: auto; color: var(--muted); align-self: center; font-size: 13px; }
+.toast { position: fixed; top: 74px; right: 20px; background: var(--coffee); color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 10; max-width: 420px; }
+.toast.err { background: var(--bad); }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-weight: 600; }
+.check input { width: auto; }
+
+/* İçerik durumu */
+.cov { max-width: 860px; }
+.cov table { border-collapse: collapse; width: 100%; margin: 10px 0 26px; }
+.cov td, .cov th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.cov th { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.bar { height: 8px; border-radius: 4px; background: var(--beige); overflow: hidden; min-width: 80px; }
+.bar i { display: block; height: 100%; background: var(--sage-dark); }
+.cov h3 { font-size: 20px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<section id="login" class="hidden">
+  <h1>Editör Masası</h1>
+  <p class="hint">Morning Cup içeriklerini okuyup düzeltmek ve onaylamak için giriş yap.</p>
+  <form id="loginForm">
+    <label for="email">E-posta</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Şifre</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Giriş yap</button>
+  </form>
+  <div id="loginMsg" class="msg hidden"></div>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <h1>Editör Masası</h1>
+    <div class="tabs" id="tabs">
+      <button data-tab="stories">Haberler</button>
+      <button data-tab="til">Bugün öğrendim</button>
+      <button data-tab="questions">Günün sorusu</button>
+      <button data-tab="coverage">İçerik durumu</button>
+    </div>
+    <div class="spacer"></div>
+    <span class="who" id="who"></span>
+    <button class="ghost" id="logout">Çıkış</button>
+  </header>
+  <main id="workspace">
+    <aside id="listPane">
+      <div class="filters">
+        <div class="chips" id="statusChips">
+          <button data-status="draft">Taslak</button>
+          <button data-status="approved">Onaylı</button>
+          <button data-status="withdrawn">Geri çekilen</button>
+        </div>
+        <input id="search" type="text" placeholder="Başlıkta ara">
+        <button id="newBtn">+ Yeni taslak</button>
+      </div>
+      <div id="list"></div>
+    </aside>
+    <section id="editPane"><div class="empty">Soldan bir içerik seç.</div></section>
+  </main>
+  <main id="coveragePane" class="hidden" style="display:block;padding:24px 28px"></main>
+  <div class="actions hidden" id="actions">
+    <span class="note" id="dirtyNote"></span>
+    <button class="danger" id="withdrawBtn">Geri çek</button>
+    <button id="draftBtn">Taslağa al</button>
+    <button id="saveBtn">Kaydet</button>
+    <button class="primary" id="approveBtn">Onayla</button>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+// scripts/editor.sh, Backend.plist'teki adresi ve herkese açık (publishable) anahtarı buraya yazar. Yetkiyi veritabanındaki RLS kuralları belirler;
+// giriş yapmayan ya da editör listesinde olmayan biri hiçbir taslağı göremez, değiştiremez.
+const SUPABASE_URL = "__SUPABASE_URL__";
+const PUBLISHABLE_KEY = "__PUBLISHABLE_KEY__";
+const sb = supabase.createClient(SUPABASE_URL, PUBLISHABLE_KEY, { auth: { persistSession: true, storageKey: "mc-editor" } });
+
+// MorningCup/Models/Interest.swift ile aynı liste ve sıra.
+const FAMILIES = [
+  ["Gündem", [["world", "Dünya"], ["economy", "Ekonomi ve para"], ["business", "İş ve girişim"]]],
+  ["Teknoloji ve bilim", [["technology", "Teknoloji"], ["ai", "Yapay zekâ"], ["science", "Bilim"], ["space", "Uzay"]]],
+  ["Doğa ve beden", [["nature", "Doğa ve hayvanlar"], ["environment", "İklim ve çevre"], ["health", "Sağlık"]]],
+  ["Zihin ve gündelik hayat", [["psychology", "Psikoloji"], ["lifestyle", "Gündelik hayat"], ["food", "Yeme içme"], ["travel", "Seyahat ve şehirler"]]],
+  ["Kültür", [["culture", "Kültür"], ["history", "Tarih"], ["arts", "Sanat ve tasarım"], ["books", "Kitaplar"]]],
+];
+const TAG_LABEL = Object.fromEntries(FAMILIES.flatMap(([, ts]) => ts));
+const FAMILY_OF = Object.fromEntries(FAMILIES.flatMap(([f, ts]) => ts.map(([t]) => [t, f])));
+const KINDS = { development: "Önemli gelişme", interest: "Sana göre", curiosity: "Merak", culture: "Kültür molası" };
+const STATUS = { draft: "Taslak", approved: "Onaylı", withdrawn: "Geri çekildi" };
+const TABLE = { stories: "stories", til: "today_i_learned", questions: "question_templates" };
+
+const state = { tab: "stories", status: "draft", q: "", rows: [], selectedId: null, draft: null, dirty: false, user: null };
+const $ = (id) => document.getElementById(id);
+
+function el(tag, attrs = {}, ...children) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, "");
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c != null) n.append(c);
+  return n;
+}
+
+function toast(text, isError = false) {
+  const t = el("div", { class: "toast" + (isError ? " err" : "") }, text);
+  document.body.append(t);
+  setTimeout(() => t.remove(), isError ? 7000 : 3000);
+}
+
+function explain(error) {
+  const m = error?.message || String(error);
+  if (/editörler|42501|row-level security/i.test(m)) return "Bu işlem için editör yetkisi gerekiyor.";
+  if (/approved_complete|is_sourced/i.test(m)) return "Onaylanamadı: boş bölüm, etiket ya da geçerli bir kaynak eksik.";
+  if (/dated_or_evergreen/i.test(m)) return "Zamansız değilse bir yayın tarihi seçilmeli.";
+  if (/duplicate key/i.test(m)) return "Bu kimlikte bir içerik zaten var.";
+  return m;
+}
+
+// ---------------------------------------------------------------------------
+// Kalite kuralları: scripts/quality.py ve ContentQuality.swift ile aynı.
+// ---------------------------------------------------------------------------
+const MAX_TITLE = 90, MAX_SECTION = 600, MAX_KEY_IDEA = 160;
+
+function sentenceCount(text) {
+  if (!text.trim()) return 0;
+  return (text.match(/[.!?…]+\s+[A-ZÇĞİÖŞÜ]/g) || []).length + 1;
+}
+
+function checkSources(sources) {
+  const out = [], seen = new Set();
+  for (const s of sources) {
+    const url = (s.url || "").trim();
+    let scheme = "", host = "";
+    try { const u = new URL(url); scheme = u.protocol.replace(":", ""); host = u.host; } catch {}
+    if (scheme === "http") out.push(["warn", `Kaynak https değil: ${url}`]);
+    else if (scheme !== "https" || !host) out.push(["bad", `Kaynak bağlantısı geçersiz: ${url || "(boş)"}`]);
+    if (!(s.title || "").trim()) out.push(["warn", `Kaynak başlığı boş: ${url}`]);
+    if (seen.has(url.toLowerCase())) out.push(["warn", `Aynı kaynak iki kez: ${url}`]);
+    seen.add(url.toLowerCase());
+  }
+  return out;
+}
+
+function storyWords(r) {
+  return [r.title, r.what_happened, r.context, r.why_it_matters, r.key_idea]
+    .reduce((n, t) => n + (t || "").split(/\s+/).filter(Boolean).length, 0);
+}
+
+function checkStory(r) {
+  const out = [];
+  const sections = [["Başlık", r.title], ["Ne oldu?", r.what_happened], ["Bağlam", r.context], ["Neden önemli?", r.why_it_matters], ["Akılda kalsın", r.key_idea]]
+    .map(([n, t]) => [n, t || ""]);
+  for (const [n, t] of sections) if (!t.trim()) out.push(["bad", `${n} boş`]);
+  const sources = r.sources || [];
+  if (!sources.length) out.push(["bad", "Kaynak yok"]);
+  out.push(...checkSources(sources));
+  if (!(r.tags || []).length) out.push(["bad", "Etiket yok"]);
+  const secs = Number(r.reading_seconds) || 0;
+  if (secs < 15 || secs > 600) out.push(["bad", `Okuma süresi ${secs} sn; 15–600 arası olmalı`]);
+  if (sections[0][1].length > MAX_TITLE) out.push(["warn", `Başlık ${sections[0][1].length} karakter; en çok ${MAX_TITLE}`]);
+  for (const [n, t] of sections.slice(1, 4)) if (t.length > MAX_SECTION) out.push(["warn", `${n} ${t.length} karakter; en çok ${MAX_SECTION}`]);
+  const key = sections[4][1];
+  if (key.length > MAX_KEY_IDEA) out.push(["warn", `Akılda kalsın ${key.length} karakter; tek kısa cümle olmalı`]);
+  if (sentenceCount(key) > 1) out.push(["warn", "Akılda kalsın birden fazla cümle"]);
+  const unknown = (r.tags || []).filter((t) => !TAG_LABEL[t]);
+  if (unknown.length) out.push(["warn", `Bilinmeyen etiket: ${unknown.join(", ")}`]);
+  const words = storyWords(r);
+  if (secs > 0 && sections.every(([, t]) => t)) {
+    const wpm = words / secs * 60;
+    if (wpm < 40 || wpm > 250) out.push(["warn", `Okuma süresi metinle uyuşmuyor (${words} kelime, ${secs} sn)`]);
+  }
+  if (!r.is_evergreen && !r.publish_on) out.push(["bad", "Zamansız değilse yayın tarihi seçilmeli"]);
+  return out;
+}
+
+function checkTil(r) {
+  const out = [];
+  if (!(r.title || "").trim() || !(r.body || "").trim()) out.push(["bad", "Başlık ya da metin boş"]);
+  out.push(...checkSources([r.source || {}]));
+  if (!r.is_evergreen && !r.publish_on) out.push(["bad", "Zamansız değilse yayın tarihi seçilmeli"]);
+  return out;
+}
+
+function checkQuestion(r) {
+  return (r.prompt || "").trim() ? [] : [["bad", "Soru boş"]];
+}
+
+const CHECK = { stories: checkStory, til: checkTil, questions: checkQuestion };
+const blocking = (f) => f.some(([s]) => s === "bad");
+
+// ---------------------------------------------------------------------------
+// Giriş
+// ---------------------------------------------------------------------------
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (data.session && !data.session.user.is_anonymous) return enter(data.session.user);
+  $("login").classList.remove("hidden");
+}
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("loginMsg");
+  msg.classList.add("hidden");
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  if (error) {
+    msg.textContent = /invalid/i.test(error.message) ? "E-posta ya da şifre yanlış." : /confirm/i.test(error.message) ? "E-posta adresin henüz onaylanmamış." : error.message;
+    msg.classList.remove("hidden");
+    return;
+  }
+  enter(data.user);
+});
+
+async function enter(user) {
+  const { data: isEditor, error } = await sb.rpc("am_i_editor");
+  if (error || !isEditor) {
+    $("login").classList.remove("hidden");
+    $("app").classList.add("hidden");
+    const msg = $("loginMsg");
+    msg.textContent = error
+      ? `Editör durumu kontrol edilemedi: ${error.message}`
+      : `Giriş yaptın ama bu hesap editör değil. Kullanıcı kimliğin: ${user.id}`;
+    msg.classList.remove("hidden");
+    return;
+  }
+  state.user = user;
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("who").textContent = user.email || "";
+  setTab("stories");
+}
+
+$("logout").addEventListener("click", async () => {
+  if (!confirmLeave()) return;
+  await sb.auth.signOut();
+  location.reload();
+});
+
+// ---------------------------------------------------------------------------
+// Liste
+// ---------------------------------------------------------------------------
+function confirmLeave() {
+  return !state.dirty || confirm("Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?");
+}
+window.addEventListener("beforeunload", (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+function setTab(tab) {
+  if (!confirmLeave()) return;
+  state.tab = tab; state.selectedId = null; state.draft = null; setDirty(false);
+  for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === tab);
+  const isCov = tab === "coverage";
+  $("workspace").classList.toggle("hidden", isCov);
+  $("coveragePane").classList.toggle("hidden", !isCov);
+  $("actions").classList.add("hidden");
+  if (isCov) return renderCoverage();
+  $("newBtn").textContent = tab === "questions" ? "+ Yeni soru" : "+ Yeni taslak";
+  load();
+}
+$("tabs").addEventListener("click", (e) => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); });
+
+function setStatus(status) {
+  if (!confirmLeave()) return;
+  state.status = status; state.selectedId = null; state.draft = null; setDirty(false);
+  load();
+}
+$("statusChips").addEventListener("click", (e) => { if (e.target.dataset.status) setStatus(e.target.dataset.status); });
+$("search").addEventListener("input", (e) => { state.q = e.target.value.toLocaleLowerCase("tr"); renderList(); });
+
+async function load() {
+  for (const b of $("statusChips").children) b.classList.toggle("on", b.dataset.status === state.status);
+  $("list").replaceChildren(el("div", { class: "empty" }, "Yükleniyor…"));
+  renderEditor();
+  const { data, error } = await sb.from(TABLE[state.tab]).select("*").eq("status", state.status).order("updated_at", { ascending: false }).limit(1000);
+  if (error) { toast(explain(error), true); state.rows = []; }
+  else state.rows = data;
+  renderList();
+}
+
+function titleOf(r) { return r.title || r.prompt || "(başlıksız)"; }
+
+function renderList() {
+  const rows = state.rows.filter((r) => !state.q || titleOf(r).toLocaleLowerCase("tr").includes(state.q) || r.id.includes(state.q));
+  if (!rows.length) return $("list").replaceChildren(el("div", { class: "empty" }, state.rows.length ? "Aramaya uyan içerik yok." : "Burada içerik yok."));
+  $("list").replaceChildren(...rows.map((r) => {
+    const f = CHECK[state.tab](r);
+    const meta = state.tab === "stories"
+      ? `${KINDS[r.kind] || r.kind} · ${(r.tags || []).map((t) => TAG_LABEL[t] || t).join(", ") || "etiketsiz"}`
+      : state.tab === "til" ? (r.source?.title || "") : (r.detail || "");
+    return el("div", { class: "row" + (r.id === state.selectedId ? " on" : ""), onclick: () => select(r.id) },
+      el("div", { class: "t" }, titleOf(r),
+        blocking(f) ? el("span", { class: "badge bad" }, "eksik") : f.length ? el("span", { class: "badge warn" }, f.length + " uyarı") : null,
+        r.ai_drafted ? el("span", { class: "badge ai" }, "YZ") : null),
+      el("div", { class: "m" }, meta));
+  }));
+}
+
+function select(id) {
+  if (id === state.selectedId) return;
+  if (!confirmLeave()) return;
+  state.selectedId = id;
+  state.draft = structuredClone(state.rows.find((r) => r.id === id));
+  setDirty(false);
+  renderList();
+  renderEditor();
+}
+
+// ---------------------------------------------------------------------------
+// Düzenleyici
+// ---------------------------------------------------------------------------
+function setDirty(v) {
+  state.dirty = v;
+  $("dirtyNote").textContent = v ? "Kaydedilmemiş değişiklikler var" : "";
+}
+
+function field(label, key, opts = {}) {
+  const d = state.draft;
+  const input = el(opts.multiline ? "textarea" : "input", { type: opts.type || "text", rows: opts.rows || 4 });
+  input.value = d[key] ?? "";
+  const count = opts.max ? el("span", { class: "count" }) : null;
+  const update = () => { if (count) { count.textContent = `${input.value.length} / ${opts.max}`; count.classList.toggle("over", input.value.length > opts.max); } };
+  input.addEventListener("input", () => { d[key] = opts.type === "number" ? Number(input.value) : input.value; update(); changed(); });
+  update();
+  return [el("label", {}, label, count, opts.hint ? el("div", { class: "hint" }, opts.hint) : null), input];
+}
+
+function changed() {
+  setDirty(true);
+  renderFindings();
+}
+
+function renderFindings() {
+  const box = $("findings");
+  if (!box) return;
+  const f = CHECK[state.tab](state.draft);
+  box.className = "findings" + (f.length ? "" : " ok");
+  box.replaceChildren(f.length
+    ? el("ul", { style: "margin:0;padding-left:18px" }, f.map(([s, m]) => el("li", { class: s }, (s === "bad" ? "Engelleyici: " : "Uyarı: ") + m)))
+    : "Kalite kontrolü temiz.");
+  updateActions(f);
+}
+
+function updateActions(f) {
+  const d = state.draft;
+  $("actions").classList.toggle("hidden", !d);
+  if (!d) return;
+  $("approveBtn").classList.toggle("hidden", d.status === "approved");
+  $("approveBtn").disabled = blocking(f);
+  $("approveBtn").title = blocking(f) ? "Önce engelleyici sorunları düzelt" : "";
+  $("draftBtn").classList.toggle("hidden", d.status === "draft");
+  $("withdrawBtn").classList.toggle("hidden", d.status === "withdrawn");
+  $("saveBtn").textContent = d.status === "approved" ? "Düzeltmeyi kaydet" : "Kaydet";
+}
+
+function dateFields() {
+  const d = state.draft;
+  const ever = el("input", { type: "checkbox" });
+  ever.checked = !!d.is_evergreen;
+  const date = el("input", { type: "date" });
+  date.value = d.publish_on || "";
+  const wrap = el("div", { class: d.is_evergreen ? "hidden" : "" }, el("label", {}, "Yayın tarihi", el("div", { class: "hint" }, "Bu tarihten itibaren okurlara görünür.")), date);
+  ever.addEventListener("change", () => { d.is_evergreen = ever.checked; wrap.classList.toggle("hidden", ever.checked); changed(); });
+  date.addEventListener("input", () => { d.publish_on = date.value || null; changed(); });
+  return [el("label", { class: "check" }, ever, "Zamansız (her gün gösterilebilir)"), wrap];
+}
+
+function tagPicker() {
+  const d = state.draft;
+  d.tags = d.tags || [];
+  const box = el("div", { class: "tags" });
+  const draw = () => box.replaceChildren(...FAMILIES.flatMap(([fam, ts]) => [
+    el("div", { class: "tagfam" }, fam),
+    ...ts.map(([t, label]) => el("button", {
+      type: "button", class: d.tags.includes(t) ? "on" : "",
+      onclick: () => { d.tags = d.tags.includes(t) ? d.tags.filter((x) => x !== t) : [...d.tags, t]; draw(); changed(); },
+    }, label)),
+  ]));
+  draw();
+  return [el("label", {}, "Konular", el("div", { class: "hint" }, "Okurun ilgi alanlarıyla eşleşir. Genelde 1–3 konu yeter.")), box];
+}
+
+function sourcesEditor() {
+  const d = state.draft;
+  d.sources = d.sources || [];
+  const box = el("div");
+  const draw = () => box.replaceChildren(
+    ...d.sources.map((s, i) => {
+      const t = el("input", { type: "text", placeholder: "Kaynak adı" }); t.value = s.title || "";
+      const u = el("input", { type: "url", placeholder: "https://…" }); u.value = s.url || "";
+      t.addEventListener("input", () => { s.title = t.value; changed(); });
+      u.addEventListener("input", () => { s.url = u.value.trim(); changed(); });
+      const open = el("button", { type: "button", onclick: () => s.url && window.open(s.url, "_blank", "noopener") }, "Aç");
+      const del = el("button", { type: "button", class: "ghost", onclick: () => { d.sources.splice(i, 1); draw(); changed(); } }, "Sil");
+      return el("div", { class: "source" }, t, u, el("div", { style: "display:flex;gap:4px" }, open, del));
+    }),
+    el("button", { type: "button", onclick: () => { d.sources.push({ title: "", url: "" }); draw(); changed(); } }, "+ Kaynak ekle"));
+  draw();
+  return [el("label", {}, "Kaynaklar", el("div", { class: "hint" }, "Her bilgi bu kaynaklarda gerçekten yazıyor olmalı. \"Aç\" ile kontrol et.")), box];
+}
+
+function readingField(suggest) {
+  const d = state.draft;
+  const input = el("input", { type: "number", min: 5, max: 600, step: 5 });
+  input.value = d.reading_seconds ?? "";
+  input.addEventListener("input", () => { d.reading_seconds = Number(input.value); changed(); });
+  const btn = el("button", { type: "button", onclick: () => { d.reading_seconds = suggest(); input.value = d.reading_seconds; changed(); } }, "Metne göre hesapla");
+  return [el("label", {}, "Okuma süresi (saniye)"), el("div", { style: "display:flex;gap:8px" }, input, btn)];
+}
+
+const round5 = (n) => Math.round(n / 5) * 5;
+
+function renderEditor() {
+  const pane = $("editPane");
+  const d = state.draft;
+  if (!d) { pane.replaceChildren(el("div", { class: "empty" }, "Soldan bir içerik seç.")); $("actions").classList.add("hidden"); return; }
+  const head = el("div", { class: "edit-head" },
+    el("h2", {}, titleOf(d)),
+    el("span", { class: "status " + d.status }, STATUS[d.status]),
+    d.ai_drafted ? el("span", { class: "badge ai" }, "Yapay zekâ taslağı") : null);
+  const meta = el("div", { class: "hint", style: "margin-top:4px" }, `Kimlik: ${d.id}` + (d.approved_at ? ` · Onay: ${new Date(d.approved_at).toLocaleString("tr-TR")}` : ""));
+  let body = [];
+
+  if (state.tab === "stories") {
+    const kind = el("select", {}, Object.entries(KINDS).map(([k, v]) => { const o = el("option", { value: k }, v); if (d.kind === k) o.selected = true; return o; }));
+    kind.addEventListener("change", () => { d.kind = kind.value; changed(); });
+    body = [
+      ...field("Başlık", "title", { max: MAX_TITLE, hint: "Merak uyandıran, çoğu zaman soru biçiminde." }),
+      el("div", { class: "grid2" }, el("div", {}, el("label", {}, "Tür"), kind), el("div", {}, ...readingField(() => Math.min(600, Math.max(15, round5(storyWords(d) / 90 * 60)))))),
+      ...field("Ne oldu?", "what_happened", { multiline: true, max: MAX_SECTION, hint: "Başlıktaki sorunun cevabıyla başla." }),
+      ...field("Bağlam", "context", { multiline: true, max: MAX_SECTION }),
+      ...field("Neden önemli?", "why_it_matters", { multiline: true, max: MAX_SECTION, rows: 3 }),
+      ...field("Akılda kalsın", "key_idea", { multiline: true, max: MAX_KEY_IDEA, rows: 2, hint: "Ana fikri sade tek bir cümleyle söyle; zorlama özlü söz olmasın." }),
+      ...tagPicker(),
+      ...sourcesEditor(),
+      ...dateFields(),
+    ];
+    if (d.deep_dive) {
+      body.push(el("div", { class: "deep" },
+        el("strong", {}, "Derin okuma: " + (d.deep_dive.title || "")),
+        el("div", { class: "hint" }, `${(d.deep_dive.sections || []).length} bölüm · ${(d.deep_dive.sources || []).length} kaynak · Bu panelden düzenlenmiyor.`)));
+    }
+  } else if (state.tab === "til") {
+    d.source = d.source || { title: "", url: "" };
+    const st = el("input", { type: "text", placeholder: "Kaynak adı" }); st.value = d.source.title || "";
+    const su = el("input", { type: "url", placeholder: "https://…" }); su.value = d.source.url || "";
+    st.addEventListener("input", () => { d.source.title = st.value; changed(); });
+    su.addEventListener("input", () => { d.source.url = su.value.trim(); changed(); });
+    body = [
+      ...field("Başlık", "title", { max: MAX_TITLE }),
+      ...field("Metin", "body", { multiline: true, max: 300, rows: 4, hint: "Kısa: 2–3 cümle, yaklaşık 20 saniyede okunur." }),
+      el("label", {}, "Kaynak"), el("div", { class: "source" }, st, su, el("button", { type: "button", onclick: () => d.source.url && window.open(d.source.url, "_blank", "noopener") }, "Aç")),
+      ...readingField(() => Math.min(120, Math.max(5, round5(((d.title || "") + " " + (d.body || "")).split(/\s+/).filter(Boolean).length / 90 * 60)))),
+      ...dateFields(),
+    ];
+  } else {
+    body = [
+      ...field("Soru", "prompt", { max: 120, hint: "Seçenekler o günün haber başlıklarıdır; soru buna uygun olmalı (\"Bugünkü yazılardan hangisi…?\")." }),
+      ...field("Açıklama", "detail", { multiline: true, rows: 2, max: 200 }),
+      ...readingField(() => 40),
+    ];
+  }
+  pane.replaceChildren(head, meta, ...body, el("div", { id: "findings" }));
+  renderFindings();
+}
+
+// ---------------------------------------------------------------------------
+// Kaydetme
+// ---------------------------------------------------------------------------
+const EDITABLE = {
+  stories: ["title", "kind", "what_happened", "context", "why_it_matters", "key_idea", "sources", "tags", "reading_seconds", "is_evergreen", "publish_on"],
+  til: ["title", "body", "source", "reading_seconds", "is_evergreen", "publish_on"],
+  questions: ["prompt", "detail", "reading_seconds"],
+};
+
+function payload(extra = {}) {
+  const d = state.draft;
+  const p = Object.fromEntries(EDITABLE[state.tab].map((k) => [k, d[k]]));
+  if (state.tab === "stories") p.sources = (d.sources || []).filter((s) => (s.url || "").trim() || (s.title || "").trim()).map((s) => ({ title: (s.title || "").trim(), url: (s.url || "").trim() }));
+  if (state.tab === "questions" && !(p.detail || "").trim()) p.detail = null;
+  return { ...p, ...extra };
+}
+
+async function write(extra, okText) {
+  const d = state.draft;
+  for (const b of $("actions").querySelectorAll("button")) b.disabled = true;
+  const { data, error } = await sb.from(TABLE[state.tab]).update(payload(extra)).eq("id", d.id).select().single();
+  for (const b of $("actions").querySelectorAll("button")) b.disabled = false;
+  if (error) { toast(explain(error), true); renderFindings(); return; }
+  toast(okText);
+  setDirty(false);
+  if (data.status !== state.status) {
+    state.rows = state.rows.filter((r) => r.id !== d.id);
+    state.selectedId = null; state.draft = null;
+  } else {
+    state.rows = state.rows.map((r) => (r.id === d.id ? data : r));
+    state.draft = structuredClone(data);
+  }
+  renderList();
+  renderEditor();
+}
+
+$("saveBtn").addEventListener("click", () => write({}, "Kaydedildi."));
+$("approveBtn").addEventListener("click", () => {
+  if (blocking(CHECK[state.tab](state.draft))) return;
+  write({ status: "approved" }, "Onaylandı. Okurlar artık görebilir.");
+});
+$("draftBtn").addEventListener("click", () => {
+  if (state.draft.status === "approved" && !confirm("Bu içerik okurlardan kaldırılıp taslağa alınsın mı?")) return;
+  write({ status: "draft" }, "Taslağa alındı.");
+});
+$("withdrawBtn").addEventListener("click", () => {
+  if (!confirm("Bu içerik geri çekilsin mi? Okurlar artık görmez; silinmez, \"Geri çekilen\" listesinde kalır.")) return;
+  write({ status: "withdrawn" }, "Geri çekildi.");
+});
+
+// ---------------------------------------------------------------------------
+// Yeni içerik
+// ---------------------------------------------------------------------------
+function slug(text) {
+  const map = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" };
+  return text.toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, (c) => map[c]).normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+}
+
+$("newBtn").addEventListener("click", async () => {
+  if (!confirmLeave()) return;
+  const title = prompt(state.tab === "questions" ? "Soru:" : "Başlık:");
+  if (!title || !title.trim()) return;
+  const prefix = { stories: "", til: "til-", questions: "q-" }[state.tab];
+  const id = prefix + (slug(title) || "yeni-" + Date.now());
+  const row = state.tab === "stories"
+    ? { id, title: title.trim(), kind: "interest", what_happened: "", context: "", why_it_matters: "", key_idea: "", sources: [], tags: [], reading_seconds: 60, is_evergreen: true }
+    : state.tab === "til"
+      ? { id, title: title.trim(), body: "", source: { title: "", url: "" }, reading_seconds: 20, is_evergreen: true }
+      : { id, prompt: title.trim(), detail: null, reading_seconds: 40 };
+  const { data, error } = await sb.from(TABLE[state.tab]).insert(row).select().single();
+  if (error) return toast(explain(error), true);
+  toast("Taslak oluşturuldu.");
+  state.status = "draft";
+  await load();
+  select(data.id);
+});
+
+// ---------------------------------------------------------------------------
+// İçerik durumu (scripts/content_coverage.py, pilot hedefi)
+// ---------------------------------------------------------------------------
+const PILOT = { development: 66, interestPerTopic: 5, curiosityPerFamily: 4, culture: 20, til: 14, questions: 7, deepDives: 40 };
+
+async function renderCoverage() {
+  const pane = $("coveragePane");
+  pane.replaceChildren(el("div", { class: "empty" }, "Hesaplanıyor…"));
+  const [st, til, qs, drafts] = await Promise.all([
+    sb.from("stories").select("id,kind,tags,deep_dive").eq("status", "approved"),
+    sb.from("today_i_learned").select("id", { count: "exact", head: true }).eq("status", "approved"),
+    sb.from("question_templates").select("id", { count: "exact", head: true }).eq("status", "approved"),
+    sb.from("stories").select("id", { count: "exact", head: true }).eq("status", "draft"),
+  ]);
+  const err = st.error || til.error || qs.error || drafts.error;
+  if (err) return pane.replaceChildren(el("div", { class: "empty" }, explain(err)));
+  const stories = st.data;
+  const byKind = (k) => stories.filter((s) => s.kind === k).length;
+  const row = (label, have, goal) => el("tr", {},
+    el("td", {}, label), el("td", {}, `${have} / ${goal}`),
+    el("td", {}, el("div", { class: "bar" }, el("i", { style: `width:${Math.min(100, have / goal * 100)}%` }))),
+    el("td", { style: "color:" + (have >= goal ? "var(--sage-dark)" : "var(--muted)") }, have >= goal ? "tamam" : `${goal - have} eksik`));
+  const table = (rows) => el("table", {}, el("tr", {}, el("th", {}, ""), el("th", {}, "Var / hedef"), el("th", {}, ""), el("th", {}, "")), rows);
+  const interest = (t) => stories.filter((s) => s.kind === "interest" && (s.tags || []).includes(t)).length;
+  const curiosity = (fam) => stories.filter((s) => s.kind === "curiosity" && (s.tags || []).some((t) => FAMILY_OF[t] === fam)).length;
+  pane.replaceChildren(el("div", { class: "cov" },
+    el("h2", { style: "font-size:28px" }, "İçerik durumu"),
+    el("p", { class: "hint" }, `İlk 14 günlük pilot hedefine göre, yalnızca onaylı içerik sayılır. Onay bekleyen ${drafts.count} haber taslağı var.`),
+    el("h3", {}, "Türler"),
+    table([
+      row("Önemli gelişme", byKind("development"), PILOT.development),
+      row("Kültür molası", byKind("culture"), PILOT.culture),
+      row("Bugün öğrendim", til.count, PILOT.til),
+      row("Günün sorusu", qs.count, PILOT.questions),
+      row("Derin okuma", stories.filter((s) => s.deep_dive).length, PILOT.deepDives),
+    ]),
+    el("h3", {}, "Sana göre, konu başına"),
+    table(FAMILIES.flatMap(([, ts]) => ts.map(([t, label]) => row(label, interest(t), PILOT.interestPerTopic)))),
+    el("h3", {}, "Merak, aile başına"),
+    table(FAMILIES.map(([fam]) => row(fam, curiosity(fam), PILOT.curiosityPerFamily)))));
+}
+
+boot();
+</script>
+</body>
+</html>
