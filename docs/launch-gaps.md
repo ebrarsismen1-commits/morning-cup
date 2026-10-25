@@ -24,7 +24,7 @@
 
 | Eksik | Not |
 |---|---|
-| Editör paneli | Onay ve düzeltme şimdilik SQL ile; günlük yayın için arayüz gerekir. |
+| Editör paneli | Yapıldı: `scripts/editor.sh` (`tools/editor/index.html`) bu bilgisayarda açar; internete konmaz. Editör hesabıyla giriş; taslak, onay, düzeltme, geri çekme ve içerik durumu. Derin okuma panelden düzenlenmiyor. |
 | Yayın gecikmesi uyarısı | Bir yer boş kalırsa sayı çıkmaz; editöre haber veren bir kontrol yok. |
 | Konsept dokümanındaki font | Doküman Instrument Serif diyor; uygulama New York kullanıyor. |
 
