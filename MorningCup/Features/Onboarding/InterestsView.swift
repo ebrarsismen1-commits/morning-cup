@@ -81,7 +81,7 @@ struct InterestsView: View {
             .padding(.horizontal, 24)
             .padding(.top, 12)
             .padding(.bottom, 8)
-            .background(Palette.cream.ignoresSafeArea(edges: .bottom))
+            .bottomBarBackground(Palette.cream)
         }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
