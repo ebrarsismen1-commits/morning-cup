@@ -1,4 +1,5 @@
 import Foundation
+import StoreKit
 import StoreKitTest
 import Testing
 @testable import MorningCup
@@ -150,6 +151,22 @@ struct IssueGatingTests {
     }
 }
 
+/// Paywall metinleri StoreKit'e gerek duymadan hesaplanır.
+struct PaywallTextTests {
+    @Test func yearlySavingsAgainstTwelveMonths() {
+        #expect(SubscriptionStore.savingsPercent(monthly: Decimal(string: "49.99")!, yearly: Decimal(string: "399.99")!) == 33)
+        #expect(SubscriptionStore.savingsPercent(monthly: 10, yearly: 120) == 0)
+        #expect(SubscriptionStore.savingsPercent(monthly: 10, yearly: 150) == 0)
+        #expect(SubscriptionStore.savingsPercent(monthly: 0, yearly: 100) == 0)
+    }
+
+    @Test func trialLengthIsSaidInDays() {
+        #expect(SubscriptionStore.durationText(value: 1, unit: .week) == "7 gün")
+        #expect(SubscriptionStore.durationText(value: 3, unit: .day) == "3 gün")
+        #expect(SubscriptionStore.durationText(value: 1, unit: .month) == "1 ay")
+    }
+}
+
 /// `MorningCup.storekit` ile App Store'a gitmeden satın alma, süre bitimi ve geri yükleme.
 /// StoreKit test oturumu simülatörün StoreKit servisine erişebildiğinde (Xcode'dan çalıştırma) çalışır;
 /// komut satırında `TEST_RUNNER_RUN_STOREKIT_TESTS=1` ile açılır.
@@ -162,20 +179,47 @@ struct SubscriptionStoreTests {
         return session
     }
 
-    @Test func loadsMonthlyProduct() async throws {
+    @Test func loadsMonthlyAndYearlyPlansWithTrial() async throws {
         let session = try makeSession()
         defer { withExtendedLifetime(session) {} }
         let store = SubscriptionStore(defaults: makeDefaults())
         await store.loadProducts()
-        #expect(store.product?.id == SubscriptionStore.monthlyProductID)
-        #expect(store.product?.subscription?.subscriptionPeriod.unit == .month)
+        let plans = try #require(store.plans)
+        #expect(plans.monthly.subscription?.subscriptionPeriod.unit == .month)
+        #expect(plans.yearly?.subscription?.subscriptionPeriod.unit == .year)
+        #expect(plans.all.first?.id == SubscriptionStore.yearlyProductID)
+        #expect(plans.isEligibleForTrial)
+        #expect(plans.trial(for: plans.monthly)?.period.unit == .week)
+        #expect(plans.yearlySavingsPercent == 33)
+    }
+
+    @Test func trialIsOfferedOnlyOnce() async throws {
+        let session = try makeSession()
+        try await session.buyProduct(identifier: SubscriptionStore.yearlyProductID)
+        try session.expireSubscription(productIdentifier: SubscriptionStore.yearlyProductID)
+
+        let store = SubscriptionStore(defaults: makeDefaults())
+        await store.loadProducts()
+        let plans = try #require(store.plans)
+        #expect(!plans.isEligibleForTrial)
+        #expect(plans.trial(for: plans.monthly) == nil)
+    }
+
+    @Test func yearlyPurchaseUnlocksPremium() async throws {
+        let session = try makeSession()
+        defer { withExtendedLifetime(session) {} }
+        let store = SubscriptionStore(defaults: makeDefaults())
+        await store.loadProducts()
+        let yearly = try #require(store.plans?.yearly)
+        #expect(try await store.handle(yearly.purchase()) == .purchased)
+        #expect(store.isPremium)
     }
 
     @Test func purchaseUnlocksPremiumAndExpiryEndsIt() async throws {
         let session = try makeSession()
         let store = SubscriptionStore(defaults: makeDefaults())
         await store.loadProducts()
-        let product = try #require(store.product)
+        let product = try #require(store.plans?.monthly)
 
         #expect(try await store.handle(product.purchase()) == .purchased)
         #expect(store.isPremium)
@@ -202,7 +246,7 @@ struct SubscriptionStoreTests {
         let defaults = makeDefaults()
         let store = SubscriptionStore(defaults: defaults)
         await store.loadProducts()
-        let product = try #require(store.product)
+        let product = try #require(store.plans?.monthly)
         _ = try await store.handle(product.purchase())
 
         #expect(SubscriptionStore(defaults: defaults).isPremium)
