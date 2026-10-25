@@ -130,7 +130,7 @@ struct ReaderView: View {
         .padding(.horizontal, 18)
         .padding(.top, 10)
         .padding(.bottom, 6)
-        .background(Palette.beige.ignoresSafeArea(edges: .bottom))
+        .background(Palette.beige.ignoresSafeArea(edges: [.horizontal, .bottom]))
     }
 
     private func goForward() {
