@@ -66,7 +66,7 @@ Gelişmiş öneri algoritması ilk sürüm için gerekli değildir.
 
 Hak, yeni sayıya ilk kez başlandığında tüketilir. Tekrar açılış hak harcamaz; başlanan sayı yarıda kilitlenmez. Kullanılmayan haklar devretmez.
 
-**29,90 TL/ay önceki fiyat hipotezidir.** Kesin lansman fiyatı, gerçek toplam maliyet ve ödeme isteği değerlendirilerek belirlenir.
+**Lansman fiyatı: 49,99 TL/ay ya da 399,99 TL/yıl (aylığa göre %33 ucuz), ikisinde de 7 gün ücretsiz deneme.** Önceki hipotez 29,90 TL/aydı; KDV ve App Store payından sonra içerik maliyetini karşılamadığı için yükseltildi. Ücretsiz deneme abonelik grubunda okur başına bir kez kullanılır. Fiyat, ödeme isteği ölçüldükçe gözden geçirilir.
 
 ## 5. Kapsam dışı
 

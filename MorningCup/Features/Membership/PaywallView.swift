@@ -16,6 +16,7 @@ struct PaywallView: View {
     @Environment(\.purchase) private var purchase
     @State private var isWorking = false
     @State private var message: String?
+    @State private var selectedID = SubscriptionStore.yearlyProductID
 
     var body: some View {
         ScrollView {
@@ -46,6 +47,21 @@ struct PaywallView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.beige))
                 .padding(.top, 28)
+
+                if let plans = model.subscription.plans, plans.yearly != nil {
+                    VStack(spacing: 12) {
+                        ForEach(plans.all, id: \.id) { product in
+                            PlanOption(
+                                product: product,
+                                plans: plans,
+                                isSelected: product.id == selected(in: plans).id
+                            ) {
+                                selectedID = product.id
+                            }
+                        }
+                    }
+                    .padding(.top, 28)
+                }
 
                 if let message {
                     Text(message)
@@ -81,7 +97,7 @@ struct PaywallView: View {
                     .underline()
                     .disabled(isWorking)
 
-                Text("Abonelik her ay otomatik yenilenir. Yenilenmeden en az 24 saat önce App Store hesap ayarlarından iptal edebilirsin.")
+                Text(renewalTerms)
                     .font(.ui(11, relativeTo: .caption2))
                     .foregroundStyle(Palette.coffeeSecondary)
                     .multilineTextAlignment(.center)
@@ -101,7 +117,7 @@ struct PaywallView: View {
         }
         .onAppear {
             model.events.track(.paywallViewed, value: reason.rawValue)
-            if model.subscription.product == nil {
+            if model.subscription.plans == nil {
                 Task { await model.subscription.loadProducts() }
             }
         }
@@ -114,18 +130,30 @@ struct PaywallView: View {
     @ViewBuilder
     private var purchaseButton: some View {
         switch model.subscription.productState {
-        case .loaded(let product):
-            Button {
-                buy(product)
-            } label: {
-                if isWorking {
-                    ProgressView().tint(.white)
-                } else {
-                    Text("Premium'a geç · \(product.displayPrice)/ay")
+        case .loaded(let plans):
+            let product = selected(in: plans)
+            let trial = plans.trial(for: product)
+            VStack(spacing: 8) {
+                Button {
+                    buy(product)
+                } label: {
+                    if isWorking {
+                        ProgressView().tint(.white)
+                    } else if let trial {
+                        Text("\(SubscriptionStore.durationText(value: trial.period.value, unit: trial.period.unit)) ücretsiz başla")
+                    } else {
+                        Text("Premium'a geç")
+                    }
                 }
+                .buttonStyle(.pill)
+                .disabled(isWorking)
+
+                // Denemeden sonra ödenecek tutar butonun hemen altında açıkça yazılır (App Store kuralı 3.1.2).
+                Text(trial.map { "\(SubscriptionStore.durationText(value: $0.period.value, unit: $0.period.unit)) ücretsiz, sonra \(priceText(product))" }
+                     ?? priceText(product))
+                    .font(.ui(14, weight: .medium, relativeTo: .subheadline))
+                    .foregroundStyle(Palette.coffee)
             }
-            .buttonStyle(.pill)
-            .disabled(isWorking)
         case .loading:
             Button {} label: { ProgressView().tint(.white) }
                 .buttonStyle(.pill)
@@ -136,6 +164,27 @@ struct PaywallView: View {
             }
             .buttonStyle(.pill)
         }
+    }
+
+    private func selected(in plans: SubscriptionStore.Plans) -> Product {
+        plans.all.first { $0.id == selectedID } ?? plans.monthly
+    }
+
+    private func priceText(_ product: Product) -> String {
+        guard let period = product.subscription?.subscriptionPeriod else { return product.displayPrice }
+        return "\(product.displayPrice)/\(SubscriptionStore.periodText(period))"
+    }
+
+    private var renewalTerms: String {
+        guard let plans = model.subscription.plans else {
+            return "Abonelik otomatik yenilenir. Yenilenmeden en az 24 saat önce App Store hesap ayarlarından iptal edebilirsin."
+        }
+        let product = selected(in: plans)
+        let period = product.subscription.map { SubscriptionStore.periodText($0.subscriptionPeriod) } ?? "dönem"
+        if plans.trial(for: product) != nil {
+            return "Deneme bitmeden en az 24 saat önce iptal etmezsen abonelik \(priceText(product)) ile başlar ve her \(period) otomatik yenilenir. App Store hesap ayarlarından istediğin zaman iptal edebilirsin."
+        }
+        return "Abonelik her \(period) otomatik yenilenir. Yenilenmeden en az 24 saat önce App Store hesap ayarlarından iptal edebilirsin."
     }
 
     private func buy(_ product: Product) {
@@ -178,6 +227,66 @@ struct PaywallView: View {
                 message = error.localizedDescription
             }
         }
+    }
+}
+
+/// Paywall'daki plan seçeneği: fiyat, dönem ve yıllık planda aylık karşılığı ile tasarruf.
+private struct PlanOption: View {
+    let product: Product
+    let plans: SubscriptionStore.Plans
+    let isSelected: Bool
+    let action: () -> Void
+
+    private var isYearly: Bool { product.id == SubscriptionStore.yearlyProductID }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: .center, spacing: 14) {
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22, weight: .regular))
+                    .foregroundStyle(isSelected ? Palette.rose : Palette.coffeeSecondary)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Text(isYearly ? "Yıllık" : "Aylık")
+                            .font(.ui(17, weight: .semibold, relativeTo: .headline))
+                        if isYearly, let percent = plans.yearlySavingsPercent, percent > 0 {
+                            Text("%\(percent) tasarruf")
+                                .font(.ui(12, weight: .semibold, relativeTo: .caption))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(Capsule().fill(Palette.rose))
+                        }
+                    }
+                    if isYearly {
+                        Text("Aylık \((product.price / 12).formatted(product.priceFormatStyle))'ye gelir")
+                            .font(.ui(14, relativeTo: .subheadline))
+                            .foregroundStyle(Palette.coffeeSecondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(product.displayPrice)
+                    .font(.ui(17, weight: .medium, relativeTo: .body))
+            }
+            .foregroundStyle(Palette.coffee)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Palette.beige)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(Palette.rose, lineWidth: isSelected ? 2 : 0)
+            )
+            .animation(.easeOut(duration: 0.15), value: isSelected)
+        }
+        .buttonStyle(.pressable)
+        .sensoryFeedback(.selection, trigger: isSelected)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

@@ -14,7 +14,7 @@
 | Gizlilik bildirimi (`PrivacyInfo.xcprivacy`) | Yapıldı | Uygulama ve widget için. App Store Connect'teki "App Privacy" cevapları bununla aynı olmalı: kullanıcı kimliği, ürün etkileşimi, satın alma geçmişi; izleme yok. |
 | Uygulama ikonu | Faz 3 | `AppIcon.appiconset` boş; 1024×1024 görsel gerekir. |
 | Geliştirici ekibi (imzalama) | Faz 3 | Projede `DEVELOPMENT_TEAM` seçili değil; arşivleyip yüklemeden önce seçilmeli. |
-| App Store Connect'te abonelik ürünü | Faz 3 | `com.ebrarsismen.MorningCup.premium.monthly`; fiyat (29,90 TL) hâlâ hipotez. |
+| App Store Connect'te abonelik ürünleri | Faz 3 | Aynı abonelik grubunda (aynı seviye) iki ürün: `com.ebrarsismen.MorningCup.premium.monthly` 49,99 TL/ay ve `com.ebrarsismen.MorningCup.premium.yearly` 399,99 TL/yıl; ikisine de "Ücretsiz deneme, 1 hafta" tanıtım teklifi. Kodda ve `MorningCup.storekit`'te hazır. |
 | StoreKit testleri | Faz 3 | Yazıldı, bu ortamda koşmadı; Xcode'da doğrulanmalı. |
 | Supabase migration testleri | Faz 2–3 | `supabase test db` Docker olmadığı için koşmadı. |
 | Onboarding cevaplarının ölçümü | Faz 2 | Cevaplar sunucuya gitmiyor; yeni olay adı ve migration gerekir. |
