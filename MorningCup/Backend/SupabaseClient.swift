@@ -196,9 +196,21 @@ final class SupabaseClient {
     }
 
     /// Hesabı ve ona bağlı tüm sunucu verisini siler, sonra cihazdaki oturumu kapatır.
-    func deleteAccount() async throws {
-        _ = try await rpc("delete_account", body: [String: String]())
+    /// Apple ile giriş yapılmışsa `delete-account` fonksiyonu önce Apple belirtecini iptal eder
+    /// (App Store kuralı 5.1.1(v)); bunun için silmeden hemen önce alınan tek kullanımlık kod gerekir.
+    func deleteAccount(appleAuthorizationCode: String?) async throws {
+        var body: [String: String] = [:]
+        if let appleAuthorizationCode { body["authorizationCode"] = appleAuthorizationCode }
+        _ = try await function("delete-account", body: body)
         sessionStore.save(nil)
+    }
+
+    /// Bir Edge Function'ı çağırır.
+    func function(_ name: String, body: some Encodable) async throws -> Data {
+        var request = URLRequest(url: config.url.appending(path: "functions/v1/\(name)"))
+        request.httpMethod = "POST"
+        request.httpBody = try JSONEncoder.supabase.encode(body)
+        return try await sendAuthorized(request)
     }
 
     private func sendAuthorized(_ request: URLRequest) async throws -> Data {

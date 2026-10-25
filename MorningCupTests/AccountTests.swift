@@ -113,8 +113,11 @@ private final class FakeAccountBackend: AccountBackend {
 
     func signOut() async { currentSession = nil }
 
-    func deleteAccount() async throws {
+    var deletedWithCode: String?
+
+    func deleteAccount(appleAuthorizationCode: String?) async throws {
         deleted = true
+        deletedWithCode = appleAuthorizationCode
         remote = nil
         currentSession = nil
     }
@@ -201,9 +204,10 @@ struct AccountFlowTests {
         model.toggleSaved(story("a"))
         try await model.signInWithApple(idToken: "token", nonce: "nonce")
 
-        try await model.deleteAccount()
+        try await model.deleteAccount(appleAuthorizationCode: "apple-code")
 
         #expect(backend.deleted && backend.remote == nil)
+        #expect(backend.deletedWithCode == "apple-code")
         #expect(model.saved.items.isEmpty)
         #expect(model.account == .signedOut)
     }
@@ -302,10 +306,23 @@ extension StubbedNetworkTests {
         let store = InMemorySessionStore(AuthSession(accessToken: "a", refreshToken: "r", expiresAt: .distantFuture, userID: "u", anonymous: false))
         let client = SupabaseClient(config: accountConfig, urlSession: accountURLSession(), sessionStore: store)
 
-        try await client.deleteAccount()
+        try await client.deleteAccount(appleAuthorizationCode: "apple-code")
 
-        #expect(StubURLProtocol.requests.map(\.url!.path) == ["/rest/v1/rpc/delete_account"])
+        let request = try #require(StubURLProtocol.requests.first)
+        #expect(StubURLProtocol.requests.map(\.url!.path) == ["/functions/v1/delete-account"])
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer a")
+        #expect(try json(request)["authorizationCode"] as? String == "apple-code")
         #expect(store.load() == nil)
+    }
+
+    @Test func aFailedRevocationKeepsTheAccountAndSession() async {
+        StubURLProtocol.reset { _ in .init(status: 502, body: Data(#"{"error":"apple_revoke_failed_400"}"#.utf8)) }
+        let session = AuthSession(accessToken: "a", refreshToken: "r", expiresAt: .distantFuture, userID: "u", anonymous: false)
+        let store = InMemorySessionStore(session)
+        let client = SupabaseClient(config: accountConfig, urlSession: accountURLSession(), sessionStore: store)
+
+        await #expect(throws: BackendError.self) { try await client.deleteAccount(appleAuthorizationCode: "apple-code") }
+        #expect(store.load() == session)
     }
 
     @Test func signingOutForgetsTheSessionEvenOffline() async {

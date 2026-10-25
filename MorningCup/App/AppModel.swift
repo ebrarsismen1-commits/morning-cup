@@ -232,9 +232,11 @@ final class AppModel {
     }
 
     /// Hesabı ve sunucudaki tüm okur verisini kalıcı olarak siler; cihazdaki veriler de silinir.
-    func deleteAccount() async throws {
+    /// `appleAuthorizationCode`: silmeden hemen önce Apple ile yeniden doğrulamadan alınan kod;
+    /// sunucu onunla Apple bağlantısını iptal eder.
+    func deleteAccount(appleAuthorizationCode: String?) async throws {
         guard let accountBackend else { return }
-        try await accountBackend.deleteAccount()
+        try await accountBackend.deleteAccount(appleAuthorizationCode: appleAuthorizationCode)
         resetLocalData()
         account = Self.accountState(for: accountBackend)
     }

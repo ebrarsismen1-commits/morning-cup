@@ -8,7 +8,7 @@
 | Eksik | Kapsam | Not |
 |---|---|---|
 | Apple ile girişi açmak | Faz 3 | Kod hazır. Apple Developer'da App ID'ye "Sign in with Apple" eklenmeli; Supabase'te Apple sağlayıcısı açılıp Bundle ID (`com.ebrarsismen.MorningCup`) "Client IDs"e yazılmalı. |
-| Hesap silinirken Apple belirtecinin iptali | Faz 3 | App Store kuralı (5.1.1(v)): hesap silinince Apple'ın REST API'siyle belirteç iptal edilmeli. Sunucu tarafında Apple anahtarı gerekir (Edge Function); henüz yok. |
+| Hesap silinirken Apple belirtecinin iptali | Kod hazır; kurulum gerekli | App Store kuralı 5.1.1(v). Silmeden önce okur Apple ile yeniden doğrulanır; `supabase/functions/delete-account` kodu Apple'da belirtece çevirip iptal eder, sonra hesabı siler (iptal olmazsa hesap silinmez). Kurulum: Apple Developer'da "Sign in with Apple" yetkili bir anahtar (.p8) oluştur; `supabase secrets set APPLE_TEAM_ID=… APPLE_KEY_ID=… APPLE_BUNDLE_ID=com.ebrarsismen.MorningCup APPLE_PRIVATE_KEY="$(cat AuthKey_XXXX.p8)"`; `supabase functions deploy delete-account`. Gerçek bir Apple hesabıyla denenmedi. |
 | Girişsiz okurun verisi | Bilinçli sınır | Giriş yapmayan okurun tercihleri, kayıtları ve ücretsiz kotası yalnızca cihazda; giriş yapınca hesaba taşınır. |
 | Paywall'da Kullanım Koşulları ve Gizlilik Politikası bağlantıları | Yapıldı | Sayfalar github.com/morningcupapp/morningcupapp.github.io'ta, adresler `LegalLinks`'te. App Store Connect'e de gizlilik adresi girilmeli. |
 | Gizlilik bildirimi (`PrivacyInfo.xcprivacy`) | Yapıldı | Uygulama ve widget için. App Store Connect'teki "App Privacy" cevapları bununla aynı olmalı: kullanıcı kimliği, ürün etkileşimi, satın alma geçmişi; izleme yok. |
