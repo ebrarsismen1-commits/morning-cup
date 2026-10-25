@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Krem zemin -->
+  <rect width="1024" height="1024" fill="#FDF9F5"/>
+  <!-- Pudra güneş -->
+  <circle cx="512" cy="440" r="270" fill="#EDC7CA"/>
+  <!-- Parıltı -->
+  <path d="M780 190 C786 236 798 248 844 254 C798 260 786 272 780 318 C774 272 762 260 716 254 C762 248 774 236 780 190 Z" fill="#E792A1"/>
+  <!-- Tepeler -->
+  <path d="M0 640 C150 590 300 600 430 640 C560 680 720 690 860 630 C930 600 980 600 1024 610 L1024 1024 L0 1024 Z" fill="#C6CAB2"/>
+  <path d="M0 760 C170 720 330 735 500 770 C680 805 860 800 1024 750 L1024 1024 L0 1024 Z" fill="#8F9679"/>
+  <!-- Tabak -->
+  <ellipse cx="512" cy="838" rx="250" ry="40" fill="#F1E6DF"/>
+  <!-- Kulp -->
+  <path d="M676 624 C760 618 790 660 784 704 C778 752 734 778 664 772" fill="none" stroke="#B26D6A" stroke-width="40" stroke-linecap="round"/>
+  <!-- Fincan -->
+  <path d="M322 560 L702 560 C702 700 650 812 512 812 C374 812 322 700 322 560 Z" fill="#B26D6A"/>
+  <!-- Kahve yüzeyi -->
+  <ellipse cx="512" cy="560" rx="190" ry="34" fill="#342A29"/>
+  <!-- Buhar -->
+  <path d="M462 500 C432 462 492 438 462 398" fill="none" stroke="#FDF9F5" stroke-width="22" stroke-linecap="round"/>
+  <path d="M562 500 C532 462 592 438 562 398" fill="none" stroke="#FDF9F5" stroke-width="22" stroke-linecap="round"/>
+</svg>
