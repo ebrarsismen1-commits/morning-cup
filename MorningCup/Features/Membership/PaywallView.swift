@@ -85,6 +85,14 @@ struct PaywallView: View {
                     .font(.ui(11, relativeTo: .caption2))
                     .foregroundStyle(Palette.coffeeSecondary)
                     .multilineTextAlignment(.center)
+
+                HStack(spacing: 16) {
+                    Link("Kullanım Koşulları", destination: LegalLinks.terms)
+                    Link("Gizlilik Politikası", destination: LegalLinks.privacy)
+                }
+                .font(.ui(11, relativeTo: .caption2))
+                .foregroundStyle(Palette.coffeeSecondary)
+                .underline()
             }
             .padding(.horizontal, 24)
             .padding(.top, 12)
