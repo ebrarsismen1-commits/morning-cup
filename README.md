@@ -69,12 +69,14 @@ python3 scripts/collect_candidates.py                       # 1. seçilmiş akı
 # 2. scripts/drafts/candidates-<gün>.txt dosyasından istemediğin satırları sil
 scripts/.venv/bin/python scripts/draft_stories.py --urls-file scripts/drafts/candidates-<gün>.txt   # 3. yapay zekâ taslakları
 python3 scripts/check_content.py --supabase                 # 4. taslakların kalite raporu
-# 5. Supabase panelinde düzelt ve onayla
+# 5. Editör Masası'nda (scripts/editor.sh) düzelt ve onayla
+python3 scripts/check_readiness.py                          # 6. önümüzdeki 7 günde sayı çıkacak mı?
 ```
 
 - **Kaynak listesi:** `scripts/sources.json`. Yalnızca buradaki akışlar okunur; editör ekler ya da çıkarır. Daha önce önerilen linkler `scripts/drafts/seen.json` dosyasında tutulur ve tekrar önerilmez; `--supabase` ile zaten bir story'de kullanılan kaynaklar da elenir.
 - **Taslak:** `draft_stories.py` her linki Claude ile okuyup story taslağı yazar, okunmayan kaynakları atar ve kalite kontrolünden geçmeyen taslağı eklemez. Taslaklar her zaman `draft` girer; onay editörde.
 - **Kalite kontrolü:** aynı kurallar üç yerde: `scripts/quality.py` (taslak ve rapor), `ContentQuality.swift` (uygulama seçmeden önce) ve veritabanı (onay anında). Engelleyici: boş bölüm, etiketsiz story, kaynaksız ya da http(s) dışı kaynak, kaynaksız/bölümsüz derin okuma, 15–600 sn dışı okuma süresi. Uyarı: uzun başlık ya da bölüm, birden fazla cümlelik “Akılda kalsın”, metinle uyuşmayan okuma süresi, tekrarlanan ya da https olmayan kaynak. `python3 scripts/check_content.py` paketteki örnek havuzu denetler.
+- **Yayın hazırlığı:** bir sayı 2 önemli gelişme, 1 sana göre, 1 merak, 1 kültür molası, 1 Today I Learned ve 1 soru ister; biri boşsa o gün kimseye sayı çıkmaz. `pool_readiness` her gün için onaylı aday sayısını verir. Editör Masası açılışta ve her kayıttan sonra boş kalacak günleri üstte kırmızıyla, 3'ten az adaylı yerleri sarıyla gösterir; "İçerik durumu" sekmesinde gün gün tablo vardır. `scripts/check_readiness.py` aynı kontrolü yapar ve eksik gün varsa 1 ile çıkar; her sabah bir zamanlanmış görevden çalıştırılabilir. Uygulama da sayı çıkmayan günü `issue_delayed` olayıyla bildirir (`analytics.daily_delays`).
 
 ## Backend (Supabase)
 
@@ -83,7 +85,7 @@ python3 scripts/check_content.py --supabase                 # 4. taslakların ka
 - **İçerik:** `stories`, `today_i_learned`, `question_templates`. Okuyucular yalnızca onaylı ve yayın günü gelmiş içeriği görür. Günün havuzu `get_daily_pool(p_day)` ile uygulamanın beklediği biçimde döner.
 - **Editör onayı:** Yalnızca `editors` tablosundaki kullanıcılar içeriği onaylayabilir ve onaylı içeriği düzeltebilir. Yapay zekâ taslaklarını ekleyen servis hesabı taslak ekleyebilir ama onaylayamaz ve onaylı içeriği değiştiremez. Kaynaksız story onaylanamaz. Silme yoktur; içerik `withdrawn` yapılarak yayından kaldırılır.
 - **Okuyucu kimliği:** Uygulama anonim oturum açar; oturum Keychain'de saklanır. Hesaplar Faz 3'te bağlanacak.
-- **Ölçüm:** Olaylar cihazda kuyruğa yazılır, `record_events` ile toplu ve tekrarsız gönderilir. Bağlantı yokken kuyrukta bekler. Kullanıcılar olayları okuyamaz; analiz `analytics.weekly_learners` (ana ölçüt), `analytics.weekly_issue_funnel` ve `analytics.weekly_membership` (ücretsizden ücretliye dönüşüm) görünümlerinden panelde okunur.
+- **Ölçüm:** Olaylar cihazda kuyruğa yazılır, `record_events` ile toplu ve tekrarsız gönderilir. Bağlantı yokken kuyrukta bekler. Kullanıcılar olayları okuyamaz; analiz `analytics.weekly_learners` (ana ölçüt), `analytics.weekly_issue_funnel`, `analytics.weekly_membership` (ücretsizden ücretliye dönüşüm), `analytics.onboarding_answers` (onboarding'de seçilen konular ve profil), `analytics.daily_delays` (sayı çıkmayan günler) ve `analytics.weekly_reminders` (sabah hatırlatması) görünümlerinden panelde okunur.
 - **Bağlantı yokken:** Aynı günün havuzu cihazda saklanır; başlanan sayı çevrimdışı okunmaya devam eder. Hiç kayıt yoksa “İnternet bağlantısı yok” mesajı gösterilir.
 
 Yerel geliştirme (Docker gerekir):

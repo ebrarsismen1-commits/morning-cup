@@ -2,8 +2,11 @@ import SwiftUI
 
 struct StoryPageView: View {
     let story: Story
+    /// Sayıdan açıldığında seçim gerekçeleri; kayıtlardan açılan story'de yoktur.
+    var reasons: SelectionReasons? = nil
 
     @State private var isShowingDeepDive = false
+    @State private var isShowingReasons = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 40) {
@@ -16,6 +19,20 @@ struct StoryPageView: View {
                     color: IssuePage.story(story).fieldColor
                 )
                 .entrance(1)
+
+                if reasons != nil {
+                    Button {
+                        isShowingReasons = true
+                    } label: {
+                        Label("Bu yazı neden karşımda?", systemImage: "questionmark.circle")
+                            .font(.ui(15, relativeTo: .subheadline))
+                            .foregroundStyle(Palette.coffeeSecondary)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .entrance(1)
+                }
             }
 
             StorySection(heading: "Ne oldu?", text: story.whatHappened)
@@ -44,6 +61,11 @@ struct StoryPageView: View {
         .sheet(isPresented: $isShowingDeepDive) {
             if let deepDive = story.deepDive {
                 DeepDiveView(story: story, deepDive: deepDive)
+            }
+        }
+        .sheet(isPresented: $isShowingReasons) {
+            if let reasons {
+                WhyThisStoryView(story: story, reasons: reasons)
             }
         }
     }

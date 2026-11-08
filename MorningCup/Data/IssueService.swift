@@ -2,8 +2,10 @@ import Foundation
 
 enum IssueAvailability: Equatable {
     case ready(Issue)
-    /// Bugünün sayısı için yeterli onaylı içerik yok.
-    case delayed
+    /// Bugünün sayısı için yeterli onaylı içerik yok. `missing`: boş kalan yerler (ör. "Kültür molası").
+    case delayed(missing: [String])
+
+    static let allWithdrawn = "Sayıdaki içerik yayından kaldırıldı"
 }
 
 /// Günün sayısını getirir: bugün için kayıt varsa onu güncel havuzla açar, yoksa havuzdan seçip kaydeder.
@@ -44,7 +46,7 @@ struct IssueService {
 
         if let record = store.record(for: day) {
             // Aynı gün sayı değişmez. Kayıttaki her şey yayından kaldırıldıysa gecikme gösterilir.
-            return composer.resolve(record, in: pool, day: day).map(IssueAvailability.ready) ?? .delayed
+            return composer.resolve(record, in: pool, day: day).map(IssueAvailability.ready) ?? .delayed(missing: [IssueAvailability.allWithdrawn])
         }
 
         let context = SelectionContext(
@@ -57,12 +59,12 @@ struct IssueService {
         )
         switch composer.compose(from: pool, context: context) {
         case .composed(let record):
-            guard let issue = composer.resolve(record, in: pool, day: day) else { return .delayed }
+            guard let issue = composer.resolve(record, in: pool, day: day) else { return .delayed(missing: [IssueAvailability.allWithdrawn]) }
             if persist { store.save(record) }
             return .ready(issue)
-        case .insufficient:
+        case .insufficient(let missing):
             // Kaydedilmez; içerik onaylandığında tekrar denenir.
-            return .delayed
+            return .delayed(missing: missing)
         }
     }
 

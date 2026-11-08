@@ -6,6 +6,8 @@ struct EndOfIssueView: View {
     let onClose: () -> Void
 
     @Environment(AppModel.self) private var model
+    /// Hatırlatma bir kez, "Yeni bir şey öğrendin mi?" cevaplandıktan sonra önerilir.
+    @State private var offersReminder = false
 
     private var learned: Bool? {
         model.progress.progress(for: issue.id).learnedSomethingNew
@@ -30,8 +32,14 @@ struct EndOfIssueView: View {
                 .multilineTextAlignment(.center)
                 .padding(.top, 12)
 
-            learnedCard
-                .padding(.top, 32)
+            Group {
+                if offersReminder, learned != nil {
+                    ReminderOfferCard()
+                } else {
+                    learnedCard
+                }
+            }
+            .padding(.top, 32)
 
             Spacer()
 
@@ -42,6 +50,10 @@ struct EndOfIssueView: View {
         }
         .padding(24)
         .animation(.default, value: learned)
+        .onAppear {
+            let reminders = model.reminders
+            offersReminder = !reminders.isEnabled && !reminders.wasOffered && reminders.authorization != .denied
+        }
     }
 
     private var learnedCard: some View {

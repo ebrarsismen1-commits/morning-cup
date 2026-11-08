@@ -26,7 +26,7 @@ struct ReaderView: View {
             } else {
                 GeometryReader { proxy in
                     ScrollView {
-                        PageView(page: pages[pageIndex], issueID: issue.id)
+                        PageView(page: pages[pageIndex], issue: issue)
                             .padding(.horizontal, 26)
                             .padding(.top, 16)
                             .padding(.bottom, 48)
@@ -143,6 +143,8 @@ struct ReaderView: View {
             model.progress.complete(issue.id)
             finishPage(pageIndex)
             model.updateWidget()
+            // Bugün okundu; bu sabahın hatırlatması gerekmez, ücretsiz hak bittiyse haftanın kalanı da.
+            Task { await model.refreshReminders() }
             isShowingEnd = true
         }
     }
@@ -251,13 +253,13 @@ private struct ActionLabel: View {
 
 private struct PageView: View {
     let page: IssuePage
-    let issueID: String
+    let issue: Issue
 
     var body: some View {
         switch page {
-        case .story(let story): StoryPageView(story: story)
+        case .story(let story): StoryPageView(story: story, reasons: issue.reasons?[story.id])
         case .todayILearned(let til): TodayILearnedPageView(til: til)
-        case .question(let question): QuestionPageView(question: question, issueID: issueID)
+        case .question(let question): QuestionPageView(question: question, issueID: issue.id)
         }
     }
 }

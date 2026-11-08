@@ -54,6 +54,11 @@ struct MainTabView: View {
             selection = .today
             model.handle(url)
         }
+        .onChange(of: model.isTodayRequested, initial: true) { _, isRequested in
+            guard isRequested else { return }
+            selection = .today
+            model.isTodayRequested = false
+        }
     }
 }
 
