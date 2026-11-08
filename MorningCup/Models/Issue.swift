@@ -8,6 +8,8 @@ struct Issue: Codable, Identifiable, Hashable {
     let stories: [Story]
     let todayILearned: TodayILearned
     let question: DailyQuestion
+    /// Story kimliğine göre seçim gerekçeleri; eski kayıtlardan açılan sayılarda yoktur.
+    var reasons: [String: SelectionReasons]? = nil
 
     /// Ana okuma süresi (dakika, yukarı yuvarlanır); Go Deeper dahil değildir.
     var estimatedMinutes: Int {
