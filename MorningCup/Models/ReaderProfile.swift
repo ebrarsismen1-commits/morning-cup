@@ -140,3 +140,45 @@ nonisolated enum SurpriseLevel: String, Codable, CaseIterable, Identifiable {
         }
     }
 }
+
+/// Onboarding'in sonunda sunucuya giden cevaplar (`onboarding_completed` olayının değeri).
+/// Pilotta hangi konulara ne kadar içerik hazırlanacağı bu seçimlerin oranına göre belirlenir;
+/// `analytics.onboarding_answers` bu JSON'u okur. Alan adları sunucuyla sözleşmedir, değiştirilmez.
+nonisolated struct OnboardingAnswers: Codable, Equatable {
+    /// Okur geçtiyse `nil`.
+    var motivation: String?
+    var interests: [String]
+    var newsAppetite: String
+    var surprise: String
+
+    enum CodingKeys: String, CodingKey {
+        case motivation
+        case interests
+        case newsAppetite = "news_appetite"
+        case surprise
+    }
+
+    init(interests: Set<Interest>, profile: ReaderProfile) {
+        motivation = profile.motivation?.rawValue
+        self.interests = interests.map(\.rawValue).sorted()
+        newsAppetite = profile.newsAppetite.rawValue
+        surprise = profile.surprise.rawValue
+    }
+
+    /// Okur geçtiyse de anahtar yazılır (`null`), böylece sunucu "geçti"yi eksik veriden ayırır.
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(motivation, forKey: .motivation)
+        try container.encode(interests, forKey: .interests)
+        try container.encode(newsAppetite, forKey: .newsAppetite)
+        try container.encode(surprise, forKey: .surprise)
+    }
+
+    /// Olay değeri en çok 512 karakter olabilir; 18 konunun hepsi seçilse de bunun altında kalır.
+    var eventValue: String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        guard let data = try? encoder.encode(self) else { return "{}" }
+        return String(decoding: data, as: UTF8.self)
+    }
+}

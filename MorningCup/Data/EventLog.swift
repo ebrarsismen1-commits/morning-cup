@@ -18,6 +18,14 @@ struct AppEvent: Codable, Equatable, Identifiable {
         case paywallViewed = "paywall_viewed"
         case subscriptionPurchased = "subscription_purchased"
         case purchasesRestored = "purchases_restored"
+        /// Onboarding bitti; değer `OnboardingAnswers` JSON'u.
+        case onboardingCompleted = "onboarding_completed"
+        /// Bugünün sayısı çıkmadı; değer eksik yerler.
+        case issueDelayed = "issue_delayed"
+        /// Sabah hatırlatması açıldı ("08:00") ya da kapandı ("off").
+        case reminderChanged = "reminder_changed"
+        /// Sabah hatırlatmasına dokunularak açıldı.
+        case reminderOpened = "reminder_opened"
     }
 
     /// Sunucuda çift kaydı önleyen kimlik.

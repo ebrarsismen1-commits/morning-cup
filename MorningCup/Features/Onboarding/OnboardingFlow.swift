@@ -42,7 +42,7 @@ struct OnboardingFlow: View {
                         )
                     case .preview:
                         FirstIssuePreviewView {
-                            model.preferences.hasCompletedOnboarding = true
+                            model.completeOnboarding()
                         }
                     }
                 }

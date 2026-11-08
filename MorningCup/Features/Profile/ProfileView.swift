@@ -77,6 +77,8 @@ struct ProfileView: View {
                 }
                 .buttonStyle(.pressable)
 
+                ReminderSection()
+
                 membership
 
                 AccountSection()

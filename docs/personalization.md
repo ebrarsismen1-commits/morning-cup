@@ -93,5 +93,5 @@ Profil → "Seçkini nasıl yapıyoruz?" → "Öğrendiklerimizi sıfırla" geri
 - Havuz küçük (13 onaylı story); bazı yerlerde aday sayısı 2–3, bu yüzden profil farkı özellikle "sana göre" ve gelişme yerlerinde görünür. Havuz büyüdükçe fark artar; yeni kategoriler (iş, yapay zekâ, seyahat, kitaplar…) için henüz yazı yok.
 - Öğrenilmiş ilgi cihazda; cihaz değişince sıfırlanır. Ağırlıklar tahmindir, pilot verisiyle ayarlanmalı (ör. hangi sinyal ertesi gün geri gelmeyi en iyi öngörüyor).
 - İçerik hacmi ve açık: `docs/launch-gaps.md`, `scripts/content_coverage.py`.
-- Onboarding cevapları sunucuya gönderilmiyor; analiz için yeni olay adı ve migration gerekir.
-- "Bu yazı neden karşımda?" açıklaması story düzeyinde gösterilmiyor; `ScoreBreakdown` buna hazır.
+- Onboarding cevapları `onboarding_completed` olayıyla sunucuya gider; konu ve profil oranları `analytics.onboarding_answers` görünümünde.
+- "Bu yazı neden karşımda?": sayı oluşturulurken her seçilen story için puana gerçekten katkı veren bileşenler `SelectionReasons` olarak kayda yazılır (`IssueRecord.reasons`) ve okuma ekranında açılan sayfada sade cümlelerle gösterilir. Gerekçe seçildiği anın gerekçesidir; okur sonradan tercih değiştirse de değişmez. Bu özellikten önce oluşturulmuş sayılarda düğme görünmez.
