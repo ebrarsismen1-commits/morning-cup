@@ -1,5 +1,5 @@
 # Morning Cup — Eksikler ve içerik hacmi
-23 Ekim 2026 · `docs/mvp-scope.md` §6 "Yayına hazır olma ölçütleri"ne göre
+23 Ekim 2026, güncelleme 8 Kasım 2026 · `docs/mvp-scope.md` §6 "Yayına hazır olma ölçütleri"ne göre
 
 ## 1. Eksikler listesi
 
@@ -12,15 +12,15 @@
 | Girişsiz okurun verisi | Bilinçli sınır | Giriş yapmayan okurun tercihleri, kayıtları ve ücretsiz kotası yalnızca cihazda; giriş yapınca hesaba taşınır. |
 | Paywall'da Kullanım Koşulları ve Gizlilik Politikası bağlantıları | Yapıldı | Sayfalar github.com/morningcupapp/morningcupapp.github.io'ta, adresler `LegalLinks`'te. App Store Connect'e de gizlilik adresi girilmeli. |
 | Gizlilik bildirimi (`PrivacyInfo.xcprivacy`) | Yapıldı | Uygulama ve widget için. App Store Connect'teki "App Privacy" cevapları bununla aynı olmalı: kullanıcı kimliği, ürün etkileşimi, satın alma geçmişi; izleme yok. |
-| Uygulama ikonu | Faz 3 | `AppIcon.appiconset` boş; 1024×1024 görsel gerekir. |
+| Uygulama ikonu | Yapıldı | `AppIcon.appiconset` içinde 1024×1024 ikon var. |
 | Geliştirici ekibi (imzalama) | Faz 3 | Projede `DEVELOPMENT_TEAM` seçili değil; arşivleyip yüklemeden önce seçilmeli. |
 | App Store Connect'te abonelik ürünleri | Faz 3 | Aynı abonelik grubunda (aynı seviye) iki ürün: `com.ebrarsismen.MorningCup.premium.monthly` 49,99 TL/ay ve `com.ebrarsismen.MorningCup.premium.yearly` 399,99 TL/yıl; ikisine de "Ücretsiz deneme, 1 hafta" tanıtım teklifi. Kodda ve `MorningCup.storekit`'te hazır. |
 | StoreKit testleri | Faz 3 | Yazıldı, bu ortamda koşmadı; Xcode'da doğrulanmalı. |
 | Supabase migration testleri | Faz 2–3 | `supabase test db` Docker olmadığı için koşmadı. |
-| Onboarding cevaplarının ölçümü | Faz 2 | Cevaplar sunucuya gitmiyor; yeni olay adı ve migration gerekir. |
-| "Bu yazı neden karşımda?" | Sonraki | `ScoreBreakdown` hazır, arayüzde yok. |
-| Story görselleri | İçerik | Alan var (`imageName`), görsel yok. |
-| Sabah bildirimi | Kapsam dışı (henüz kararlaştırılmadı) | Kancayı güçlendirir; izin akışı gerekir. |
+| Onboarding cevaplarının ölçümü | Yapıldı; migration uygulanmalı | `onboarding_completed` olayı; oranlar `analytics.onboarding_answers`'ta. Migration `20261108120000` canlıya uygulanmadan sunucu bu olayı reddeder (uygulama olayı kuyrukta tutar, yeniden dener). `supabase test db` Docker olmadığı için koşmadı. |
+| "Bu yazı neden karşımda?" | Yapıldı | Okuma ekranında yazının başlığının altında. Gerekçeler sayı oluşturulurken kaydedilir; güncellemeden önce oluşturulmuş sayılarda düğme görünmez. |
+| Story görselleri | Ertelendi | Alan var (`imageName`), görsel yok. Kaynağı (editörün girdiği bağlantı mı, konuya göre çizim mi) kararlaştırılmadı. |
+| Sabah bildirimi | Yapıldı (yerel) | Profil'den aç/kapa ve saat (varsayılan 08:00), sayı sonunda bir kez öneri. Sunucu ya da APNs gerekmez. Bitirilen gün ve ücretsiz hakkı biten haftalar atlanır. Gerçek cihazda denenmedi. |
 | Explore ekranı | Konsept, MVP dışı | Konsept dokümanında var, kapsamda yok. |
 
 **Operasyon**
@@ -28,7 +28,7 @@
 | Eksik | Not |
 |---|---|
 | Editör paneli | Yapıldı: `scripts/editor.sh` (`tools/editor/index.html`) bu bilgisayarda açar; internete konmaz. Editör hesabıyla giriş; taslak, onay, düzeltme, geri çekme ve içerik durumu. Derin okuma panelden düzenlenmiyor. |
-| Yayın gecikmesi uyarısı | Bir yer boş kalırsa sayı çıkmaz; editöre haber veren bir kontrol yok. |
+| Yayın gecikmesi uyarısı | Yapıldı: Editör Masası açılışta önümüzdeki 7 günde boş kalacak yerleri gösterir; `scripts/check_readiness.py` aynı kontrolü yapar (eksik varsa çıkış kodu 1), zamanlanmış bir göreve bağlanması gerekir. Gerçekleşen gecikmeler `analytics.daily_delays`'te. |
 | Konsept dokümanındaki font | Doküman Instrument Serif diyor; uygulama New York kullanıyor. |
 
 **İçerik (bugün)**

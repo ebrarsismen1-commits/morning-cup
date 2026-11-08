@@ -225,7 +225,7 @@ struct IssueServiceTests {
     @Test func delayedIssueIsNotStoredSoItCanBeRetried() async throws {
         let store = DailyIssueStore(defaults: makeDefaults())
         let thin = IssueService(poolProvider: FixedPool(pool: makePool(basePool.filter { $0.story.kind != .culture })), store: store)
-        #expect(try await thin.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) == .delayed)
+        #expect(try await thin.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) == .delayed(missing: [StoryKind.culture.label]))
         #expect(store.record(for: day) == nil)
 
         let full = IssueService(poolProvider: FixedPool(pool: makePool(basePool)), store: store)

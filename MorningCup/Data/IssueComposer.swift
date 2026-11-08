@@ -8,6 +8,57 @@ struct IssueRecord: Codable, Equatable {
     let tilID: String
     let questionID: String
     let composedAt: Date
+    /// Story kimliğine göre seçim gerekçeleri ("Bu yazı neden karşımda?"). Bu alan eklenmeden önce
+    /// oluşturulan kayıtlarda yoktur.
+    var reasons: [String: SelectionReasons]? = nil
+}
+
+/// Okura "Bu yazı neden karşımda?" diye gösterilen gerekçeler. Sayı oluşturulurken puan
+/// bileşenlerinden (`ScoreBreakdown`) çıkarılır ve kayıtla saklanır: okur sonradan ilgi alanını ya da
+/// geri bildirimini değiştirse de yazı, seçildiği anki gerekçeyle açıklanır.
+///
+/// Konular ve okuma amacı ham değerleriyle saklanır; ileride eklenen ya da kaldırılan bir değer
+/// eski kayıtların okunmasını bozmaz. Alanlar eksikse varsayılanla okunur.
+struct SelectionReasons: Codable, Hashable {
+    var kind: StoryKind
+    /// Seçtiğin ilgi alanlarıyla doğrudan eşleşen konular.
+    var interests: [String] = []
+    /// Doğrudan eşleşme yokken ilgi alanlarınla aynı aileden konular.
+    var adjacent: [String] = []
+    /// İlgi alanı seçilmediği için eşleşme okuma amacının konularından geldi.
+    var isColdStart = false
+    /// Konuları okuma amacına uyduysa o amaç.
+    var motivation: String?
+    /// "Her şeyden haberdar olmak isterim" dendiği için gündem konusu öne alındı.
+    var followsNews = false
+    /// Okurken ilgi gösterilen (öğrenilmiş eğilimi pozitif) etiketler, en güçlüsü önce.
+    var learned: [String] = []
+    /// İlgi alanlarının ve komşularının dışından, keşif için.
+    var isDiscovery = false
+    /// Bugüne ait (zamansız olmayan) içerik.
+    var isDayBound = false
+
+    init(kind: StoryKind) {
+        self.kind = kind
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        kind = try container.decode(StoryKind.self, forKey: .kind)
+        interests = try container.decodeIfPresent([String].self, forKey: .interests) ?? []
+        adjacent = try container.decodeIfPresent([String].self, forKey: .adjacent) ?? []
+        isColdStart = try container.decodeIfPresent(Bool.self, forKey: .isColdStart) ?? false
+        motivation = try container.decodeIfPresent(String.self, forKey: .motivation)
+        followsNews = try container.decodeIfPresent(Bool.self, forKey: .followsNews) ?? false
+        learned = try container.decodeIfPresent([String].self, forKey: .learned) ?? []
+        isDiscovery = try container.decodeIfPresent(Bool.self, forKey: .isDiscovery) ?? false
+        isDayBound = try container.decodeIfPresent(Bool.self, forKey: .isDayBound) ?? false
+    }
+
+    /// Okurun kendi seçimleriyle ya da davranışıyla ilgili bir gerekçe var mı?
+    var isPersonal: Bool {
+        !interests.isEmpty || !adjacent.isEmpty || motivation != nil || followsNews || !learned.isEmpty || isDiscovery
+    }
 }
 
 /// Seçimi etkileyen kullanıcı bilgileri.
@@ -96,6 +147,7 @@ struct IssueComposer {
         // Onaylı olsa da kalite kontrolünden geçmeyen (ör. kaynağı bozuk) içerik okura seçilmez.
         let approved = pool.stories.filter(ContentQuality.isPublishable)
         var selected: [PoolStory] = []
+        var reasons: [String: SelectionReasons] = [:]
         var missing: [String] = []
 
         for slot in Self.slots {
@@ -106,6 +158,7 @@ struct IssueComposer {
                     .filter { $0.story.kind == slot.kind && !selectedIDs.contains($0.id) }
                     .max { score($0, slot: slot, context: context, selectedTags: selectedTags) < score($1, slot: slot, context: context, selectedTags: selectedTags) }
                 if let best {
+                    reasons[best.id] = self.reasons(for: best, slot: slot, context: context, selectedTags: selectedTags)
                     selected.append(best)
                 } else {
                     missing.append(slot.kind.label)
@@ -126,7 +179,8 @@ struct IssueComposer {
             storyIDs: selected.map(\.id),
             tilID: til.id,
             questionID: question.id,
-            composedAt: now()
+            composedAt: now(),
+            reasons: reasons
         ))
     }
 
@@ -153,7 +207,8 @@ struct IssueComposer {
             title: "Today’s Cup · \(record.dayKey)",
             stories: stories,
             todayILearned: til.item,
-            question: question
+            question: question,
+            reasons: record.reasons
         )
     }
 
@@ -216,6 +271,38 @@ struct IssueComposer {
 
         // Eşit puanlarda günden güne çeşitlilik; aynı gün her zaman aynı sonuç.
         result.tieBreak = Self.stableFraction("\(context.day.key)|\(entry.id)") * weights.tieBreak
+        return result
+    }
+
+    /// Seçimin okunabilir gerekçeleri. Yalnızca puana gerçekten katkı veren bileşenler gerekçe olur,
+    /// böylece açıklama seçimle çelişmez.
+    func reasons(for entry: PoolStory, slot: Slot, context: SelectionContext, selectedTags: Set<String>) -> SelectionReasons {
+        let score = breakdown(entry, slot: slot, context: context, selectedTags: selectedTags)
+        let topics = entry.story.tags.compactMap(Interest.init(rawValue:))
+        let isColdStart = context.interests.isEmpty
+        let interests = isColdStart ? (context.profile.motivation?.favoredTopics ?? []) : context.interests
+        let interestFamilies = Set(interests.map(\.family))
+        var result = SelectionReasons(kind: entry.story.kind)
+
+        if score.interest > 0 {
+            result.interests = topics.filter(interests.contains).map(\.rawValue)
+            result.isColdStart = isColdStart
+        }
+        if score.adjacent > 0 {
+            result.adjacent = topics.filter { interestFamilies.contains($0.family) }.map(\.rawValue)
+            result.isColdStart = isColdStart
+        }
+        if score.motivation > 0 { result.motivation = context.profile.motivation?.rawValue }
+        result.followsNews = score.newsAppetite > 0
+        if score.learned > 0 {
+            result.learned = entry.story.tags
+                .filter { (context.tagAffinity[$0] ?? 0) > 0 }
+                .sorted { (context.tagAffinity[$0] ?? 0) > (context.tagAffinity[$1] ?? 0) }
+                .prefix(2)
+                .map { $0 }
+        }
+        result.isDiscovery = score.discovery > 0
+        result.isDayBound = score.freshness > 0
         return result
     }
 

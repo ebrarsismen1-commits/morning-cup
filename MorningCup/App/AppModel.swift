@@ -29,7 +29,9 @@ final class AppModel {
     let interestSignals: InterestSignalStore
     let access: IssueAccessStore
     let subscription: SubscriptionStore
+    let reminders: ReminderSettings
     let events: any EventTracking
+    private let reminderScheduler: any ReminderScheduling
     private let widget: any WidgetPublishing
     private let poolProvider: any ContentPoolProvider
     private let accountBackend: (any AccountBackend)?
@@ -44,7 +46,11 @@ final class AppModel {
     }
     /// Widget'a dokunulunca Today's Cup okumayı açar; açılınca sıfırlanır.
     var isContinueReadingRequested = false
+    /// Sabah hatırlatmasına dokunulunca Bugün sekmesi açılır; açılınca sıfırlanır.
+    var isTodayRequested = false
     private var loadedDay: IssueDay?
+    /// Gecikme olayı her gün bir kez gönderilir; sayı yeniden denendikçe tekrarlanmaz.
+    private var reportedDelayDay: IssueDay?
     private var loadTask: Task<Void, Never>?
 
     var issue: Issue? {
@@ -61,6 +67,8 @@ final class AppModel {
         interestSignals: InterestSignalStore = InterestSignalStore(),
         access: IssueAccessStore = IssueAccessStore(),
         subscription: SubscriptionStore = SubscriptionStore(),
+        reminders: ReminderSettings = ReminderSettings(),
+        reminderScheduler: any ReminderScheduling = UserNotificationScheduler(),
         events: any EventTracking = LocalEventLog(),
         widget: any WidgetPublishing = WidgetCenterPublisher(),
         poolProvider: any ContentPoolProvider = BundledContentPoolProvider(),
@@ -75,6 +83,8 @@ final class AppModel {
         self.interestSignals = interestSignals
         self.access = access
         self.subscription = subscription
+        self.reminders = reminders
+        self.reminderScheduler = reminderScheduler
         self.events = events
         self.widget = widget
         self.poolProvider = poolProvider
@@ -132,7 +142,9 @@ final class AppModel {
                 loadedDay = day
                 switch availability {
                 case .ready(let issue): issueState = .ready(issue)
-                case .delayed: issueState = .delayed
+                case .delayed(let missing):
+                    issueState = .delayed
+                    reportDelay(on: day, missing: missing)
                 }
             } catch {
                 // Aynı günün sayısı zaten açıksa okumayı bölmeden onu korur.
@@ -141,6 +153,13 @@ final class AppModel {
                 }
             }
         }
+    }
+
+    /// Editörün görmesi için: o gün hangi yerlerin boş kaldığı `analytics.daily_delays`'te toplanır.
+    private func reportDelay(on day: IssueDay, missing: [String]) {
+        guard reportedDelayDay != day else { return }
+        reportedDelayDay = day
+        events.track(.issueDelayed, issueID: "issue-\(day.key)", value: String(missing.joined(separator: ", ").prefix(512)))
     }
 
     /// Onboarding'in son adımında gösterilen, okurun cevaplarına göre seçilmiş ilk sayı.
@@ -154,6 +173,14 @@ final class AppModel {
         )
         if case .ready(let issue) = result { return issue }
         return nil
+    }
+
+    /// Onboarding'in son adımı: cevaplar ölçüme yazılır, Bugün ekranı açılır.
+    func completeOnboarding() {
+        guard !preferences.hasCompletedOnboarding else { return }
+        let answers = OnboardingAnswers(interests: preferences.interests, profile: preferences.profile)
+        events.track(.onboardingCompleted, value: answers.eventValue)
+        preferences.hasCompletedOnboarding = true
     }
 
     /// Widget'taki özeti sayının ve okuma ilerlemesinin son haline getirir.
@@ -294,9 +321,91 @@ final class AppModel {
         dailyIssues.replaceAll(records: [:], readStoryIDs: [])
         access.replaceAll([:])
         interestSignals.reset()
+        reminders.reset()
+        Task { await scheduleReminders() }
         loadedDay = nil
         issueState = .loading
         lastSyncedAt = nil
+    }
+
+    // MARK: - Sabah hatırlatması
+
+    static let reminderTitle = "Günaydın"
+    static let reminderBody = "Bugünün sayısı hazır. 7–10 dakikada okunur."
+
+    /// Uygulama öne geldiğinde ve sayı bitince: izin durumu okunur, önümüzdeki sabahlar yeniden kurulur.
+    func refreshReminders() async {
+        reminders.authorization = await reminderScheduler.authorization()
+        await scheduleReminders()
+    }
+
+    /// Gerekirse izin ister ve hatırlatmayı açar. İzin verilmezse kapalı kalır ve `false` döner.
+    @discardableResult
+    func enableReminder() async -> Bool {
+        var status = await reminderScheduler.authorization()
+        if status == .notDetermined {
+            status = await reminderScheduler.requestAuthorization() ? .allowed : .denied
+        }
+        reminders.authorization = status
+        reminders.wasOffered = true
+        guard status == .allowed else { return false }
+        if !reminders.isEnabled {
+            reminders.isEnabled = true
+            events.track(.reminderChanged, value: reminders.timeText)
+        }
+        await scheduleReminders()
+        return true
+    }
+
+    func disableReminder() async {
+        reminders.wasOffered = true
+        if reminders.isEnabled {
+            reminders.isEnabled = false
+            events.track(.reminderChanged, value: "off")
+        }
+        await scheduleReminders()
+    }
+
+    func setReminderTime(_ date: Date) async {
+        let before = reminders.minutesAfterMidnight
+        reminders.setTime(from: date)
+        guard reminders.minutesAfterMidnight != before else { return }
+        if reminders.isEnabled { events.track(.reminderChanged, value: reminders.timeText) }
+        await scheduleReminders()
+    }
+
+    /// Hatırlatmaya dokunuldu: Bugün ekranı açılır. Sayı kendiliğinden başlatılmaz, ücretsiz hak harcanmaz.
+    func openTodayFromReminder() {
+        events.track(.reminderOpened, issueID: "issue-\(IssueDay(now()).key)")
+        isTodayRequested = true
+        loadTodaysIssueIfNeeded()
+    }
+
+    /// Hatırlatma kurulacak sabahlar: bugünün sayısı bittiyse bugün, ücretsiz hakkı bitmiş haftaların
+    /// sabahları atlanır (o sabah okunacak yeni sayı yoktur).
+    func reminderDates() -> [Date] {
+        let today = IssueDay(now())
+        let todaysProgress = progress.progress(for: "issue-\(today.key)")
+        let isPremium = subscription.isPremium
+        return MorningReminderPlanner().fireDates(after: now(), hour: reminders.hour, minute: reminders.minute) { day in
+            let isToday = IssueDay(day) == today
+            if isToday, todaysProgress.isCompleted { return true }
+            if isPremium { return false }
+            // Bugünün sayısına başlandıysa hakkı zaten harcandı; okumaya devam edebilir.
+            if isToday, todaysProgress.isStarted { return false }
+            return access.remainingFreeIssues(on: day) == 0
+        }
+    }
+
+    private func scheduleReminders() async {
+        let planner = MorningReminderPlanner()
+        let dates = reminders.isEnabled && reminders.authorization == .allowed ? reminderDates() : []
+        await reminderScheduler.replaceReminders(
+            at: dates,
+            identifiers: dates.map(planner.identifier(for:)),
+            title: Self.reminderTitle,
+            body: Self.reminderBody
+        )
     }
 
     // MARK: - Öğrenilmiş ilgi

@@ -101,6 +101,12 @@ header .who { color: var(--muted); font-size: 13px; }
 .bar { height: 8px; border-radius: 4px; background: var(--beige); overflow: hidden; min-width: 80px; }
 .bar i { display: block; height: 100%; background: var(--sage-dark); }
 .cov h3 { font-size: 20px; margin-top: 8px; }
+.readiness { padding: 10px 20px; font-size: 14px; border-bottom: 1px solid var(--line); }
+.readiness.bad { background: var(--bad-soft); color: var(--bad); }
+.readiness.warn { background: var(--warn-soft); color: var(--warn); }
+.readiness button { margin-left: 10px; }
+.cov td.missing { color: var(--bad); font-weight: 600; }
+.cov td.thin { color: var(--warn); }
 </style>
 </head>
 <body>
@@ -131,6 +137,7 @@ header .who { color: var(--muted); font-size: 13px; }
     <span class="who" id="who"></span>
     <button class="ghost" id="logout">Çıkış</button>
   </header>
+  <div id="readiness" class="readiness hidden" role="status"></div>
   <main id="workspace">
     <aside id="listPane">
       <div class="filters">
@@ -320,6 +327,52 @@ async function enter(user) {
   $("app").classList.remove("hidden");
   $("who").textContent = user.email || "";
   setTab("stories");
+  checkReadiness();
+}
+
+// ---------------------------------------------------------------------------
+// Yayın hazırlığı: bir yer boş kalırsa o gün kimseye sayı çıkmaz (supabase pool_readiness).
+// ---------------------------------------------------------------------------
+const READINESS_DAYS = 7;
+
+function dayLabel(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
+}
+
+async function fetchReadiness() {
+  const { data, error } = await sb.rpc("pool_readiness", { p_days: READINESS_DAYS });
+  if (error) throw error;
+  return data;
+}
+
+// Panel açılınca ve her onay, düzeltme ya da geri çekmeden sonra çalışır.
+async function checkReadiness() {
+  const banner = $("readiness");
+  let days;
+  try { days = await fetchReadiness(); }
+  catch (error) {
+    banner.className = "readiness warn";
+    banner.textContent = `Önümüzdeki günlerin hazırlığı kontrol edilemedi: ${explain(error)}`;
+    return;
+  }
+  const blocked = days.filter((d) => d.missing.length);
+  const thin = days.filter((d) => !d.missing.length && d.thin.length);
+  if (!blocked.length && !thin.length) { banner.className = "readiness hidden"; return; }
+  const details = el("button", { class: "ghost", onclick: () => setTab("coverage") }, "Ayrıntılar");
+  if (blocked.length) {
+    const first = blocked[0];
+    banner.className = "readiness bad";
+    banner.replaceChildren(
+      `Sayı çıkmayacak: ${blocked.length === 1 ? dayLabel(first.day) : `${blocked.length} gün, ilki ${dayLabel(first.day)}`}. `
+        + `Eksik: ${first.missing.join(", ")}. Okurlar o gün "gecikti" ekranını görür.`,
+      details);
+  } else {
+    banner.className = "readiness warn";
+    banner.replaceChildren(
+      `${thin.length} günde bazı yerlerde 3'ten az aday var (${thin[0].thin.join(", ")}); okurların çoğu aynı yazıyı görür.`,
+      details);
+  }
 }
 
 $("logout").addEventListener("click", async () => {
@@ -588,6 +641,7 @@ async function write(extra, okText) {
   }
   renderList();
   renderEditor();
+  checkReadiness();
 }
 
 $("saveBtn").addEventListener("click", () => write({}, "Kaydedildi."));
@@ -636,9 +690,24 @@ $("newBtn").addEventListener("click", async () => {
 // ---------------------------------------------------------------------------
 const PILOT = { development: 66, interestPerTopic: 5, curiosityPerFamily: 4, culture: 20, til: 14, questions: 7, deepDives: 40 };
 
+function readinessTable(days) {
+  const cell = (d, key, label) => {
+    const cls = d.missing.includes(label) ? "missing" : d.thin.includes(label) ? "thin" : "";
+    return el("td", cls ? { class: cls } : {}, String(d[key]));
+  };
+  return el("table", {},
+    el("tr", {}, ...["", "Gelişme", "Sana göre", "Merak", "Kültür", "Bugün öğrendim", "Soru", ""].map((h) => el("th", {}, h))),
+    days.map((d) => el("tr", {},
+      el("td", {}, dayLabel(d.day)),
+      cell(d, "development", "Önemli gelişme"), cell(d, "interest", "Sana göre"), cell(d, "curiosity", "Merak"),
+      cell(d, "culture", "Kültür molası"), cell(d, "today_i_learned", "Bugün öğrendim"), cell(d, "questions", "Günün sorusu"),
+      el("td", d.missing.length ? { class: "missing" } : {}, d.missing.length ? "sayı çıkmaz" : d.thin.length ? "ince" : "hazır"))));
+}
+
 async function renderCoverage() {
   const pane = $("coveragePane");
   pane.replaceChildren(el("div", { class: "empty" }, "Hesaplanıyor…"));
+  const readiness = fetchReadiness().then((days) => ({ days }), (error) => ({ error }));
   const [st, til, qs, drafts] = await Promise.all([
     sb.from("stories").select("id,kind,tags,deep_dive").eq("status", "approved"),
     sb.from("today_i_learned").select("id", { count: "exact", head: true }).eq("status", "approved"),
@@ -648,6 +717,7 @@ async function renderCoverage() {
   const err = st.error || til.error || qs.error || drafts.error;
   if (err) return pane.replaceChildren(el("div", { class: "empty" }, explain(err)));
   const stories = st.data;
+  const rdy = await readiness;
   const byKind = (k) => stories.filter((s) => s.kind === k).length;
   const row = (label, have, goal) => el("tr", {},
     el("td", {}, label), el("td", {}, `${have} / ${goal}`),
@@ -658,6 +728,10 @@ async function renderCoverage() {
   const curiosity = (fam) => stories.filter((s) => s.kind === "curiosity" && (s.tags || []).some((t) => FAMILY_OF[t] === fam)).length;
   pane.replaceChildren(el("div", { class: "cov" },
     el("h2", { style: "font-size:28px" }, "İçerik durumu"),
+    el("h3", {}, `Önümüzdeki ${READINESS_DAYS} gün`),
+    el("p", { class: "hint" }, "Her gün için onaylı aday sayısı: zamansızlar ve o güne tarihliler. Bir sayı 2 gelişme ve diğer her yerden 1 ister; kırmızı yer boşsa o gün kimseye sayı çıkmaz, sarı yerde 3'ten az aday var."),
+    rdy.error ? el("p", { class: "hint" }, explain(rdy.error)) : readinessTable(rdy.days),
+    el("h3", {}, "Pilot hedefi"),
     el("p", { class: "hint" }, `İlk 14 günlük pilot hedefine göre, yalnızca onaylı içerik sayılır. Onay bekleyen ${drafts.count} haber taslağı var.`),
     el("h3", {}, "Türler"),
     table([
