@@ -11,6 +11,10 @@ struct IssueRecord: Codable, Equatable {
     /// Story kimliğine göre seçim gerekçeleri ("Bu yazı neden karşımda?"). Bu alan eklenmeden önce
     /// oluşturulan kayıtlarda yoktur.
     var reasons: [String: SelectionReasons]? = nil
+    /// Sayının hangi dilin havuzundan seçildiği. Bu alan eklenmeden önceki kayıtlar Türkçedir (`nil`).
+    var language: String? = nil
+
+    var contentLanguage: String { language ?? AppLocale.sourceLanguage }
 }
 
 /// Okura "Bu yazı neden karşımda?" diye gösterilen gerekçeler. Sayı oluşturulurken puan
@@ -161,7 +165,7 @@ struct IssueComposer {
                     reasons[best.id] = self.reasons(for: best, slot: slot, context: context, selectedTags: selectedTags)
                     selected.append(best)
                 } else {
-                    missing.append(slot.kind.label)
+                    missing.append(slot.kind.reportName)
                 }
             }
         }

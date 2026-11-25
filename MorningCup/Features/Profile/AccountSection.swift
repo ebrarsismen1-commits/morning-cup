@@ -15,7 +15,7 @@ struct AccountSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading("Hesap")
+            SectionHeading(String(localized: "Hesap"))
                 .padding(.bottom, 4)
 
             switch model.account {
@@ -79,7 +79,7 @@ struct AccountSection: View {
             guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
                   let tokenData = credential.identityToken,
                   let token = String(data: tokenData, encoding: .utf8) else {
-                message = "Apple'dan giriş bilgisi alınamadı. Tekrar dene."
+                message = String(localized: "Apple'dan giriş bilgisi alınamadı. Tekrar dene.")
                 return
             }
             let rawNonce = nonce
@@ -87,7 +87,7 @@ struct AccountSection: View {
         case .failure(let error):
             // Okur vazgeçtiyse hata gösterilmez.
             if (error as? ASAuthorizationError)?.code != .canceled {
-                message = "Apple ile giriş tamamlanamadı. Tekrar dene."
+                message = String(localized: "Apple ile giriş tamamlanamadı. Tekrar dene.")
             }
         }
     }
@@ -125,12 +125,12 @@ struct AccountSection: View {
     }
 
     private var syncLine: String {
-        if model.isSyncing { return "Eşitleniyor…" }
+        if model.isSyncing { return String(localized: "Eşitleniyor…") }
         guard let date = model.lastSyncedAt else {
-            return "Tercihlerin, kayıtların ve okuma geçmişin bağlandığında eşitlenir."
+            return String(localized: "Tercihlerin, kayıtların ve okuma geçmişin bağlandığında eşitlenir.")
         }
-        let time = date.formatted(.relative(presentation: .named).locale(Locale(identifier: "tr_TR")))
-        return "Son eşitleme \(time). Tercihlerin, kayıtların ve okuma geçmişin bütün cihazlarında aynı."
+        let time = date.formatted(.relative(presentation: .named).locale(AppLocale.current))
+        return String(localized: "Son eşitleme \(time). Tercihlerin, kayıtların ve okuma geçmişin bütün cihazlarında aynı.")
     }
 
     /// Apple bağlantısının iptali için silmeden hemen önce Apple ile yeniden doğrulanır;
@@ -146,13 +146,13 @@ struct AccountSection: View {
             } catch let error as ASAuthorizationError where error.code == .canceled {
                 return
             } catch {
-                message = "Apple ile doğrulama tamamlanamadı; hesabın silinmedi. Tekrar dene."
+                message = String(localized: "Apple ile doğrulama tamamlanamadı; hesabın silinmedi. Tekrar dene.")
                 return
             }
             do {
                 try await model.deleteAccount(appleAuthorizationCode: code)
             } catch {
-                message = "Hesabın silinemedi; Apple bağlantısı kaldırılamadı ya da sunucuya ulaşılamadı. Verilerin yerinde, birazdan tekrar dene."
+                message = String(localized: "Hesabın silinemedi; Apple bağlantısı kaldırılamadı ya da sunucuya ulaşılamadı. Verilerin yerinde, birazdan tekrar dene.")
             }
         }
     }

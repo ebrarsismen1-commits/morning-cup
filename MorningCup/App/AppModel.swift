@@ -330,8 +330,8 @@ final class AppModel {
 
     // MARK: - Sabah hatırlatması
 
-    static let reminderTitle = "Günaydın"
-    static let reminderBody = "Bugünün sayısı hazır. 7–10 dakikada okunur."
+    static let reminderTitle = String(localized: "Günaydın")
+    static let reminderBody = String(localized: "Bugünün sayısı hazır. 7–10 dakikada okunur.")
 
     /// Uygulama öne geldiğinde ve sayı bitince: izin durumu okunur, önümüzdeki sabahlar yeniden kurulur.
     func refreshReminders() async {

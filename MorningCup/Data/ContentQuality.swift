@@ -115,8 +115,19 @@ enum ContentQuality {
         return findings
     }
 
-    private static func wordCount(_ text: String) -> Int {
-        text.split(whereSeparator: \.isWhitespace).count
+    /// Boşlukla ayrılan kelimeler; Japonca/Çince karakterlerde iki karakter bir kelime sayılır
+    /// (bu dillerde kelimeler boşlukla ayrılmaz). Aynı kural scripts/quality.py ve editör panelinde.
+    static func wordCount(_ text: String) -> Int {
+        let cjk = text.unicodeScalars.filter(isCJK).count
+        let rest = String(String.UnicodeScalarView(text.unicodeScalars.map { isCJK($0) ? " " : $0 }))
+        return rest.split(whereSeparator: \.isWhitespace).count + cjk / 2
+    }
+
+    private static func isCJK(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x3040...0x30FF, 0x3400...0x9FFF, 0xF900...0xFAFF: true
+        default: false
+        }
     }
 
     /// Cümle sonu: noktalama, boşluk ve büyük harf. "1.5 derece" gibi sayılar cümle saymaz.

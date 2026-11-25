@@ -13,6 +13,9 @@ struct IssueService {
     let poolProvider: any ContentPoolProvider
     let store: DailyIssueStore
     var composer = IssueComposer()
+    /// Havuzun dili. Günün kaydı başka bir dilde oluşturulduysa (okur uygulamanın dilini değiştirdi)
+    /// o kayıt bu dilin havuzunda açılamaz; sayı bu dilde yeniden seçilir.
+    private var language: String { poolProvider.language }
 
     func todaysIssue(
         on date: Date,
@@ -44,7 +47,7 @@ struct IssueService {
         let day = IssueDay(date)
         let pool = try await poolProvider.pool(for: day)
 
-        if let record = store.record(for: day) {
+        if let record = store.record(for: day), record.contentLanguage == language {
             // Aynı gün sayı değişmez. Kayıttaki her şey yayından kaldırıldıysa gecikme gösterilir.
             return composer.resolve(record, in: pool, day: day).map(IssueAvailability.ready) ?? .delayed(missing: [IssueAvailability.allWithdrawn])
         }
@@ -58,7 +61,8 @@ struct IssueService {
             recentTagCounts: recentTagCounts(before: day, in: pool)
         )
         switch composer.compose(from: pool, context: context) {
-        case .composed(let record):
+        case .composed(var record):
+            record.language = language
             guard let issue = composer.resolve(record, in: pool, day: day) else { return .delayed(missing: [IssueAvailability.allWithdrawn]) }
             if persist { store.save(record) }
             return .ready(issue)

@@ -35,15 +35,15 @@ struct StoryPageView: View {
                 }
             }
 
-            StorySection(heading: "Ne oldu?", text: story.whatHappened)
+            StorySection(heading: String(localized: "Ne oldu?"), text: story.whatHappened)
                 .entrance(2)
-            StorySection(heading: "Bağlam", text: story.context)
+            StorySection(heading: String(localized: "Bağlam"), text: story.context)
                 .entrance(3)
-            StorySection(heading: "Neden önemli?", text: story.whyItMatters)
+            StorySection(heading: String(localized: "Neden önemli?"), text: story.whyItMatters)
                 .entrance(4)
 
             VStack(alignment: .leading, spacing: 14) {
-                SectionHeading("Akılda kalsın")
+                SectionHeading(String(localized: "Akılda kalsın"))
                 Text(story.keyIdea)
                     .font(.displayItalic(26, relativeTo: .title3))
                     .fixedSize(horizontal: false, vertical: true)
@@ -101,7 +101,7 @@ private struct GoDeeperCard: View {
         Button(action: action) {
             HStack(alignment: .center, spacing: 14) {
                 VStack(alignment: .leading, spacing: 8) {
-                    SectionHeading("Go Deeper")
+                    SectionHeading(String(localized: "Go Deeper"))
                     Text(deepDive.title)
                         .font(.display(24, relativeTo: .title3))
                         .lineSpacing(0)
@@ -112,7 +112,7 @@ private struct GoDeeperCard: View {
                         .foregroundStyle(Palette.coffee)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "arrow.right")
+                Image(systemName: "arrow.forward")
                     .font(.system(size: 17, weight: .medium))
                     .foregroundStyle(Palette.coffee)
             }
@@ -147,7 +147,7 @@ struct SourcesList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading("Kaynaklar")
+            SectionHeading(String(localized: "Kaynaklar"))
             ForEach(sources, id: \.url) { source in
                 Link(destination: source.url) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -179,7 +179,7 @@ struct TodayILearnedPageView: View {
         VStack(alignment: .leading, spacing: 40) {
             TitleField(
                 title: til.title,
-                meta: "Today I learned · \(til.readingSeconds.readingDurationText)",
+                meta: String(localized: "Today I learned · \(til.readingSeconds.readingDurationText)"),
                 color: IssuePage.todayILearned(til).fieldColor
             )
             .entrance(0)
@@ -212,7 +212,7 @@ struct QuestionPageView: View {
         VStack(alignment: .leading, spacing: 28) {
             TitleField(
                 title: question.prompt,
-                meta: "Günün sorusu",
+                meta: String(localized: "Günün sorusu"),
                 color: IssuePage.question(question).fieldColor
             )
             .entrance(0)

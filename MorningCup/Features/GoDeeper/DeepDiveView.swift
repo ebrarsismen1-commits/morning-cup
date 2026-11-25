@@ -60,7 +60,7 @@ struct DeepDiveContent: View {
 
             TitleField(
                 title: deepDive.title,
-                meta: "Derin okuma · \(deepDive.readingSeconds.readingDurationText)",
+                meta: String(localized: "Derin okuma · \(deepDive.readingSeconds.readingDurationText)"),
                 color: Palette.sage
             )
 

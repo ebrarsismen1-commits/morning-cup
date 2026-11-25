@@ -66,7 +66,7 @@ private struct SavedRow: View {
                     .lineSpacing(0)
                     .lineLimit(3)
                 (Text(item.story.kind.label).foregroundStyle(IssuePage.story(item.story).accentColor)
-                    + Text(" · " + item.savedAt.formatted(.relative(presentation: .named).locale(Locale(identifier: "tr_TR"))))
+                    + Text(" · " + item.savedAt.formatted(.relative(presentation: .named).locale(AppLocale.current)))
                     .foregroundStyle(Palette.coffeeSecondary))
                     .font(.ui(15, relativeTo: .subheadline))
             }
