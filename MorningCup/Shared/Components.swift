@@ -221,7 +221,7 @@ struct ArrowLabel: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(title)
-            Image(systemName: "arrow.right")
+            Image(systemName: "arrow.forward")
                 .font(.system(size: 15, weight: .medium))
         }
     }

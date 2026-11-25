@@ -17,8 +17,8 @@ struct OnboardingFlow: View {
                     switch step {
                     case .motivation:
                         QuestionScreen(
-                            question: "Bir yazıda seni en çok ne yakalar?",
-                            reason: "Sayındaki yazıları bu açıdan seçeceğiz. İstediğin zaman Profil'den değiştirebilirsin.",
+                            question: String(localized: "Bir yazıda seni en çok ne yakalar?"),
+                            reason: String(localized: "Sayındaki yazıları bu açıdan seçeceğiz. İstediğin zaman Profil'den değiştirebilirsin."),
                             mode: .onboarding(step: 1, total: Self.questionCount) { path.append(.interests) },
                             selection: motivationBinding
                         )
@@ -28,15 +28,15 @@ struct OnboardingFlow: View {
                         }
                     case .newsAppetite:
                         QuestionScreen(
-                            question: "Gündemle aran nasıl?",
-                            reason: "Her sayıda iki önemli gelişme var. Hangi tonda olacağını sen belirle.",
+                            question: String(localized: "Gündemle aran nasıl?"),
+                            reason: String(localized: "Her sayıda iki önemli gelişme var. Hangi tonda olacağını sen belirle."),
                             mode: .onboarding(step: 3, total: Self.questionCount) { path.append(.surprise) },
                             selection: $preferences.newsAppetite
                         )
                     case .surprise:
                         QuestionScreen(
-                            question: "Seni ne kadar şaşırtalım?",
-                            reason: "Morning Cup seni yalnızca bildiğin konulara kapatmaz. Ne kadar keşif istediğini söyle.",
+                            question: String(localized: "Seni ne kadar şaşırtalım?"),
+                            reason: String(localized: "Morning Cup seni yalnızca bildiğin konulara kapatmaz. Ne kadar keşif istediğini söyle."),
                             mode: .onboarding(step: 4, total: Self.questionCount) { path.append(.preview) },
                             selection: $preferences.surprise
                         )

@@ -24,6 +24,21 @@ MAX_KEY_IDEA = 160
 READING_SECONDS = (15, 600)
 WORDS_PER_MINUTE = (40.0, 250.0)
 
+# İçerik dilleri: supabase `public.content_language` ve uygulamadaki `AppLocale.contentLanguages` ile aynı.
+LANGUAGES = {
+    "tr": "Türkçe", "en": "İngilizce", "de": "Almanca", "fr": "Fransızca", "es": "İspanyolca",
+    "it": "İtalyanca", "pt": "Brezilya Portekizcesi", "nl": "Felemenkçe", "ar": "Arapça", "ja": "Japonca",
+}
+
+# Japonca ve Çincede kelimeler boşlukla ayrılmaz: bu karakterlerde iki karakter bir kelime sayılır.
+# Aynı kural ContentQuality.swift ve tools/editor/index.html içinde.
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]")
+
+
+def word_count(text):
+    cjk = len(CJK.findall(text))
+    return len(CJK.sub(" ", text).split()) + cjk // 2
+
 BLOCKING = "blocking"
 WARNING = "warning"
 
@@ -99,7 +114,7 @@ def check_story(row):
     if unknown:
         findings.append((WARNING, f"Bilinmeyen etiket: {', '.join(unknown)}"))
 
-    words = sum(len(text.split()) for _, text in sections)
+    words = sum(word_count(text) for _, text in sections)
     if seconds > 0 and all(text for _, text in sections):
         wpm = words / seconds * 60
         if not WORDS_PER_MINUTE[0] <= wpm <= WORDS_PER_MINUTE[1]:

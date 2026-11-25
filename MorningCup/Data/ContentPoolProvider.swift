@@ -2,7 +2,14 @@ import Foundation
 
 /// Günün ortak içerik havuzunu sağlar.
 protocol ContentPoolProvider {
+    /// Havuzdaki içeriğin dili (`AppLocale.contentLanguages`'tan biri).
+    var language: String { get }
     func pool(for day: IssueDay) async throws -> ContentPool
+}
+
+extension ContentPoolProvider {
+    /// Varsayılan: uygulamayla gelen örnek havuz ve test havuzları Türkçedir.
+    var language: String { AppLocale.sourceLanguage }
 }
 
 enum ContentPoolError: LocalizedError {
@@ -10,7 +17,7 @@ enum ContentPoolError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .missingResource(let name): "\(name) bulunamadı."
+        case .missingResource(let name): String(localized: "\(name) bulunamadı.")
         }
     }
 }
@@ -38,14 +45,17 @@ struct BundledContentPoolProvider: ContentPoolProvider {
 struct RemoteContentPoolProvider: ContentPoolProvider {
     let client: SupabaseClient
     var cacheDirectory: URL = URL.cachesDirectory.appending(path: "ContentPool", directoryHint: .isDirectory)
+    /// İstenen içeriğin dili; her dilin havuzu (ve önbelleği) ayrıdır.
+    var language: String = AppLocale.contentLanguage
 
     private struct Params: Encodable {
         let p_day: String
+        let p_language: String
     }
 
     func pool(for day: IssueDay) async throws -> ContentPool {
         do {
-            let data = try await client.rpc("get_daily_pool", body: Params(p_day: day.key))
+            let data = try await client.rpc("get_daily_pool", body: Params(p_day: day.key, p_language: language))
             let pool = try BundledContentPoolProvider.decode(data)
             store(data, for: day)
             return pool
@@ -75,6 +85,6 @@ struct RemoteContentPoolProvider: ContentPoolProvider {
     }
 
     private func cacheFile(for day: IssueDay) -> URL {
-        cacheDirectory.appending(path: "pool-\(day.key).json")
+        cacheDirectory.appending(path: "pool-\(language)-\(day.key).json")
     }
 }

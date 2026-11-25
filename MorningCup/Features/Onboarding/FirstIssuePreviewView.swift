@@ -29,8 +29,8 @@ struct FirstIssuePreviewView: View {
                     content(for: issue)
                 case .unavailable:
                     QuestionHeader(
-                        question: "Tercihlerin kaydedildi.",
-                        reason: "Bugünün sayısı henüz hazırlanıyor. Hazır olduğunda seni Bugün ekranında bekliyor olacak."
+                        question: String(localized: "Tercihlerin kaydedildi."),
+                        reason: String(localized: "Bugünün sayısı henüz hazırlanıyor. Hazır olduğunda seni Bugün ekranında bekliyor olacak.")
                     )
                     .padding(.top, 40)
                 }
@@ -42,7 +42,7 @@ struct FirstIssuePreviewView: View {
         .background(Palette.cream.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             Button(action: onStart) {
-                ArrowLabel(title: "Sayıma başla")
+                ArrowLabel(title: String(localized: "Sayıma başla"))
             }
             .buttonStyle(.pill)
             .disabled(isLoading)
@@ -113,8 +113,11 @@ struct FirstIssuePreviewView: View {
     }
 
     private func summary(for issue: Issue) -> String {
-        let length = "\(issue.estimatedMinutes) dakikalık, \(issue.pages.count) bölümlük bir seçki."
-        guard let motivation = model.preferences.motivation else { return length }
-        return "\(motivation.readerType) bir okur için \(length.prefix(1).lowercased())\(length.dropFirst())"
+        let minutes = issue.estimatedMinutes
+        let sections = issue.pages.count
+        guard let motivation = model.preferences.motivation else {
+            return String(localized: "\(minutes) dakikalık, \(sections) bölümlük bir seçki.")
+        }
+        return String(localized: "\(motivation.readerType) bir okur için \(minutes) dakikalık, \(sections) bölümlük bir seçki.")
     }
 }

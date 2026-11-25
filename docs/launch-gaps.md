@@ -29,6 +29,7 @@
 |---|---|
 | Editör paneli | Yapıldı: `scripts/editor.sh` (`tools/editor/index.html`) bu bilgisayarda açar; internete konmaz. Editör hesabıyla giriş; taslak, onay, düzeltme, geri çekme ve içerik durumu. Derin okuma panelden düzenlenmiyor. |
 | Yayın gecikmesi uyarısı | Yapıldı: Editör Masası açılışta önümüzdeki 7 günde boş kalacak yerleri gösterir; `scripts/check_readiness.py` aynı kontrolü yapar (eksik varsa çıkış kodu 1), zamanlanmış bir göreve bağlanması gerekir. Gerçekleşen gecikmeler `analytics.daily_delays`'te. |
+| 10 dil desteği | Arayüz yapıldı; içerik ve yayın adımları açık | Arayüz 10 dilde (String Catalog, Arapça sağdan sola denendi). Yayından önce: (1) `supabase/migrations/20261123120000_content_language.sql` canlıya uygulanmalı; uygulanmadan bu sürüm havuzu alamaz (`p_language` tanınmaz). (2) Her dil için en az bir haftalık onaylı içerik; yoksa o dilde okur "sayı gecikti" ekranını görür (`check_readiness.py --language all`). (3) App Store Connect'te her dil için ad, alt başlık, açıklama, anahtar kelimeler, ekran görüntüleri ve abonelik görünen adları. (4) Çeviriler ana dili konuşan biri tarafından gözden geçirilmeli. `supabase test db` Docker olmadığı için koşmadı. |
 | Konsept dokümanındaki font | Doküman Instrument Serif diyor; uygulama New York kullanıyor. |
 
 **İçerik (bugün)**

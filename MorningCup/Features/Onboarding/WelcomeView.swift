@@ -35,7 +35,7 @@ struct WelcomeView: View {
 
             VStack(spacing: 12) {
                 Button(action: onStart) {
-                    ArrowLabel(title: "Sayımı hazırla")
+                    ArrowLabel(title: String(localized: "Sayımı hazırla"))
                 }
                 .buttonStyle(.pill)
                 Text("4 kısa soru, yaklaşık bir dakika.")

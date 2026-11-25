@@ -88,6 +88,13 @@ struct ContentQualityTests {
         ]
         let onlyBroken = ContentPool(stories: others + [kinded(broken, .curiosity, id: "cur-broken")], todayILearned: [til], questions: [question])
         let result = IssueComposer().compose(from: onlyBroken, context: SelectionContext(day: IssueDay(.now)))
-        #expect(result == .insufficient(missing: [StoryKind.curiosity.label]))
+        #expect(result == .insufficient(missing: [StoryKind.curiosity.reportName]))
+    }
+
+    /// scripts/quality.py `word_count` ile aynı sonuç: Japonca/Çincede iki karakter bir kelime.
+    @Test func wordCountHandlesLanguagesWithoutSpaces() {
+        #expect(ContentQuality.wordCount("Bugünün sayısı hazır.") == 3)
+        #expect(ContentQuality.wordCount("今日の号ができました。7〜10分で読めます。") == 10)
+        #expect(ContentQuality.wordCount("Mixed 日本語 text") == 3)
     }
 }

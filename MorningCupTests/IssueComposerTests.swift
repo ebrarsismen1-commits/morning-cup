@@ -129,7 +129,7 @@ struct IssueComposerTests {
     @Test func missingSlotDelaysTheIssue() {
         let pool = makePool(basePool.filter { $0.story.kind != .culture })
         let result = IssueComposer().compose(from: pool, context: SelectionContext(day: day))
-        #expect(result == .insufficient(missing: [StoryKind.culture.label]))
+        #expect(result == .insufficient(missing: [StoryKind.culture.reportName]))
     }
 
     @Test func missingShortSectionsDelayTheIssue() {
@@ -196,7 +196,37 @@ struct IssueServiceTests {
 
     private struct FixedPool: ContentPoolProvider {
         let pool: ContentPool
+        var language = AppLocale.sourceLanguage
         func pool(for day: IssueDay) async throws -> ContentPool { pool }
+    }
+
+    @Test func recordRemembersThePoolLanguage() async throws {
+        let store = DailyIssueStore(defaults: makeDefaults())
+        let service = IssueService(poolProvider: FixedPool(pool: makePool(basePool), language: "de"), store: store)
+        _ = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:])
+        #expect(store.record(for: day)?.language == "de")
+    }
+
+    @Test func switchingLanguageMidDayComposesTheIssueInTheNewLanguage() async throws {
+        let store = DailyIssueStore(defaults: makeDefaults())
+        let turkish = IssueService(poolProvider: FixedPool(pool: makePool(basePool)), store: store)
+        guard case .ready = try await turkish.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) else {
+            Testing.Issue.record("Türkçe sayı hazır olmalı")
+            return
+        }
+
+        // Okur uygulamanın dilini İngilizceye çevirdi: Türkçe kaydın kimlikleri İngilizce havuzda yok.
+        let english = IssueService(poolProvider: FixedPool(pool: makePool(basePool), language: "en"), store: store)
+        guard case .ready = try await english.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) else {
+            Testing.Issue.record("Dil değişince sayı yeni dilde seçilmeli, gecikme gösterilmemeli")
+            return
+        }
+        #expect(store.record(for: day)?.contentLanguage == "en")
+    }
+
+    @Test func recordsWithoutALanguageAreTurkish() {
+        let legacy = IssueRecord(dayKey: "2026-10-13", storyIDs: [], tilID: "t", questionID: "q", composedAt: .now)
+        #expect(legacy.contentLanguage == "tr")
     }
 
     @Test func sameDayKeepsTheSameIssueEvenIfInterestsChange() async throws {
@@ -225,7 +255,7 @@ struct IssueServiceTests {
     @Test func delayedIssueIsNotStoredSoItCanBeRetried() async throws {
         let store = DailyIssueStore(defaults: makeDefaults())
         let thin = IssueService(poolProvider: FixedPool(pool: makePool(basePool.filter { $0.story.kind != .culture })), store: store)
-        #expect(try await thin.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) == .delayed(missing: [StoryKind.culture.label]))
+        #expect(try await thin.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) == .delayed(missing: [StoryKind.culture.reportName]))
         #expect(store.record(for: day) == nil)
 
         let full = IssueService(poolProvider: FixedPool(pool: makePool(basePool)), store: store)

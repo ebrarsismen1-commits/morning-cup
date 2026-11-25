@@ -67,8 +67,8 @@ struct EndOfIssueView: View {
                     .foregroundStyle(Palette.coffee)
             } else {
                 HStack(spacing: 10) {
-                    answerButton("Evet", value: true)
-                    answerButton("Pek değil", value: false)
+                    answerButton(String(localized: "Evet"), value: true)
+                    answerButton(String(localized: "Pek değil"), value: false)
                 }
                 Text("İsteğe bağlı")
                     .font(.ui(15, relativeTo: .subheadline))

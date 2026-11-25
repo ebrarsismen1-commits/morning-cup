@@ -31,24 +31,24 @@ enum Interest: String, Codable, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .world: "Dünya"
-        case .economy: "Ekonomi ve para"
-        case .business: "İş ve girişim"
-        case .technology: "Teknoloji"
-        case .ai: "Yapay zekâ"
-        case .science: "Bilim"
-        case .space: "Uzay"
-        case .nature: "Doğa ve hayvanlar"
-        case .environment: "İklim ve çevre"
-        case .health: "Sağlık"
-        case .psychology: "Psikoloji"
-        case .lifestyle: "Gündelik hayat"
-        case .food: "Yeme içme"
-        case .travel: "Seyahat ve şehirler"
-        case .culture: "Kültür"
-        case .history: "Tarih"
-        case .arts: "Sanat ve tasarım"
-        case .books: "Kitaplar"
+        case .world: String(localized: "Dünya")
+        case .economy: String(localized: "Ekonomi ve para")
+        case .business: String(localized: "İş ve girişim")
+        case .technology: String(localized: "Teknoloji")
+        case .ai: String(localized: "Yapay zekâ")
+        case .science: String(localized: "Bilim")
+        case .space: String(localized: "Uzay")
+        case .nature: String(localized: "Doğa ve hayvanlar")
+        case .environment: String(localized: "İklim ve çevre")
+        case .health: String(localized: "Sağlık")
+        case .psychology: String(localized: "Psikoloji")
+        case .lifestyle: String(localized: "Gündelik hayat")
+        case .food: String(localized: "Yeme içme")
+        case .travel: String(localized: "Seyahat ve şehirler")
+        case .culture: String(localized: "Kültür")
+        case .history: String(localized: "Tarih")
+        case .arts: String(localized: "Sanat ve tasarım")
+        case .books: String(localized: "Kitaplar")
         }
     }
 
@@ -76,11 +76,11 @@ enum InterestFamily: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .currentAffairs: "Gündem"
-        case .techAndScience: "Teknoloji ve bilim"
-        case .natureAndBody: "Doğa ve beden"
-        case .mindAndLife: "Zihin ve gündelik hayat"
-        case .culture: "Kültür"
+        case .currentAffairs: String(localized: "Gündem")
+        case .techAndScience: String(localized: "Teknoloji ve bilim")
+        case .natureAndBody: String(localized: "Doğa ve beden")
+        case .mindAndLife: String(localized: "Zihin ve gündelik hayat")
+        case .culture: String(localized: "Kültür")
         }
     }
 
