@@ -148,6 +148,9 @@ header .lang { display: flex; align-items: center; gap: 8px; color: var(--muted)
         <option value="ja">Japonca</option>
       </select>
     </label>
+    <label class="lang hidden" id="openWrap" title="Açık diller okurların uygulamasında seçilebilir; sunucudan okunur, yeni sürüm gerekmez">
+      <input type="checkbox" id="openLang"> Okura açık
+    </label>
     <div class="spacer"></div>
     <span class="who" id="who"></span>
     <button class="ghost" id="logout">Çıkış</button>
@@ -401,6 +404,7 @@ async function enter(user) {
   $("who").textContent = user.email || "";
   setTab("stories");
   checkReadiness();
+  loadOpenState();
 }
 
 // ---------------------------------------------------------------------------
@@ -476,6 +480,33 @@ function setTab(tab) {
 }
 $("tabs").addEventListener("click", (e) => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); });
 
+// Dilin okurlara açık olup olmadığı (public.open_content_languages). Türkçe hep açıktır.
+async function loadOpenState() {
+  const { data, error } = await sb.from("open_content_languages").select("is_open").eq("language", state.lang).maybeSingle();
+  $("openWrap").classList.toggle("hidden", Boolean(error) || !data);
+  if (error || !data) return;
+  $("openLang").checked = data.is_open;
+  $("openLang").disabled = state.lang === "tr";
+}
+
+$("openLang").addEventListener("change", async (e) => {
+  const open = e.target.checked;
+  const name = LANG_NAMES[state.lang] || state.lang;
+  if (open) {
+    let warning = "";
+    try {
+      const blocked = (await fetchReadiness()).filter((d) => d.missing.length);
+      if (blocked.length) warning = `\n\nDİKKAT: önümüzdeki ${READINESS_DAYS} günün ${blocked.length} gününde ${name} sayı çıkmıyor; bu dili seçen okurlar o günlerde "sayı gecikti" ekranını görür.`;
+    } catch {}
+    if (!confirm(`${name} okurlara açılsın mı? Okurlar bu dili uygulamada seçebilecek.${warning}`)) { e.target.checked = false; return; }
+  } else if (!confirm(`${name} okurlara kapatılsın mı? Bu dili seçmiş okurlar ertesi günden Türkçe ya da telefonlarının dilinde okur.`)) {
+    e.target.checked = true; return;
+  }
+  const { error } = await sb.from("open_content_languages").update({ is_open: open }).eq("language", state.lang);
+  if (error) { toast(explain(error), true); e.target.checked = !open; return; }
+  toast(open ? `${name} okurlara açıldı.` : `${name} okurlara kapatıldı.`);
+});
+
 $("lang").value = state.lang;
 $("lang").addEventListener("change", (e) => {
   if (!confirmLeave()) { e.target.value = state.lang; return; }
@@ -483,6 +514,7 @@ $("lang").addEventListener("change", (e) => {
   try { localStorage.setItem("editor.lang", state.lang); } catch {}
   state.selectedId = null; state.draft = null; setDirty(false);
   checkReadiness();
+  loadOpenState();
   setTab(state.tab);
 });
 

@@ -28,10 +28,24 @@ struct AppLocaleTests {
         #expect(AppLocale.readingLanguage(chosen: "de", preferredLanguages: ["en-US"], available: ["tr"]) == "tr")
     }
 
-    @Test func todayOnlyTurkishContentIsReady() {
-        // App Review cihazları genelde İngilizce: hazır olmayan bir dilin boş havuzu asla istenmemeli.
-        #expect(AppLocale.availableContentLanguages == ["tr"])
-        #expect(AppLocale.readingLanguage(chosen: nil, preferredLanguages: ["en-US"]) == "tr")
+    @Test func withoutTheServerListOnlyTurkishIsOpen() {
+        // App Review cihazları genelde İngilizce: açık olmayan bir dilin boş havuzu asla istenmemeli.
+        let open = AppLocale.sanitizedOpenLanguages(nil)
+        #expect(open == ["tr"])
+        #expect(AppLocale.readingLanguage(chosen: nil, preferredLanguages: ["en-US"], available: open) == "tr")
+    }
+
+    @Test func serverListIsCleanedAndAlwaysKeepsTurkish() {
+        #expect(AppLocale.sanitizedOpenLanguages(["en", "xx", "de"]) == ["tr", "en", "de"])
+        #expect(AppLocale.sanitizedOpenLanguages([]) == ["tr"])
+    }
+
+    @Test func storedServerListIsRead() {
+        let suite = "test.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        AppLocale.storeOpenLanguages(["en", "tr", "bogus"], defaults: defaults)
+        #expect(defaults.stringArray(forKey: AppLocale.openLanguagesKey) == ["tr", "en"])
+        defaults.removePersistentDomain(forName: suite)
     }
 
     @Test func unsupportedLanguagesFallBackToTurkishContent() {
