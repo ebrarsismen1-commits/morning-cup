@@ -154,7 +154,7 @@ struct IssueGatingTests {
 /// Paywall metinleri StoreKit'e gerek duymadan hesaplanır.
 struct PaywallTextTests {
     @Test func yearlySavingsAgainstTwelveMonths() {
-        #expect(SubscriptionStore.savingsPercent(monthly: Decimal(string: "49.99")!, yearly: Decimal(string: "399.99")!) == 33)
+        #expect(SubscriptionStore.savingsPercent(monthly: Decimal(string: "99.99")!, yearly: Decimal(string: "799.99")!) == 33)
         #expect(SubscriptionStore.savingsPercent(monthly: 10, yearly: 120) == 0)
         #expect(SubscriptionStore.savingsPercent(monthly: 10, yearly: 150) == 0)
         #expect(SubscriptionStore.savingsPercent(monthly: 0, yearly: 100) == 0)
