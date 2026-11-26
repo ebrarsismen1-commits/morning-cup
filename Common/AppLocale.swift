@@ -17,9 +17,25 @@ nonisolated enum AppLocale {
     /// içerik dili kodu `pt`'dir.
     static let contentLanguages = ["tr", "en", "de", "fr", "es", "it", "pt", "nl", "ar", "ja"]
 
-    /// İçeriği hazır olan, okurun seçebileceği diller. Bir dilin en az bir haftalık onaylı içeriği
-    /// olunca buraya eklenir. Tek dil varken dil seçimi hiç gösterilmez.
-    static let availableContentLanguages = ["tr"]
+    /// Okurlara açık, içeriği hazır diller. Liste sunucudan gelir (`get_open_languages`, editör bir dili
+    /// en az bir haftalık onaylı içerikle açar) ve cihazda saklanır; sunucuya hiç ulaşılamadıysa
+    /// yalnızca Türkçe. Türkçe her zaman listededir. Tek dil varken dil seçimi gösterilmez.
+    static var availableContentLanguages: [String] {
+        sanitizedOpenLanguages(UserDefaults.standard.stringArray(forKey: openLanguagesKey))
+    }
+
+    static let openLanguagesKey = "contentLanguages.open"
+
+    /// Sunucudan gelen açık diller listesini saklar (bilinmeyen kodlar elenir).
+    static func storeOpenLanguages(_ languages: [String], defaults: UserDefaults = .standard) {
+        defaults.set(sanitizedOpenLanguages(languages), forKey: openLanguagesKey)
+    }
+
+    /// Yalnızca bilinen diller, `contentLanguages` sırasıyla; Türkçe her zaman dahil.
+    static func sanitizedOpenLanguages(_ languages: [String]?) -> [String] {
+        let open = Set(languages ?? []).union([sourceLanguage])
+        return contentLanguages.filter(open.contains)
+    }
 
     static var current: Locale {
         locale(for: Bundle.main.preferredLocalizations)

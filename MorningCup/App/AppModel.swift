@@ -35,6 +35,7 @@ final class AppModel {
     private let widget: any WidgetPublishing
     private let poolProvider: any ContentPoolProvider
     private let accountBackend: (any AccountBackend)?
+    private let openLanguagesSource: (any OpenLanguagesSource)?
     private let now: () -> Date
 
     private(set) var account: AccountState
@@ -73,6 +74,7 @@ final class AppModel {
         widget: any WidgetPublishing = WidgetCenterPublisher(),
         poolProvider: any ContentPoolProvider = BundledContentPoolProvider(),
         accountBackend: (any AccountBackend)? = nil,
+        openLanguagesSource: (any OpenLanguagesSource)? = nil,
         now: @escaping () -> Date = Date.init
     ) {
         self.preferences = preferences
@@ -89,6 +91,7 @@ final class AppModel {
         self.widget = widget
         self.poolProvider = poolProvider
         self.accountBackend = accountBackend
+        self.openLanguagesSource = openLanguagesSource
         self.now = now
         account = Self.accountState(for: accountBackend)
     }
@@ -105,13 +108,21 @@ final class AppModel {
             model = AppModel(
                 events: SyncingEventTracker(local: LocalEventLog(), uploader: client),
                 poolProvider: RemoteContentPoolProvider(client: client),
-                accountBackend: client
+                accountBackend: client,
+                openLanguagesSource: client
             )
         } else {
             model = AppModel()
         }
         model.subscription.start()
         return model
+    }
+
+    /// Okurlara açık dilleri sunucudan alıp cihazda saklar (açılışta ve öne gelince). Sunucuya
+    /// ulaşılamazsa son bilinen liste kalır; hiç alınamadıysa yalnızca Türkçe.
+    func refreshOpenLanguages() async {
+        guard let openLanguagesSource, let languages = try? await openLanguagesSource.openLanguages() else { return }
+        AppLocale.storeOpenLanguages(languages)
     }
 
     /// Bugünün sayısı yüklüyse bir şey yapmaz; gün değiştiyse ya da sayı gecikmişse yeniden dener.
