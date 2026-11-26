@@ -28,6 +28,14 @@ struct ProfileView: View {
                     SectionHeading(String(localized: "Seçkin"))
                         .padding(.bottom, 4)
 
+                    if AppLocale.availableContentLanguages.count > 1 {
+                        NavigationLink {
+                            ReadingLanguageView(mode: .edit)
+                        } label: {
+                            ProfileRow(title: String(localized: "Okuma dili"), detail: AppLocale.nativeName(of: model.preferences.readingLanguage))
+                        }
+                    }
+
                     NavigationLink {
                         InterestsView(mode: .edit)
                     } label: {

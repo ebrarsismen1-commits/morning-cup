@@ -196,32 +196,50 @@ struct IssueServiceTests {
 
     private struct FixedPool: ContentPoolProvider {
         let pool: ContentPool
-        var language = AppLocale.sourceLanguage
-        func pool(for day: IssueDay) async throws -> ContentPool { pool }
+        func pool(for day: IssueDay, language: String) async throws -> ContentPool { pool }
     }
 
-    @Test func recordRemembersThePoolLanguage() async throws {
+    /// Hangi dilde havuz istendiğini kaydeder; dili olmayan havuz boş döner.
+    private final class LanguagePools: ContentPoolProvider, @unchecked Sendable {
+        let pools: [String: ContentPool]
+        var requested: [String] = []
+        init(_ pools: [String: ContentPool]) { self.pools = pools }
+        func pool(for day: IssueDay, language: String) async throws -> ContentPool {
+            requested.append(language)
+            return pools[language] ?? ContentPool(stories: [], todayILearned: [], questions: [])
+        }
+    }
+
+    @Test func recordRemembersTheReadingLanguage() async throws {
         let store = DailyIssueStore(defaults: makeDefaults())
-        let service = IssueService(poolProvider: FixedPool(pool: makePool(basePool), language: "de"), store: store)
-        _ = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:])
+        let service = IssueService(poolProvider: FixedPool(pool: makePool(basePool)), store: store)
+        _ = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:], language: "de")
         #expect(store.record(for: day)?.language == "de")
     }
 
-    @Test func switchingLanguageMidDayComposesTheIssueInTheNewLanguage() async throws {
+    @Test func changingReadingLanguageKeepsTodaysIssueAndAppliesFromTomorrow() async throws {
         let store = DailyIssueStore(defaults: makeDefaults())
-        let turkish = IssueService(poolProvider: FixedPool(pool: makePool(basePool)), store: store)
-        guard case .ready = try await turkish.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) else {
+        let pools = LanguagePools(["tr": makePool(basePool), "en": makePool(basePool)])
+        let service = IssueService(poolProvider: pools, store: store)
+        guard case .ready(let today) = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:], language: "tr") else {
             Testing.Issue.record("Türkçe sayı hazır olmalı")
             return
         }
 
-        // Okur uygulamanın dilini İngilizceye çevirdi: Türkçe kaydın kimlikleri İngilizce havuzda yok.
-        let english = IssueService(poolProvider: FixedPool(pool: makePool(basePool), language: "en"), store: store)
-        guard case .ready = try await english.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) else {
-            Testing.Issue.record("Dil değişince sayı yeni dilde seçilmeli, gecikme gösterilmemeli")
+        // Okur gün içinde okuma dilini İngilizce yaptı: bugünkü sayı Türkçe havuzdan aynen açılır.
+        guard case .ready(let again) = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:], language: "en") else {
+            Testing.Issue.record("Bugünün sayısı dil değişince bozulmamalı")
             return
         }
-        #expect(store.record(for: day)?.contentLanguage == "en")
+        #expect(again.stories.map(\.id) == today.stories.map(\.id))
+        #expect(store.record(for: day)?.contentLanguage == "tr")
+        #expect(pools.requested == ["tr", "tr"])
+
+        // Ertesi gün yeni dil geçerli.
+        let tomorrow = day.date.addingTimeInterval(86_400)
+        _ = try await service.todaysIssue(on: tomorrow, interests: [], tagAffinity: [:], language: "en")
+        #expect(store.record(for: IssueDay(tomorrow))?.contentLanguage == "en")
+        #expect(pools.requested.last == "en")
     }
 
     @Test func recordsWithoutALanguageAreTurkish() {

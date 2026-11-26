@@ -136,7 +136,8 @@ final class AppModel {
                     on: day.date,
                     interests: preferences.interests,
                     tagAffinity: learnedAffinity,
-                    profile: preferences.profile
+                    profile: preferences.profile,
+                    language: preferences.readingLanguage
                 )
                 // Widget özeti yeni günün anahtarıyla yazılsın diye gün, durumdan önce güncellenir.
                 loadedDay = day
@@ -169,7 +170,8 @@ final class AppModel {
             on: now(),
             interests: preferences.interests,
             tagAffinity: learnedAffinity,
-            profile: preferences.profile
+            profile: preferences.profile,
+            language: preferences.readingLanguage
         )
         if case .ready(let issue) = result { return issue }
         return nil
@@ -277,7 +279,8 @@ final class AppModel {
                 newsAppetite: preferences.newsAppetite.rawValue,
                 surprise: preferences.surprise.rawValue,
                 hasCompletedOnboarding: preferences.hasCompletedOnboarding,
-                updatedAt: updatedAt
+                updatedAt: updatedAt,
+                contentLanguage: preferences.contentLanguage
             )
         }
         if let updatedAt = saved.updatedAt {

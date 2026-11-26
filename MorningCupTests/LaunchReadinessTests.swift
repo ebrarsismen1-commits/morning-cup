@@ -42,7 +42,7 @@ private let pool = ContentPool(
 
 private struct FixedPool: ContentPoolProvider {
     let pool: ContentPool
-    func pool(for day: IssueDay) async throws -> ContentPool { pool }
+    func pool(for day: IssueDay, language: String) async throws -> ContentPool { pool }
 }
 
 /// Yerel saatle sabit tarih; 2026-10-21 çarşamba.

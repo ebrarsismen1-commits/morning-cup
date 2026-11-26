@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Hoş geldin → okuma amacı → ilgi alanları → gündemle ilişki → sürpriz → ilk sayının önizlemesi.
+/// Hoş geldin → (okuma dili) → okuma amacı → ilgi alanları → gündemle ilişki → sürpriz → ilk sayının önizlemesi.
+/// Okuma dili adımı yalnızca içeriği hazır birden fazla dil varken gösterilir.
 /// Cevaplar seçildikçe kaydedilir; geri dönüldüğünde önceki seçim görünür.
 struct OnboardingFlow: View {
     static let questionCount = 4
@@ -12,9 +13,11 @@ struct OnboardingFlow: View {
         @Bindable var preferences = model.preferences
 
         NavigationStack(path: $path) {
-            WelcomeView { path.append(.motivation) }
+            WelcomeView { path.append(AppLocale.availableContentLanguages.count > 1 ? .language : .motivation) }
                 .navigationDestination(for: OnboardingStep.self) { step in
                     switch step {
+                    case .language:
+                        ReadingLanguageView(mode: .onboarding { path.append(.motivation) })
                     case .motivation:
                         QuestionScreen(
                             question: String(localized: "Bir yazıda seni en çok ne yakalar?"),
@@ -59,6 +62,7 @@ struct OnboardingFlow: View {
 }
 
 enum OnboardingStep: Hashable {
+    case language
     case motivation
     case interests
     case newsAppetite

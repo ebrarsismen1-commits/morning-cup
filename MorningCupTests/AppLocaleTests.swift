@@ -12,6 +12,28 @@ struct AppLocaleTests {
         #expect(AppLocale.contentLanguage(for: Locale(identifier: "pt-BR")) == "pt")
     }
 
+    @Test func readersChoiceAlwaysWins() {
+        #expect(AppLocale.readingLanguage(chosen: "tr", preferredLanguages: ["en-US"], available: ["tr", "en"]) == "tr")
+        #expect(AppLocale.readingLanguage(chosen: "en", preferredLanguages: ["tr-TR"], available: ["tr", "en"]) == "en")
+    }
+
+    @Test func defaultIsThePhoneLanguageOnlyIfItsContentIsReady() {
+        // Telefonu İngilizce olan okur: İngilizce içerik hazır değilse Türkçe okur, boş havuza düşmez.
+        #expect(AppLocale.readingLanguage(chosen: nil, preferredLanguages: ["en-US"], available: ["tr"]) == "tr")
+        #expect(AppLocale.readingLanguage(chosen: nil, preferredLanguages: ["en-US"], available: ["tr", "en"]) == "en")
+        #expect(AppLocale.readingLanguage(chosen: nil, preferredLanguages: ["pt-BR"], available: ["tr", "pt"]) == "pt")
+    }
+
+    @Test func aChoiceThatIsNoLongerAvailableFallsBackToTheDefault() {
+        #expect(AppLocale.readingLanguage(chosen: "de", preferredLanguages: ["en-US"], available: ["tr"]) == "tr")
+    }
+
+    @Test func todayOnlyTurkishContentIsReady() {
+        // App Review cihazları genelde İngilizce: hazır olmayan bir dilin boş havuzu asla istenmemeli.
+        #expect(AppLocale.availableContentLanguages == ["tr"])
+        #expect(AppLocale.readingLanguage(chosen: nil, preferredLanguages: ["en-US"]) == "tr")
+    }
+
     @Test func unsupportedLanguagesFallBackToTurkishContent() {
         #expect(AppLocale.contentLanguage(for: Locale(identifier: "ru")) == "tr")
     }
