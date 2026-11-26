@@ -102,7 +102,7 @@ enum StoryKind: String, Codable, Hashable {
         switch self {
         case .development: "Önemli gelişme"
         case .interest: "Sana göre"
-        case .curiosity: "Today’s curiosity"
+        case .curiosity: "Merak"
         case .culture: "Kültür molası"
         }
     }
