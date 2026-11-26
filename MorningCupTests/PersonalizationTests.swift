@@ -166,7 +166,7 @@ struct ReaderScenarioTests {
     private let issueDay = IssueDay(Date(timeIntervalSince1970: 1_790_000_000))
 
     init() async throws {
-        pool = try await BundledContentPoolProvider().pool(for: IssueDay(.now))
+        pool = try await BundledContentPoolProvider().pool(for: IssueDay(.now), language: "tr")
     }
 
     private func issue(_ interests: Set<Interest>, _ profile: ReaderProfile) throws -> MorningCup.Issue {

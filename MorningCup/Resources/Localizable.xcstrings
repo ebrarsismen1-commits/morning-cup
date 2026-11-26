@@ -7881,6 +7881,70 @@
         }
       }
     },
+    "Hangi dilde okumak istersin?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بأي لغة تريد أن تقرأ؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In welcher Sprache möchtest du lesen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which language do you want to read in?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿En qué idioma quieres leer?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans quelle langue veux-tu lire ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In che lingua vuoi leggere?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの言語で読みますか？"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In welke taal wil je lezen?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em qual idioma você quer ler?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangi dilde okumak istersin?"
+          }
+        }
+      }
+    },
     "Hangi konular sabahını güzelleştirir?": {
       "localizations": {
         "ar": {
@@ -10761,6 +10825,134 @@
         }
       }
     },
+    "Menü dilini değiştir": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيير لغة القوائم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menüsprache ändern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change menu language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar idioma de los menús"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer la langue des menus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia lingua dei menu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューの言語を変更"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menutaal wijzigen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudar idioma dos menus"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menü dilini değiştir"
+          }
+        }
+      }
+    },
+    "Menüler telefonunun dilinde. Değiştirmek için iOS Ayarlar'da Morning Cup → Dil'i aç.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتبع القوائم لغة هاتفك. لتغييرها افتح Morning Cup ← اللغة في إعدادات iOS."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Menüs folgen der Sprache deines Telefons. Zum Ändern öffne in den iOS-Einstellungen Morning Cup → Sprache."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menus follow your phone's language. To change it, open Morning Cup → Language in iOS Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los menús siguen el idioma de tu teléfono. Para cambiarlo, abre Morning Cup → Idioma en Ajustes de iOS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les menus suivent la langue de ton téléphone. Pour la changer, ouvre Morning Cup → Langue dans les Réglages iOS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I menu seguono la lingua del telefono. Per cambiarla, apri Morning Cup → Lingua nelle Impostazioni di iOS."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューは端末の言語で表示されます。変更するには、iOSの設定でMorning Cup → 言語を開いてください。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De menu's volgen de taal van je telefoon. Open in iOS-instellingen Morning Cup → Taal om die te wijzigen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os menus seguem o idioma do seu celular. Para mudar, abra Morning Cup → Idioma nos Ajustes do iOS."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menüler telefonunun dilinde. Değiştirmek için iOS Ayarlar'da Morning Cup → Dil'i aç."
+          }
+        }
+      }
+    },
     "Merak peşinde koşan": {
       "localizations": {
         "ar": {
@@ -11272,6 +11464,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Okuma amacına uyuyor: \"%@\"."
+          }
+        }
+      }
+    },
+    "Okuma dili": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لغة القراءة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesesprache"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma de lectura"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue de lecture"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lingua di lettura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読む言語"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leestaal"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma de leitura"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okuma dili"
           }
         }
       }
@@ -13000,6 +13256,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sayın hazırlanıyor…"
+          }
+        }
+      }
+    },
+    "Sayındaki yazılar bu dilde olacak. İstediğin zaman Profil'den değiştirebilirsin.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستكون قصص عددك بهذه اللغة. يمكنك تغييرها متى شئت من الملف الشخصي."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Beiträge deiner Ausgabe sind in dieser Sprache. Du kannst sie jederzeit im Profil ändern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stories in your issue will be in this language. You can change it anytime in Profile."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las historias de tu edición estarán en este idioma. Puedes cambiarlo cuando quieras en Perfil."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les articles de ton numéro seront dans cette langue. Tu peux la changer à tout moment dans le Profil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli articoli del tuo numero saranno in questa lingua. Puoi cambiarla quando vuoi dal Profilo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "号の記事はこの言語になります。プロフィールからいつでも変更できます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De verhalen in je editie zijn in deze taal. Je kunt het altijd wijzigen in Profiel."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As matérias da sua edição vão estar neste idioma. Você pode mudar quando quiser no Perfil."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayındaki yazılar bu dilde olacak. İstediğin zaman Profil'den değiştirebilirsin."
           }
         }
       }
@@ -16404,6 +16724,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeme içme"
+          }
+        }
+      }
+    },
+    "Yeni dil yarın sabahki sayından itibaren geçerli; bugünün sayısı ve yarım kalan okuman aynı kalır.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسري اللغة الجديدة بدءًا من عدد صباح الغد، ويبقى عدد اليوم وقراءتك غير المكتملة كما هما."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die neue Sprache gilt ab der Ausgabe morgen früh; die heutige Ausgabe und deine begonnene Lektüre bleiben, wie sie sind."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The new language applies from tomorrow morning's issue; today's issue and your unfinished reading stay the same."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nuevo idioma se aplica desde la edición de mañana; la de hoy y tu lectura a medias no cambian."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nouvelle langue s'applique dès le numéro de demain matin ; le numéro du jour et ta lecture en cours ne changent pas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nuova lingua vale dal numero di domattina; il numero di oggi e la lettura in corso restano uguali."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい言語は明朝の号から反映されます。今日の号と読みかけの内容は変わりません。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De nieuwe taal geldt vanaf de editie van morgenochtend; de editie van vandaag en je onafgemaakte lezing blijven hetzelfde."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O novo idioma vale a partir da edição de amanhã; a de hoje e sua leitura em andamento continuam iguais."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni dil yarın sabahki sayından itibaren geçerli; bugünün sayısı ve yarım kalan okuman aynı kalır."
           }
         }
       }

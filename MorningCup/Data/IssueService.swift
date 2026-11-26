@@ -9,21 +9,23 @@ enum IssueAvailability: Equatable {
 }
 
 /// Günün sayısını getirir: bugün için kayıt varsa onu güncel havuzla açar, yoksa havuzdan seçip kaydeder.
+///
+/// Okuma dili: yeni sayı okurun seçtiği dilin havuzundan seçilir (`language`). Günün kaydı ise her
+/// zaman oluşturulduğu dilde açılır; okur gün içinde dili değiştirirse bugünkü sayı ve yarım kalan
+/// okuma bozulmaz, yeni dil ertesi günün sayısından itibaren geçerli olur.
 struct IssueService {
     let poolProvider: any ContentPoolProvider
     let store: DailyIssueStore
     var composer = IssueComposer()
-    /// Havuzun dili. Günün kaydı başka bir dilde oluşturulduysa (okur uygulamanın dilini değiştirdi)
-    /// o kayıt bu dilin havuzunda açılamaz; sayı bu dilde yeniden seçilir.
-    private var language: String { poolProvider.language }
 
     func todaysIssue(
         on date: Date,
         interests: Set<Interest>,
         tagAffinity: [String: Double],
-        profile: ReaderProfile = ReaderProfile()
+        profile: ReaderProfile = ReaderProfile(),
+        language: String = AppLocale.sourceLanguage
     ) async throws -> IssueAvailability {
-        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, persist: true)
+        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, persist: true)
     }
 
     /// Onboarding'in sonunda gösterilen ilk sayı. Kaydetmez; aynı girdilerle seçim belirlenimci olduğu için
@@ -32,9 +34,10 @@ struct IssueService {
         on date: Date,
         interests: Set<Interest>,
         tagAffinity: [String: Double],
-        profile: ReaderProfile
+        profile: ReaderProfile,
+        language: String = AppLocale.sourceLanguage
     ) async throws -> IssueAvailability {
-        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, persist: false)
+        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, persist: false)
     }
 
     private func availability(
@@ -42,15 +45,19 @@ struct IssueService {
         interests: Set<Interest>,
         tagAffinity: [String: Double],
         profile: ReaderProfile,
+        language: String,
         persist: Bool
     ) async throws -> IssueAvailability {
         let day = IssueDay(date)
-        let pool = try await poolProvider.pool(for: day)
 
-        if let record = store.record(for: day), record.contentLanguage == language {
-            // Aynı gün sayı değişmez. Kayıttaki her şey yayından kaldırıldıysa gecikme gösterilir.
+        if let record = store.record(for: day) {
+            // Aynı gün sayı değişmez; okur dili değiştirdiyse bile kayıt kendi dilinin havuzunda açılır.
+            // Kayıttaki her şey yayından kaldırıldıysa gecikme gösterilir.
+            let pool = try await poolProvider.pool(for: day, language: record.contentLanguage)
             return composer.resolve(record, in: pool, day: day).map(IssueAvailability.ready) ?? .delayed(missing: [IssueAvailability.allWithdrawn])
         }
+
+        let pool = try await poolProvider.pool(for: day, language: language)
 
         let context = SelectionContext(
             day: day,
