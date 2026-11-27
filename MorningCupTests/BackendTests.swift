@@ -264,6 +264,28 @@ extension StubbedNetworkTests {
         #expect(offline.stories.map(\.id) == online.stories.map(\.id))
     }
 
+    @Test func fallsBackToTheTurkishOnlyFunctionOnAnOlderServer() async throws {
+        let response = try fixture("daily_pool_response")
+        let missing = Data(#"{"code":"PGRST202","message":"Could not find the function public.get_daily_pool(p_day, p_language)"}"#.utf8)
+        StubURLProtocol.reset { request in
+            let params = try JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: Any] ?? [:]
+            return params["p_language"] == nil ? .init(body: response) : .init(status: 404, body: missing)
+        }
+        let pool = try await makeProvider().pool(for: IssueDay(.now), language: "tr")
+        #expect(!pool.stories.isEmpty)
+        let last = try #require(StubURLProtocol.requests.last)
+        #expect(try body(of: last)["p_language"] == nil)
+    }
+
+    @Test func neverFillsAnotherLanguageFromTheOlderServer() async {
+        let missing = Data(#"{"code":"PGRST202","message":"Could not find the function"}"#.utf8)
+        StubURLProtocol.reset { _ in .init(status: 404, body: missing) }
+        await #expect(throws: BackendError.self) {
+            _ = try await makeProvider().pool(for: IssueDay(.now), language: "en")
+        }
+        #expect(StubURLProtocol.requests.count == 1)
+    }
+
     @Test func failsClearlyWhenOfflineWithoutACachedPool() async {
         StubURLProtocol.reset { _ in throw URLError(.notConnectedToInternet) }
         await #expect(throws: BackendError.offline) {
