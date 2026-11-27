@@ -45,9 +45,14 @@ struct RemoteContentPoolProvider: ContentPoolProvider {
         let p_language: String
     }
 
+    /// Dil migration'ı (`20261123120000_content_language`) uygulanmamış sunucudaki eski imza.
+    private struct LegacyParams: Encodable {
+        let p_day: String
+    }
+
     func pool(for day: IssueDay, language: String) async throws -> ContentPool {
         do {
-            let data = try await client.rpc("get_daily_pool", body: Params(p_day: day.key, p_language: language))
+            let data = try await fetch(day: day, language: language)
             let pool = try BundledContentPoolProvider.decode(data)
             store(data, for: day, language: language)
             return pool
@@ -55,6 +60,24 @@ struct RemoteContentPoolProvider: ContentPoolProvider {
             if let cached = cachedPool(for: day, language: language) { return cached }
             throw error
         }
+    }
+
+    /// Sunucu dilli `get_daily_pool(p_day, p_language)` fonksiyonunu henüz tanımıyorsa (PostgREST
+    /// `PGRST202`) Türkçe havuz eski `get_daily_pool(p_day)` ile alınır. Eski sunucuda bütün içerik
+    /// Türkçedir; başka bir dil hiçbir zaman eski fonksiyondan doldurulmaz. Böylece bu sürüm,
+    /// migration canlıya alınmadan da Türkçe okuru karşılar.
+    private func fetch(day: IssueDay, language: String) async throws -> Data {
+        do {
+            return try await client.rpc("get_daily_pool", body: Params(p_day: day.key, p_language: language))
+        } catch let error as BackendError {
+            guard language == AppLocale.sourceLanguage, Self.isMissingFunction(error) else { throw error }
+            return try await client.rpc("get_daily_pool", body: LegacyParams(p_day: day.key))
+        }
+    }
+
+    static func isMissingFunction(_ error: BackendError) -> Bool {
+        guard case .http(let status, let message) = error else { return false }
+        return status == 404 && message.contains("PGRST202")
     }
 
     /// Her dilin önbelleği ayrıdır.
