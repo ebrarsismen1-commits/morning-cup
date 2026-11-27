@@ -42,8 +42,8 @@ create policy "Herkes açık dilleri görür" on public.open_content_languages
   for select to authenticated using (true);
 create policy "Editörler dil açar ya da kapatır" on public.open_content_languages
   for update to authenticated
-  using ((select public.is_editor()))
-  with check ((select public.is_editor()));
+  using ((select private.is_editor()))
+  with check ((select private.is_editor()));
 
 revoke all on public.open_content_languages from anon;
 
