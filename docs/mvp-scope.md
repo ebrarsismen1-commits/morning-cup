@@ -66,7 +66,7 @@ Gelişmiş öneri algoritması ilk sürüm için gerekli değildir.
 
 Hak, yeni sayıya ilk kez başlandığında tüketilir. Tekrar açılış hak harcamaz; başlanan sayı yarıda kilitlenmez. Kullanılmayan haklar devretmez.
 
-**Lansman fiyatı: 49,99 TL/ay ya da 399,99 TL/yıl (aylığa göre %33 ucuz), ikisinde de 7 gün ücretsiz deneme.** Önceki hipotez 29,90 TL/aydı; KDV ve App Store payından sonra içerik maliyetini karşılamadığı için yükseltildi. Ücretsiz deneme abonelik grubunda okur başına bir kez kullanılır. Fiyat, ödeme isteği ölçüldükçe gözden geçirilir.
+**Lansman fiyatı (Türkiye): 99,99 TL/ay ya da 799,99 TL/yıl (aylığa göre %33 ucuz), ikisinde de 7 gün ücretsiz deneme.** Önce 29,90 TL, sonra 49,99 TL/ay düşünülmüştü. 26 Kasım 2026'da yükseltildi: 49,99 TL yaklaşık 1 dolardı, Spotify'ın (115 TL) ve yerli seçki ve öğrenme uygulamalarının (80–130 TL) altında kalıyordu (Project Scale 2027, Faz 01). Türkiye fiyatı elle belirlenir. Diğer ülkeler, o ülkenin dilinde içerik açılana kadar Apple'ın otomatik eşitlemesinde kalır, sonra elle fiyatlanır. Ücretsiz deneme abonelik grubunda okur başına bir kez kullanılır. Fiyat, ödeme isteği ölçüldükçe gözden geçirilir.
 
 ## 5. Kapsam dışı
 

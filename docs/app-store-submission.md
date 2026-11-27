@@ -2,6 +2,14 @@
 
 26 Kasım 2026. Bu sürüm için kontrol listesi ve App Store Connect'e girilecek metinler. Eksiklerin genel listesi `docs/launch-gaps.md`'de.
 
+> **Kurucu kararları (26 Kasım 2026, Project Scale 2027 Faz 01):**
+> - 1.0, 10 dille çıkıyor (PR #20); gönderim bu yüzden ertelendi.
+> - Birincil kategori Eğitim, ikincil Kitaplar.
+> - Türkiye fiyatı 99,99 TL/ay ve 799,99 TL/yıl.
+> - Açıklama artık "gündemden" haber vaat etmiyor.
+>
+> Aşağıdaki "Bugün denetlenenler" tablosu PR #20 birleşmeden önceki `main` içindir; birleşmeden sonra testler yeniden koşulmalı. Diğer dillerin mağaza metinleri `docs/app-store-metadata.md`'de.
+
 ## Bugün denetlenenler
 
 | Konu | Sonuç |
@@ -20,6 +28,13 @@ Buradan denetlenemeyenler: `delete-account` için Apple anahtarı sırları (`AP
 
 ## Gönderimden önce (sırayla)
 
+0. **10 dil hazırlığı (PR #20):**
+   - PR #20 güncel `main` ile birleşip testleri geçsin.
+   - Migration'ları canlıya bu sırayla uygula: önce `supabase/migrations/20261123120000_content_language.sql`, sonra `20261126120000_open_content_languages.sql`. Uygulanmazsa yeni sürüm günün havuzunu alamaz. Eski sürüm etkilenmez.
+   - 1.0'da açılacak her dil için onaylı en az bir haftalık içerik olsun: `scripts/check_readiness.py --language <dil>` çıkış kodu 0 vermeli.
+   - Hazır dili Editör Masası'nda **"Okura açık"** anahtarıyla aç. Uygulama açık diller listesini sunucudan alır; dil açmak ya da kapatmak yeni sürüm gerektirmez. Açık olmayan dilin okuru Türkçe içerik alır. İngilizce bir inceleme cihazı da Türkçe okur.
+   - O dilin mağaza metni "yazılar şimdilik Türkçe" demeli (`docs/app-store-metadata.md`).
+   - **Paid Apps sözleşmesi, vergi ve banka bilgisi** App Store Connect → Business'ta etkin olmalı. Değilse abonelikler incelemede yüklenmez.
 1. **Arşivi güncel `main`'den ve `Backend.plist` olan kopyadan al.** `Backend.plist` gitignore'da; yalnızca ana klasörde (`~/Developer/morning-cup`) var. O klasör `origin/main`'in 3 commit gerisinde (takım imzası ve sabah bildirimi eksik). Önce:
    ```bash
    git -C ~/Developer/morning-cup pull --ff-only
@@ -31,8 +46,10 @@ Buradan denetlenemeyenler: `delete-account` için Apple anahtarı sırları (`AP
    ```
 3. **Xcode → Product → Archive** (şema MorningCup, hedef "Any iOS Device"). Otomatik imzalama App ID'ye Sign in with Apple ve App Group yeteneklerini ekler. Organizer → Distribute App → App Store Connect → Upload.
 4. **App Store Connect → Abonelikler**: tek grup içinde aynı seviyede iki ürün:
-   - `com.ebrarsismen.MorningCup.premium.monthly`: 49,99 TL / ay, tanıtım teklifi "Ücretsiz deneme, 1 hafta"
-   - `com.ebrarsismen.MorningCup.premium.yearly`: 399,99 TL / yıl, aynı deneme
+   - `com.ebrarsismen.MorningCup.premium.monthly`: 99,99 TL / ay, tanıtım teklifi "Ücretsiz deneme, 1 hafta"
+   - `com.ebrarsismen.MorningCup.premium.yearly`: 799,99 TL / yıl, aynı deneme
+
+   Fiyatlandırmada temel ülke **Türkiye**, fiyat elle girilir. Diğer ülkeler şimdilik Apple'ın otomatik eşitlemesinde kalır; ABD yaklaşık 1,99 $/ay olur. Bir ülkenin dilinde içerik açılınca o ülke elle fiyatlanır: ABD 7,99 $ / 59,99 $, İngiltere 6,99 £ / 49,99 £, Almanya 7,99 € / 59,99 € (Faz 01 fiyat matrisi).
    Her ürüne görünen ad, açıklama ve **inceleme ekran görüntüsü** (paywall) gerekir; durum "Gönderime hazır" olmalı.
 5. **Sürüm sayfasındaki "Uygulama İçi Satın Alımlar ve Abonelikler" bölümünden iki aboneliği seç.** İlk abonelikler uygulamanın ilk sürümüyle birlikte gönderilmek zorunda; seçilmezse ürünler incelemede yüklenmez ve uygulama reddedilir.
 6. Aşağıdaki metinleri gir, yüklenen build'i seç, **Gönder**.
@@ -42,14 +59,14 @@ Buradan denetlenemeyenler: `delete-account` için Apple anahtarı sırları (`AP
 **Uygulama bilgileri**
 - Ad: Morning Cup
 - Alt başlık (en çok 30 karakter): Her sabah 7–10 dakikalık sayı
-- Kategori: Haberler (birincil), Eğitim (ikincil)
+- Kategori: Eğitim (birincil), Kitaplar (ikincil)
 - Gizlilik Politikası URL'si: https://morningcupapp.github.io/gizlilik.html
 - Destek URL'si: https://morningcupapp.github.io (destek e-postası: morningcupapp@gmail.com)
 - Yaş sınırı: anketteki her cevap "Yok" → 4+. Çocuk kategorisini seçme.
 
 **Açıklama (taslak)**
 
-> Morning Cup her sabah sana özel, 7–10 dakikada bitecek kısa bir sayı hazırlar: gündemden iki önemli gelişme, ilgi alanlarına göre seçilmiş bir yazı, bir merak durağı, bir kültür molası, günün bilgisi ve üzerine düşünmen için bir soru.
+> Morning Cup her sabah sana özel, 7–10 dakikada bitecek kısa bir sayı hazırlar: dünyayı anlamana yardım eden iki büyük fikir ya da önemli gelişme, ilgi alanlarına göre seçilmiş bir yazı, bir merak durağı, bir kültür molası, günün bilgisi ve üzerine düşünmen için bir soru.
 >
 > Her yazı editörden geçer ve kaynaklarıyla gelir. Sayı bittiğinde bitti: sonsuz akış yok.
 >
@@ -64,7 +81,7 @@ Buradan denetlenemeyenler: `delete-account` için Apple anahtarı sırları (`AP
 > Kullanım Koşulları: https://morningcupapp.github.io/kosullar.html
 > Gizlilik Politikası: https://morningcupapp.github.io/gizlilik.html
 
-- Anahtar kelimeler (en çok 100 karakter): `günlük,bülten,haber,okuma,öğren,kültür,bilim,merak,kişisel,sabah,özet,bilgi,kitap,tarih`
+- Anahtar kelimeler (en çok 100 karakter): `genel kültür,merak,bilgi,kültür,okuma,öğren,kitap,tarih,bilim,sanat,felsefe,günlük,psikoloji,uzay`. Ad ve alt başlıktaki kelimeler (morning, cup, sabah, sayı) tekrar edilmez, çünkü Apple onları zaten arar.
 - Tanıtım metni: Her sabah 7–10 dakikada biten, sana göre seçilmiş bir sayı.
 
 **App Privacy (gizlilik etiketleri)**: `PrivacyInfo.xcprivacy` ile aynı olmalı.
@@ -82,8 +99,11 @@ Buradan denetlenemeyenler: `delete-account` için Apple anahtarı sırları (`AP
 - Notlar (İngilizce, olduğu gibi yapıştır):
 
 ```
-Morning Cup is a daily reading issue in Turkish (7–10 minutes). No login is required: the app
-creates an anonymous session on first launch, so no demo account is needed.
+Morning Cup is a daily reading issue (7–10 minutes). The interface is available in 10 languages.
+Stories are written in Turkish; [LIST THE CONTENT LANGUAGES OPENED IN THIS BUILD] are also
+available and can be chosen under Profil (Profile) → Okuma dili (Reading language). A reader whose
+language has no content yet reads the Turkish edition. No login is required: the app creates an
+anonymous session on first launch, so no demo account is needed.
 
 How to review:
 1. Pick a few interests on the welcome screens; today's issue appears on the "Bugün" (Today) tab.
@@ -107,5 +127,5 @@ All stories are written and approved by our editors and show their sources in th
 
 ## Gönderdikten sonra
 
-- İnceleme sürerken her gün sayı çıkmalı: `scripts/check_readiness.py`'ı her sabah çalıştır (editör anahtarı `scripts/.env`'de) ya da Editör Masası'nın açılış uyarısına bak. Şu an güne bağlı gelişme yazısı yok; 4 zamansız gelişme yazısı dönerek kullanılıyor, okur birkaç gün içinde tekrar görür.
+- İnceleme sürerken her gün sayı çıkmalı: `scripts/check_readiness.py`'ı her sabah çalıştır (editör anahtarı `scripts/.env`'de) ya da Editör Masası'nın açılış uyarısına bak. Bunu açık her dil için `--language <dil>` ile yap. Şu an güne bağlı gelişme yazısı yok; 4 zamansız gelişme yazısı dönerek kullanılıyor, okur birkaç gün içinde tekrar görür.
 - Supabase'te **e-posta ile kayıt** açık; uygulama bunu kullanmıyor. Authentication → Providers → Email kapatılırsa publishable anahtarla dışarıdan hesap açılamaz.
