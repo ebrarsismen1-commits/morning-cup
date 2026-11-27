@@ -329,7 +329,8 @@ const blocking = (f) => f.some(([s]) => s === "bad");
 //     "notes": { "<id>": "editörün bakması gereken yer" } }
 // Satırlar veritabanı biçimindedir (snake_case). Hepsi taslak olarak eklenir, var olan kimliklere
 // dokunulmaz; engelleyici kalite sorunu olan satır eklenmez. Onay her zaman editördedir.
-const IMPORT_TABLES = [["stories", "stories"], ["today_i_learned", "til"], ["question_templates", "questions"]];
+// Üçüncü alan: tabloda `ai_drafted` sütunu var mı (question_templates'te yok).
+const IMPORT_TABLES = [["stories", "stories", true], ["today_i_learned", "til", true], ["question_templates", "questions", false]];
 const SYSTEM_FIELDS = ["status", "approved_by", "approved_at", "created_at", "updated_at"];
 
 async function importDrafts(file) {
@@ -340,10 +341,12 @@ async function importDrafts(file) {
   if (!LANGS.includes(fileLang)) return toast(`Desteklenmeyen dil: ${fileLang}`, true);
   const notes = doc.notes || {};
   const added = [], skipped = [];
-  for (const [table, tab] of IMPORT_TABLES) {
+  for (const [table, tab, hasAIFlag] of IMPORT_TABLES) {
     for (const raw of doc[table] || []) {
-      const row = { ...raw, language: raw.language || fileLang, ai_drafted: true };
+      const row = { ...raw, language: raw.language || fileLang };
       for (const f of SYSTEM_FIELDS) delete row[f];
+      if (hasAIFlag) row.ai_drafted = true;
+      else delete row.ai_drafted;
       const findings = CHECK[tab](row);
       if (blocking(findings)) {
         skipped.push(`${row.id}: ${findings.filter(([s]) => s === "bad").map(([, m]) => m).join("; ")}`);
