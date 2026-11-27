@@ -43,6 +43,7 @@ header h1 { font-size: 22px; margin-right: 8px; }
 .tabs button.on { background: var(--coffee); color: #fff; }
 header .spacer { flex: 1; }
 header .who { color: var(--muted); font-size: 13px; }
+header .lang { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 
 /* Yerleşim */
 #app main { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; min-height: calc(100vh - 64px); }
@@ -133,6 +134,23 @@ header .who { color: var(--muted); font-size: 13px; }
       <button data-tab="questions">Günün sorusu</button>
       <button data-tab="coverage">İçerik durumu</button>
     </div>
+    <label class="lang">İçerik dili
+      <select id="lang">
+        <option value="tr">Türkçe</option>
+        <option value="en">İngilizce</option>
+        <option value="de">Almanca</option>
+        <option value="fr">Fransızca</option>
+        <option value="es">İspanyolca</option>
+        <option value="it">İtalyanca</option>
+        <option value="pt">Portekizce (Brezilya)</option>
+        <option value="nl">Felemenkçe</option>
+        <option value="ar">Arapça</option>
+        <option value="ja">Japonca</option>
+      </select>
+    </label>
+    <label class="lang hidden" id="openWrap" title="Açık diller okurların uygulamasında seçilebilir; sunucudan okunur, yeni sürüm gerekmez">
+      <input type="checkbox" id="openLang"> Okura açık
+    </label>
     <div class="spacer"></div>
     <span class="who" id="who"></span>
     <button class="ghost" id="logout">Çıkış</button>
@@ -148,6 +166,8 @@ header .who { color: var(--muted); font-size: 13px; }
         </div>
         <input id="search" type="text" placeholder="Başlıkta ara">
         <button id="newBtn">+ Yeni taslak</button>
+        <button class="ghost" id="importBtn" title="Claude ile hazırlanan taslak dosyasını (scripts/drafts/*.json) ekler">Taslak içe aktar</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
       </div>
       <div id="list"></div>
     </aside>
@@ -186,7 +206,12 @@ const KINDS = { development: "Önemli gelişme", interest: "Sana göre", curiosi
 const STATUS = { draft: "Taslak", approved: "Onaylı", withdrawn: "Geri çekildi" };
 const TABLE = { stories: "stories", til: "today_i_learned", questions: "question_templates" };
 
-const state = { tab: "stories", status: "draft", q: "", rows: [], selectedId: null, draft: null, dirty: false, user: null };
+// İçerik dili: her dilin havuzu, taslakları ve hazırlığı ayrıdır (supabase public.content_language).
+// Seçim bu tarayıcıda hatırlanır.
+const LANGS = ["tr", "en", "de", "fr", "es", "it", "pt", "nl", "ar", "ja"];
+const LANG_NAMES = { tr: "Türkçe", en: "İngilizce", de: "Almanca", fr: "Fransızca", es: "İspanyolca", it: "İtalyanca", pt: "Portekizce", nl: "Felemenkçe", ar: "Arapça", ja: "Japonca" };
+const savedLang = (() => { try { return localStorage.getItem("editor.lang"); } catch { return null; } })();
+const state = { tab: "stories", status: "draft", q: "", rows: [], selectedId: null, draft: null, dirty: false, user: null, lang: LANGS.includes(savedLang) ? savedLang : "tr" };
 const $ = (id) => document.getElementById(id);
 
 function el(tag, attrs = {}, ...children) {
@@ -241,9 +266,17 @@ function checkSources(sources) {
   return out;
 }
 
+// Japonca/Çincede kelimeler boşlukla ayrılmaz: iki karakter bir kelime sayılır (quality.py ile aynı).
+const CJK = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/g;
+function wordCount(t) {
+  t = t || "";
+  const cjk = (t.match(CJK) || []).length;
+  return t.replace(CJK, " ").split(/\s+/).filter(Boolean).length + Math.floor(cjk / 2);
+}
+
 function storyWords(r) {
   return [r.title, r.what_happened, r.context, r.why_it_matters, r.key_idea]
-    .reduce((n, t) => n + (t || "").split(/\s+/).filter(Boolean).length, 0);
+    .reduce((n, t) => n + wordCount(t), 0);
 }
 
 function checkStory(r) {
@@ -289,6 +322,49 @@ const CHECK = { stories: checkStory, til: checkTil, questions: checkQuestion };
 const blocking = (f) => f.some(([s]) => s === "bad");
 
 // ---------------------------------------------------------------------------
+// Taslak içe aktarma
+// ---------------------------------------------------------------------------
+// İçerik her gün Claude ile sohbette hazırlanır ve scripts/drafts/<gün>-<dil>.json olarak kaydedilir:
+//   { "language": "tr", "stories": [...], "today_i_learned": [...], "question_templates": [...],
+//     "notes": { "<id>": "editörün bakması gereken yer" } }
+// Satırlar veritabanı biçimindedir (snake_case). Hepsi taslak olarak eklenir, var olan kimliklere
+// dokunulmaz; engelleyici kalite sorunu olan satır eklenmez. Onay her zaman editördedir.
+const IMPORT_TABLES = [["stories", "stories"], ["today_i_learned", "til"], ["question_templates", "questions"]];
+const SYSTEM_FIELDS = ["status", "approved_by", "approved_at", "created_at", "updated_at"];
+
+async function importDrafts(file) {
+  let doc;
+  try { doc = JSON.parse(await file.text()); }
+  catch { return toast("Dosya okunamadı: geçerli bir JSON değil.", true); }
+  const fileLang = doc.language || state.lang;
+  if (!LANGS.includes(fileLang)) return toast(`Desteklenmeyen dil: ${fileLang}`, true);
+  const notes = doc.notes || {};
+  const added = [], skipped = [];
+  for (const [table, tab] of IMPORT_TABLES) {
+    for (const raw of doc[table] || []) {
+      const row = { ...raw, language: raw.language || fileLang, ai_drafted: true };
+      for (const f of SYSTEM_FIELDS) delete row[f];
+      const findings = CHECK[tab](row);
+      if (blocking(findings)) {
+        skipped.push(`${row.id}: ${findings.filter(([s]) => s === "bad").map(([, m]) => m).join("; ")}`);
+        continue;
+      }
+      const { error } = await sb.from(table).insert(row);
+      if (error) skipped.push(`${row.id}: ${explain(error)}`);
+      else added.push(row.id);
+    }
+  }
+  const lines = [`${added.length} taslak eklendi (${LANG_NAMES[fileLang] || fileLang}).`];
+  if (skipped.length) lines.push("", "Eklenmeyenler:", ...skipped);
+  const noted = added.filter((id) => notes[id]);
+  if (noted.length) lines.push("", "Bakman gereken yerler:", ...noted.map((id) => `• ${id}: ${notes[id]}`));
+  alert(lines.join("\n"));
+  if (fileLang !== state.lang) { $("lang").value = fileLang; $("lang").dispatchEvent(new Event("change")); }
+  else { state.status = "draft"; await load(); }
+  checkReadiness();
+}
+
+// ---------------------------------------------------------------------------
 // Giriş
 // ---------------------------------------------------------------------------
 async function boot() {
@@ -328,6 +404,7 @@ async function enter(user) {
   $("who").textContent = user.email || "";
   setTab("stories");
   checkReadiness();
+  loadOpenState();
 }
 
 // ---------------------------------------------------------------------------
@@ -341,7 +418,7 @@ function dayLabel(iso) {
 }
 
 async function fetchReadiness() {
-  const { data, error } = await sb.rpc("pool_readiness", { p_days: READINESS_DAYS });
+  const { data, error } = await sb.rpc("pool_readiness", { p_days: READINESS_DAYS, p_language: state.lang });
   if (error) throw error;
   return data;
 }
@@ -403,6 +480,44 @@ function setTab(tab) {
 }
 $("tabs").addEventListener("click", (e) => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); });
 
+// Dilin okurlara açık olup olmadığı (public.open_content_languages). Türkçe hep açıktır.
+async function loadOpenState() {
+  const { data, error } = await sb.from("open_content_languages").select("is_open").eq("language", state.lang).maybeSingle();
+  $("openWrap").classList.toggle("hidden", Boolean(error) || !data);
+  if (error || !data) return;
+  $("openLang").checked = data.is_open;
+  $("openLang").disabled = state.lang === "tr";
+}
+
+$("openLang").addEventListener("change", async (e) => {
+  const open = e.target.checked;
+  const name = LANG_NAMES[state.lang] || state.lang;
+  if (open) {
+    let warning = "";
+    try {
+      const blocked = (await fetchReadiness()).filter((d) => d.missing.length);
+      if (blocked.length) warning = `\n\nDİKKAT: önümüzdeki ${READINESS_DAYS} günün ${blocked.length} gününde ${name} sayı çıkmıyor; bu dili seçen okurlar o günlerde "sayı gecikti" ekranını görür.`;
+    } catch {}
+    if (!confirm(`${name} okurlara açılsın mı? Okurlar bu dili uygulamada seçebilecek.${warning}`)) { e.target.checked = false; return; }
+  } else if (!confirm(`${name} okurlara kapatılsın mı? Bu dili seçmiş okurlar ertesi günden Türkçe ya da telefonlarının dilinde okur.`)) {
+    e.target.checked = true; return;
+  }
+  const { error } = await sb.from("open_content_languages").update({ is_open: open }).eq("language", state.lang);
+  if (error) { toast(explain(error), true); e.target.checked = !open; return; }
+  toast(open ? `${name} okurlara açıldı.` : `${name} okurlara kapatıldı.`);
+});
+
+$("lang").value = state.lang;
+$("lang").addEventListener("change", (e) => {
+  if (!confirmLeave()) { e.target.value = state.lang; return; }
+  state.lang = e.target.value;
+  try { localStorage.setItem("editor.lang", state.lang); } catch {}
+  state.selectedId = null; state.draft = null; setDirty(false);
+  checkReadiness();
+  loadOpenState();
+  setTab(state.tab);
+});
+
 function setStatus(status) {
   if (!confirmLeave()) return;
   state.status = status; state.selectedId = null; state.draft = null; setDirty(false);
@@ -415,7 +530,7 @@ async function load() {
   for (const b of $("statusChips").children) b.classList.toggle("on", b.dataset.status === state.status);
   $("list").replaceChildren(el("div", { class: "empty" }, "Yükleniyor…"));
   renderEditor();
-  const { data, error } = await sb.from(TABLE[state.tab]).select("*").eq("status", state.status).order("updated_at", { ascending: false }).limit(1000);
+  const { data, error } = await sb.from(TABLE[state.tab]).select("*").eq("status", state.status).eq("language", state.lang).order("updated_at", { ascending: false }).limit(1000);
   if (error) { toast(explain(error), true); state.rows = []; }
   else state.rows = data;
   renderList();
@@ -593,7 +708,7 @@ function renderEditor() {
       ...field("Başlık", "title", { max: MAX_TITLE }),
       ...field("Metin", "body", { multiline: true, max: 300, rows: 4, hint: "Kısa: 2–3 cümle, yaklaşık 20 saniyede okunur." }),
       el("label", {}, "Kaynak"), el("div", { class: "source" }, st, su, el("button", { type: "button", onclick: () => d.source.url && window.open(d.source.url, "_blank", "noopener") }, "Aç")),
-      ...readingField(() => Math.min(120, Math.max(5, round5(((d.title || "") + " " + (d.body || "")).split(/\s+/).filter(Boolean).length / 90 * 60)))),
+      ...readingField(() => Math.min(120, Math.max(5, round5(wordCount((d.title || "") + " " + (d.body || "")) / 90 * 60)))),
       ...dateFields(),
     ];
   } else {
@@ -666,17 +781,26 @@ function slug(text) {
   return text.toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, (c) => map[c]).normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 }
 
+$("importBtn").addEventListener("click", () => { if (confirmLeave()) $("importFile").click(); });
+$("importFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (file) await importDrafts(file);
+});
+
 $("newBtn").addEventListener("click", async () => {
   if (!confirmLeave()) return;
   const title = prompt(state.tab === "questions" ? "Soru:" : "Başlık:");
   if (!title || !title.trim()) return;
   const prefix = { stories: "", til: "til-", questions: "q-" }[state.tab];
-  const id = prefix + (slug(title) || "yeni-" + Date.now());
+  // Kimlikler diller arasında da tekil: Türkçe dışındaki taslaklar dil ekiyle biter (ör. sleep-memory-en).
+  const id = prefix + (slug(title) || "yeni-" + Date.now()) + (state.lang === "tr" ? "" : "-" + state.lang);
   const row = state.tab === "stories"
     ? { id, title: title.trim(), kind: "interest", what_happened: "", context: "", why_it_matters: "", key_idea: "", sources: [], tags: [], reading_seconds: 60, is_evergreen: true }
     : state.tab === "til"
       ? { id, title: title.trim(), body: "", source: { title: "", url: "" }, reading_seconds: 20, is_evergreen: true }
       : { id, prompt: title.trim(), detail: null, reading_seconds: 40 };
+  row.language = state.lang;
   const { data, error } = await sb.from(TABLE[state.tab]).insert(row).select().single();
   if (error) return toast(explain(error), true);
   toast("Taslak oluşturuldu.");
@@ -709,10 +833,10 @@ async function renderCoverage() {
   pane.replaceChildren(el("div", { class: "empty" }, "Hesaplanıyor…"));
   const readiness = fetchReadiness().then((days) => ({ days }), (error) => ({ error }));
   const [st, til, qs, drafts] = await Promise.all([
-    sb.from("stories").select("id,kind,tags,deep_dive").eq("status", "approved"),
-    sb.from("today_i_learned").select("id", { count: "exact", head: true }).eq("status", "approved"),
-    sb.from("question_templates").select("id", { count: "exact", head: true }).eq("status", "approved"),
-    sb.from("stories").select("id", { count: "exact", head: true }).eq("status", "draft"),
+    sb.from("stories").select("id,kind,tags,deep_dive").eq("status", "approved").eq("language", state.lang),
+    sb.from("today_i_learned").select("id", { count: "exact", head: true }).eq("status", "approved").eq("language", state.lang),
+    sb.from("question_templates").select("id", { count: "exact", head: true }).eq("status", "approved").eq("language", state.lang),
+    sb.from("stories").select("id", { count: "exact", head: true }).eq("status", "draft").eq("language", state.lang),
   ]);
   const err = st.error || til.error || qs.error || drafts.error;
   if (err) return pane.replaceChildren(el("div", { class: "empty" }, explain(err)));

@@ -19,29 +19,29 @@ nonisolated enum ReadingMotivation: String, Codable, CaseIterable, Identifiable 
 
     var title: String {
         switch self {
-        case .stayInformed: "Dünyada ne olup bittiğini bilmek"
-        case .understand: "Bir şeyin nasıl işlediğini çözmek"
-        case .wonder: "Hiç bilmediğim tuhaf bir şey öğrenmek"
-        case .everyday: "Hayatıma doğrudan dokunan şeyler"
+        case .stayInformed: String(localized: "Dünyada ne olup bittiğini bilmek")
+        case .understand: String(localized: "Bir şeyin nasıl işlediğini çözmek")
+        case .wonder: String(localized: "Hiç bilmediğim tuhaf bir şey öğrenmek")
+        case .everyday: String(localized: "Hayatıma doğrudan dokunan şeyler")
         }
     }
 
     var detail: String {
         switch self {
-        case .stayInformed: "Önemli gelişmeler, bağlamıyla."
-        case .understand: "Bilim, teknoloji, mekanizmalar."
-        case .wonder: "Doğa, tarih, \"bunu bilmiyordum\" anları."
-        case .everyday: "Sağlık, para, alışkanlıklar."
+        case .stayInformed: String(localized: "Önemli gelişmeler, bağlamıyla.")
+        case .understand: String(localized: "Bilim, teknoloji, mekanizmalar.")
+        case .wonder: String(localized: "Doğa, tarih, \"bunu bilmiyordum\" anları.")
+        case .everyday: String(localized: "Sağlık, para, alışkanlıklar.")
         }
     }
 
     /// Profilde gösterilen okur tipi.
     var readerType: String {
         switch self {
-        case .stayInformed: "Gündemin nabzını tutan"
-        case .understand: "Nasıl işlediğini soran"
-        case .wonder: "Merak peşinde koşan"
-        case .everyday: "Hayatın içinden okuyan"
+        case .stayInformed: String(localized: "Gündemin nabzını tutan")
+        case .understand: String(localized: "Nasıl işlediğini soran")
+        case .wonder: String(localized: "Merak peşinde koşan")
+        case .everyday: String(localized: "Hayatın içinden okuyan")
         }
     }
 
@@ -66,17 +66,17 @@ nonisolated enum NewsAppetite: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .everything: "Her şeyden haberdar olmak isterim"
-        case .essentials: "Önemli olanı bilmem yeter"
-        case .light: "Gündemden biraz uzak durmak istiyorum"
+        case .everything: String(localized: "Her şeyden haberdar olmak isterim")
+        case .essentials: String(localized: "Önemli olanı bilmem yeter")
+        case .light: String(localized: "Gündemden biraz uzak durmak istiyorum")
         }
     }
 
     var detail: String {
         switch self {
-        case .everything: "Ekonomi, dünya ve iş haberleri öne çıkar."
-        case .essentials: "Gündem dengeli bir yer tutar."
-        case .light: "Önemli gelişmeler bilimden, sağlıktan, doğadan seçilir."
+        case .everything: String(localized: "Ekonomi, dünya ve iş haberleri öne çıkar.")
+        case .essentials: String(localized: "Gündem dengeli bir yer tutar.")
+        case .light: String(localized: "Önemli gelişmeler bilimden, sağlıktan, doğadan seçilir.")
         }
     }
 
@@ -102,9 +102,9 @@ nonisolated enum SurpriseLevel: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .familiar: "Seçtiğim konularda kalsın"
-        case .balanced: "Arada yeni şeyler göster"
-        case .adventurous: "Beni sık sık şaşırt"
+        case .familiar: String(localized: "Seçtiğim konularda kalsın")
+        case .balanced: String(localized: "Arada yeni şeyler göster")
+        case .adventurous: String(localized: "Beni sık sık şaşırt")
         }
     }
 
@@ -119,7 +119,7 @@ nonisolated enum SurpriseLevel: String, Codable, CaseIterable, Identifiable {
 
     var detail: String {
         let mix = mix
-        return "%\(mix.core) ilgi alanların, %\(mix.adjacent) komşu konular, %\(mix.discovery) keşif."
+        return String(localized: "%\(mix.core) ilgi alanların, %\(mix.adjacent) komşu konular, %\(mix.discovery) keşif.")
     }
 
     /// Hiçbir ilgi alanına ya da komşusuna dokunmayan story'ye keşif yerlerinde eklenen puan.

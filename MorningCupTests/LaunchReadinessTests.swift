@@ -42,7 +42,7 @@ private let pool = ContentPool(
 
 private struct FixedPool: ContentPoolProvider {
     let pool: ContentPool
-    func pool(for day: IssueDay) async throws -> ContentPool { pool }
+    func pool(for day: IssueDay, language: String) async throws -> ContentPool { pool }
 }
 
 /// Yerel saatle sabit tarih; 2026-10-21 çarşamba.
@@ -96,7 +96,7 @@ struct IssueDelayReportingTests {
         let thin = ContentPool(stories: pool.stories.filter { $0.story.kind != .culture }, todayILearned: pool.todayILearned, questions: [])
         let service = IssueService(poolProvider: FixedPool(pool: thin), store: DailyIssueStore(defaults: makeDefaults()))
         let result = try await service.todaysIssue(on: date(21, hour: 9), interests: [], tagAffinity: [:])
-        #expect(result == .delayed(missing: [StoryKind.culture.label, "Günün sorusu"]))
+        #expect(result == .delayed(missing: [StoryKind.culture.reportName, "Günün sorusu"]))
     }
 
     @Test func delayIsReportedOncePerDay() async throws {
@@ -119,7 +119,7 @@ struct IssueDelayReportingTests {
 
         let delays = events.events.filter { $0.name == .issueDelayed }
         #expect(delays.count == 1)
-        #expect(delays.first?.value == StoryKind.culture.label)
+        #expect(delays.first?.value == StoryKind.culture.reportName)
         #expect(delays.first?.issueID == "issue-\(IssueDay(date(21, hour: 9)).key)")
     }
 

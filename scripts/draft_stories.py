@@ -70,6 +70,20 @@ nedenini editor_notes'a yaz.
 - editor_notes: editörün özellikle kontrol etmesi gereken yerler, yorum içeren cümleler, belirsizlikler. \
 Türkçe ve kısa."""
 
+def system_prompt(language):
+    """Türkçe dışındaki diller için taslak dili ve kimlik kuralı eklenir; editör notları Türkçe kalır."""
+    if language == "tr":
+        return SYSTEM_PROMPT
+    name = quality.LANGUAGES[language]
+    return SYSTEM_PROMPT + f"""
+
+Bu taslak Türkçe değil, {name} yazılacak (Morning Cup'ın {name} sürümü için):
+- title, what_happened, context, why_it_matters ve key_idea alanlarını {name} yaz; o dilin okuruna \
+doğal gelen, sade ve sıcak bir üslup kullan. Türkçe bir metni çevirme; kaynağı o dilin okuru için anlat.
+- id İngilizce harflerle başlıktan türesin ve sonu -{language} ile bitsin (ör. sleep-and-memory-{language}).
+- editor_notes yine Türkçe olsun."""
+
+
 DRAFT_SCHEMA = {
     "type": "object",
     "properties": {
@@ -143,7 +157,7 @@ def fetched_urls(content):
     return urls
 
 
-def generate_draft(client, url):
+def generate_draft(client, url, language="tr"):
     """Claude'dan tek bir link için yapılandırılmış taslak alır. (taslak, okunan adresler, kullanım) döner."""
     messages = [{"role": "user", "content": f"Bu kaynaktan bir Morning Cup story taslağı hazırla: {url}"}]
     all_content = []
@@ -156,7 +170,7 @@ def generate_draft(client, url):
             max_tokens=32000,
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
-            system=SYSTEM_PROMPT,
+            system=system_prompt(language),
             output_config={"effort": "high", "format": {"type": "json_schema", "schema": DRAFT_SCHEMA}},
             tools=[{"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 5}],
             messages=messages,
@@ -193,12 +207,15 @@ def from_file(draft):
     return draft, fetched, None
 
 
-def validate(draft, fetched, publish_on):
+def validate(draft, fetched, publish_on, language="tr"):
     """Taslağı veritabanı kurallarına göre denetler ve eklenecek satırı döner."""
     if not draft["usable"]:
         raise DraftError(f"Kaynak story için uygun bulunmadı: {draft['editor_notes']}")
 
     story_id = draft["id"].strip().lower()
+    # Kimlikler diller arasında da tekil: Türkçe dışındaki taslaklar dil ekiyle biter.
+    if language != "tr" and not story_id.endswith(f"-{language}"):
+        story_id = f"{story_id}-{language}"
     if not re.fullmatch(r"[a-z0-9-]+", story_id):
         raise DraftError(f"Geçersiz id: {story_id!r}")
 
@@ -227,6 +244,7 @@ def validate(draft, fetched, publish_on):
         "publish_on": None if draft["is_evergreen"] else publish_on,
         "ai_drafted": True,
         "status": "draft",
+        "language": language,
     }
 
     # Uygulamanın ve veritabanının engelleyici kuralları: bu taslak onaylanamayacağı için eklenmez.
@@ -284,6 +302,8 @@ def main():
     parser.add_argument("--urls-file", type=pathlib.Path, help="Her satırda bir link (collect_candidates.py çıktısı)")
     parser.add_argument("--dry-run", action="store_true", help="Taslağı göster, veritabanına ekleme")
     parser.add_argument("--publish-on", help="Güne bağlı taslaklar için yayın günü (YYYY-AA-GG); varsayılan bugün")
+    parser.add_argument("--language", default="tr", choices=sorted(quality.LANGUAGES),
+                        help="Taslağın dili (varsayılan tr). Her dilin havuzu ayrıdır.")
     args = parser.parse_args()
     if args.urls_file:
         lines = args.urls_file.read_text(encoding="utf-8").splitlines()
@@ -302,14 +322,14 @@ def main():
         jobs = [(d.get("id", "?"), lambda d=d: from_file(d)) for d in (drafts if isinstance(drafts, list) else [drafts])]
     else:
         client = anthropic.Anthropic(api_key=require_env("ANTHROPIC_API_KEY"))
-        jobs = [(url, lambda url=url: generate_draft(client, url)) for url in args.urls]
+        jobs = [(url, lambda url=url: generate_draft(client, url, args.language)) for url in args.urls]
 
     failed = 0
     for label, produce in jobs:
         print(f"\n{label} hazırlanıyor…")
         try:
             draft, fetched, usage = produce()
-            row, dropped, warnings = validate(draft, fetched, publish_on)
+            row, dropped, warnings = validate(draft, fetched, publish_on, args.language)
             print_draft(row, draft["editor_notes"], dropped, warnings, usage)
             if args.dry_run:
                 print("   (--dry-run: eklenmedi)")

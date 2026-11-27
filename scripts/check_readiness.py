@@ -24,6 +24,8 @@ import sys
 import urllib.error
 import urllib.request
 
+import quality
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 COLUMNS = [
@@ -51,10 +53,10 @@ def load_env():
     return url.rstrip("/"), key
 
 
-def fetch(url, key, days):
+def fetch(url, key, days, language="tr"):
     request = urllib.request.Request(
         f"{url}/rest/v1/rpc/pool_readiness",
-        data=json.dumps({"p_days": days}).encode(),
+        data=json.dumps({"p_days": days, "p_language": language}).encode(),
         headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"},
         method="POST",
     )
@@ -80,25 +82,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, default=7, help="Bugünden itibaren kaç gün (1–60)")
     parser.add_argument("--strict", action="store_true", help="İnce günlerde de 1 ile çık")
+    parser.add_argument("--language", default="tr", choices=sorted(quality.LANGUAGES) + ["all"],
+                        help="İçerik dili (varsayılan tr); all: bütün diller")
     args = parser.parse_args()
 
     url, key = load_env()
-    try:
-        rows = fetch(url, key, args.days)
-    except (urllib.error.URLError, TimeoutError) as error:
-        print(f"Hazırlık alınamadı: {error}", file=sys.stderr)
-        return 2
+    languages = list(quality.LANGUAGES) if args.language == "all" else [args.language]
+    failing = False
+    for language in languages:
+        try:
+            rows = fetch(url, key, args.days, language)
+        except (urllib.error.URLError, TimeoutError) as error:
+            print(f"Hazırlık alınamadı ({language}): {error}", file=sys.stderr)
+            return 2
 
-    print(report(rows))
-    blocked = [r for r in rows if r["missing"]]
-    thin = [r for r in rows if not r["missing"] and r["thin"]]
-    if blocked:
-        print(f"\n{len(blocked)} günde sayı çıkmayacak. İlk: {blocked[0]['day']} ({', '.join(blocked[0]['missing'])}).")
-    elif thin:
-        print(f"\nHer gün sayı çıkıyor; {len(thin)} günde bazı yerlerde 3'ten az aday var.")
-    else:
-        print("\nÖnümüzdeki günlerin hepsi hazır.")
-    return 1 if blocked or (args.strict and thin) else 0
+        print(f"\n== {quality.LANGUAGES[language]} ({language})")
+        print(report(rows))
+        blocked = [r for r in rows if r["missing"]]
+        thin = [r for r in rows if not r["missing"] and r["thin"]]
+        if blocked:
+            print(f"\n{len(blocked)} günde sayı çıkmayacak. İlk: {blocked[0]['day']} ({', '.join(blocked[0]['missing'])}).")
+        elif thin:
+            print(f"\nHer gün sayı çıkıyor; {len(thin)} günde bazı yerlerde 3'ten az aday var.")
+        else:
+            print("\nÖnümüzdeki günlerin hepsi hazır.")
+        failing = failing or bool(blocked or (args.strict and thin))
+    return 1 if failing else 0
 
 
 if __name__ == "__main__":

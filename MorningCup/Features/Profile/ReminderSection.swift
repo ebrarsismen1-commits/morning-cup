@@ -11,7 +11,7 @@ struct ReminderSection: View {
         let reminders = model.reminders
 
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading("Sabah hatırlatması")
+            SectionHeading(String(localized: "Sabah hatırlatması"))
                 .padding(.bottom, 4)
 
             VStack(alignment: .leading, spacing: 16) {
@@ -60,8 +60,8 @@ struct ReminderSection: View {
 
     private var detail: String {
         isActive
-            ? "Her sabah saat \(model.reminders.timeText). Sayısını bitirdiğin günler ve ücretsiz hakkının bittiği haftalar atlanır."
-            : "Sayın hazır olduğunda kısa bir bildirim. Saati sen seçersin."
+            ? String(localized: "Her sabah saat \(model.reminders.timeText). Sayısını bitirdiğin günler ve ücretsiz hakkının bittiği haftalar atlanır.")
+            : String(localized: "Sayın hazır olduğunda kısa bir bildirim. Saati sen seçersin.")
     }
 
     private var enabledBinding: Binding<Bool> {
@@ -113,8 +113,8 @@ struct ReminderOfferCard: View {
                         Task {
                             let isOn = await model.enableReminder()
                             result = isOn
-                                ? "Tamam, yarın sabah görüşürüz."
-                                : "Bildirim izni verilmedi. İstersen Profil'den açabilirsin."
+                                ? String(localized: "Tamam, yarın sabah görüşürüz.")
+                                : String(localized: "Bildirim izni verilmedi. İstersen Profil'den açabilirsin.")
                             isWorking = false
                         }
                     }
@@ -127,7 +127,7 @@ struct ReminderOfferCard: View {
 
                     Button("Şimdi değil") {
                         model.reminders.wasOffered = true
-                        result = "Peki. Profil'den istediğin zaman açabilirsin."
+                        result = String(localized: "Peki. Profil'den istediğin zaman açabilirsin.")
                     }
                     .font(.ui(15, weight: .medium, relativeTo: .subheadline))
                     .foregroundStyle(Palette.rose)

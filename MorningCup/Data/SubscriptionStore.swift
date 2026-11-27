@@ -53,8 +53,8 @@ final class SubscriptionStore {
 
         var errorDescription: String? {
             switch self {
-            case .productUnavailable: "Abonelik şu anda yüklenemedi. Bağlantını kontrol edip tekrar dene."
-            case .unverified: "Satın alma App Store tarafından doğrulanamadı."
+            case .productUnavailable: String(localized: "Abonelik şu anda yüklenemedi. Bağlantını kontrol edip tekrar dene.")
+            case .unverified: String(localized: "Satın alma App Store tarafından doğrulanamadı.")
             }
         }
     }
@@ -162,22 +162,22 @@ final class SubscriptionStore {
     /// "7 gün", "1 ay" gibi; tek haftalık deneme okura daha somut geldiği için gün olarak söylenir.
     nonisolated static func durationText(value: Int, unit: Product.SubscriptionPeriod.Unit) -> String {
         switch unit {
-        case .day: "\(value) gün"
-        case .week: "\(value * 7) gün"
-        case .month: "\(value) ay"
-        case .year: "\(value) yıl"
-        @unknown default: "\(value) gün"
+        case .day: String(localized: "\(value) gün")
+        case .week: String(localized: "\(value * 7) gün")
+        case .month: String(localized: "\(value) ay")
+        case .year: String(localized: "\(value) yıl")
+        @unknown default: String(localized: "\(value) gün")
         }
     }
 
     /// Fiyatın yanındaki dönem: "ay", "yıl".
     nonisolated static func periodText(_ period: Product.SubscriptionPeriod) -> String {
         switch period.unit {
-        case .day: period.value == 1 ? "gün" : "\(period.value) gün"
-        case .week: period.value == 1 ? "hafta" : "\(period.value) hafta"
-        case .month: period.value == 1 ? "ay" : "\(period.value) ay"
-        case .year: period.value == 1 ? "yıl" : "\(period.value) yıl"
-        @unknown default: "dönem"
+        case .day: period.value == 1 ? String(localized: "gün") : String(localized: "\(period.value) gün")
+        case .week: period.value == 1 ? "hafta" : String(localized: "\(period.value) hafta")
+        case .month: period.value == 1 ? "ay" : String(localized: "\(period.value) ay")
+        case .year: period.value == 1 ? String(localized: "yıl") : String(localized: "\(period.value) yıl")
+        @unknown default: String(localized: "dönem")
         }
     }
 }

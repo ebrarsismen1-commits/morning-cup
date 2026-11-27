@@ -78,8 +78,8 @@ extension WidgetSnapshot {
         pageCount: 7,
         currentPage: 2,
         isStarted: true,
-        nextKicker: "Sana göre",
-        nextTitle: "Uykunun hafızayı nasıl düzenlediği"
+        nextKicker: String(localized: "Sana göre"),
+        nextTitle: String(localized: "Uykunun hafızayı nasıl düzenlediği")
     )
 }
 
@@ -108,7 +108,7 @@ private struct SmallView: View {
                 Image(systemName: "cup.and.saucer.fill")
                     .foregroundStyle(Palette.rose)
                 Spacer()
-                Text(entry.date, format: .dateTime.day().month(.abbreviated).locale(Locale(identifier: "tr_TR")))
+                Text(entry.date, format: .dateTime.day().month(.abbreviated).locale(AppLocale.current))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Palette.coffeeSecondary)
             }
@@ -137,7 +137,7 @@ private struct MediumView: View {
 
             if let snapshot = entry.state.snapshot, let title = snapshot.nextTitle {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text((snapshot.isCompleted ? "Bugün okudun" : snapshot.nextKicker ?? "Sıradaki").uppercased(with: Locale(identifier: "tr_TR")))
+                    Text((snapshot.isCompleted ? String(localized: "Bugün okudun") : snapshot.nextKicker ?? String(localized: "Sıradaki")).uppercased(with: AppLocale.current))
                         .font(.system(size: 10, weight: .semibold))
                         .tracking(1)
                         .foregroundStyle(Palette.rose)
@@ -205,21 +205,21 @@ private extension Entry.State {
 
     var headline: String {
         switch self {
-        case .newDay: "Bugünün fincanı seni bekliyor."
-        case .delayed: "Bugünün sayısı biraz gecikti."
-        case .ready: "Your cup is ready."
-        case .inProgress: "Kaldığın yerden devam et."
-        case .completed: "Bugünün sayısını bitirdin."
+        case .newDay: String(localized: "Bugünün fincanı seni bekliyor.")
+        case .delayed: String(localized: "Bugünün sayısı biraz gecikti.")
+        case .ready: String(localized: "Your cup is ready.")
+        case .inProgress: String(localized: "Kaldığın yerden devam et.")
+        case .completed: String(localized: "Bugünün sayısını bitirdin.")
         }
     }
 
     var detail: String {
         switch self {
-        case .newDay: "Açmak için dokun"
-        case .delayed: "Hazır olunca burada"
-        case .ready(let snapshot): "\(snapshot.estimatedMinutes) dk · \(snapshot.pageCount) bölüm"
-        case .inProgress(let snapshot): "\(min(snapshot.currentPage + 1, snapshot.pageCount))/\(snapshot.pageCount) bölüm"
-        case .completed: "Yarın yeni sayı"
+        case .newDay: String(localized: "Açmak için dokun")
+        case .delayed: String(localized: "Hazır olunca burada")
+        case .ready(let snapshot): String(localized: "\(snapshot.estimatedMinutes) dk · \(snapshot.pageCount) bölüm")
+        case .inProgress(let snapshot): String(localized: "\(min(snapshot.currentPage + 1, snapshot.pageCount))/\(snapshot.pageCount) bölüm")
+        case .completed: String(localized: "Yarın yeni sayı")
         }
     }
 }

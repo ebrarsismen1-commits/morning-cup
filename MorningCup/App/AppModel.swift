@@ -35,6 +35,7 @@ final class AppModel {
     private let widget: any WidgetPublishing
     private let poolProvider: any ContentPoolProvider
     private let accountBackend: (any AccountBackend)?
+    private let openLanguagesSource: (any OpenLanguagesSource)?
     private let now: () -> Date
 
     private(set) var account: AccountState
@@ -73,6 +74,7 @@ final class AppModel {
         widget: any WidgetPublishing = WidgetCenterPublisher(),
         poolProvider: any ContentPoolProvider = BundledContentPoolProvider(),
         accountBackend: (any AccountBackend)? = nil,
+        openLanguagesSource: (any OpenLanguagesSource)? = nil,
         now: @escaping () -> Date = Date.init
     ) {
         self.preferences = preferences
@@ -89,6 +91,7 @@ final class AppModel {
         self.widget = widget
         self.poolProvider = poolProvider
         self.accountBackend = accountBackend
+        self.openLanguagesSource = openLanguagesSource
         self.now = now
         account = Self.accountState(for: accountBackend)
     }
@@ -105,13 +108,21 @@ final class AppModel {
             model = AppModel(
                 events: SyncingEventTracker(local: LocalEventLog(), uploader: client),
                 poolProvider: RemoteContentPoolProvider(client: client),
-                accountBackend: client
+                accountBackend: client,
+                openLanguagesSource: client
             )
         } else {
             model = AppModel()
         }
         model.subscription.start()
         return model
+    }
+
+    /// Okurlara açık dilleri sunucudan alıp cihazda saklar (açılışta ve öne gelince). Sunucuya
+    /// ulaşılamazsa son bilinen liste kalır; hiç alınamadıysa yalnızca Türkçe.
+    func refreshOpenLanguages() async {
+        guard let openLanguagesSource, let languages = try? await openLanguagesSource.openLanguages() else { return }
+        AppLocale.storeOpenLanguages(languages)
     }
 
     /// Bugünün sayısı yüklüyse bir şey yapmaz; gün değiştiyse ya da sayı gecikmişse yeniden dener.
@@ -136,7 +147,8 @@ final class AppModel {
                     on: day.date,
                     interests: preferences.interests,
                     tagAffinity: learnedAffinity,
-                    profile: preferences.profile
+                    profile: preferences.profile,
+                    language: preferences.readingLanguage
                 )
                 // Widget özeti yeni günün anahtarıyla yazılsın diye gün, durumdan önce güncellenir.
                 loadedDay = day
@@ -169,7 +181,8 @@ final class AppModel {
             on: now(),
             interests: preferences.interests,
             tagAffinity: learnedAffinity,
-            profile: preferences.profile
+            profile: preferences.profile,
+            language: preferences.readingLanguage
         )
         if case .ready(let issue) = result { return issue }
         return nil
@@ -277,7 +290,8 @@ final class AppModel {
                 newsAppetite: preferences.newsAppetite.rawValue,
                 surprise: preferences.surprise.rawValue,
                 hasCompletedOnboarding: preferences.hasCompletedOnboarding,
-                updatedAt: updatedAt
+                updatedAt: updatedAt,
+                contentLanguage: preferences.contentLanguage
             )
         }
         if let updatedAt = saved.updatedAt {
@@ -330,8 +344,8 @@ final class AppModel {
 
     // MARK: - Sabah hatırlatması
 
-    static let reminderTitle = "Günaydın"
-    static let reminderBody = "Bugünün sayısı hazır. 7–10 dakikada okunur."
+    static let reminderTitle = String(localized: "Günaydın")
+    static let reminderBody = String(localized: "Bugünün sayısı hazır. 7–10 dakikada okunur.")
 
     /// Uygulama öne geldiğinde ve sayı bitince: izin durumu okunur, önümüzdeki sabahlar yeniden kurulur.
     func refreshReminders() async {

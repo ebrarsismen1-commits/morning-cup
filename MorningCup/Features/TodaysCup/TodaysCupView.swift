@@ -14,13 +14,13 @@ struct TodaysCupView: View {
             case .delayed:
                 IssueStatusView(
                     symbol: nil,
-                    title: "Bugünün sayısı\nbiraz gecikti.",
-                    message: "Bugün için onaylanmış içerikler henüz hazır değil. Hazır olduğunda sayın burada olacak."
+                    title: String(localized: "Bugünün sayısı\nbiraz gecikti."),
+                    message: String(localized: "Bugün için onaylanmış içerikler henüz hazır değil. Hazır olduğunda sayın burada olacak.")
                 ) { model.retryLoading() }
             case .failed(let error):
                 IssueStatusView(
                     symbol: "exclamationmark.triangle",
-                    title: "Sayı yüklenemedi.",
+                    title: String(localized: "Sayı yüklenemedi."),
                     message: error
                 ) { model.retryLoading() }
             case .loading:
@@ -91,7 +91,7 @@ struct TodaysCupView: View {
                     startReading(issue)
                 } label: {
                     if case .locked = access {
-                        ArrowLabel(title: "Premium ile oku")
+                        ArrowLabel(title: String(localized: "Premium ile oku"))
                     } else {
                         ArrowLabel(title: primaryActionTitle(progress, pageCount: pages.count))
                     }
@@ -136,10 +136,10 @@ struct TodaysCupView: View {
         case .open:
             return nil
         case .freeAvailable(let remaining):
-            return "Bu hafta \(remaining) ücretsiz sayın kaldı. Başladığın sayı hep açık kalır."
+            return String(localized: "Bu hafta \(remaining) ücretsiz sayın kaldı. Başladığın sayı hep açık kalır.")
         case .locked(let renewsOn):
-            let day = renewsOn.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "tr_TR")))
-            return "Bu haftaki ücretsiz sayıların bitti. Haklar \(day) yenilenir."
+            let day = renewsOn.formatted(.dateTime.weekday(.wide).locale(AppLocale.current))
+            return String(localized: "Bu haftaki ücretsiz sayıların bitti. Haklar \(day) yenilenir.")
         }
     }
 
@@ -186,9 +186,9 @@ struct TodaysCupView: View {
     }
 
     private func primaryActionTitle(_ progress: IssueProgress, pageCount: Int) -> String {
-        if progress.isCompleted { return "Tekrar oku" }
-        if progress.isStarted { return "Devam et · \(min(progress.currentPageIndex + 1, pageCount))/\(pageCount)" }
-        return "Sayıyı başlat"
+        if progress.isCompleted { return String(localized: "Tekrar oku") }
+        if progress.isStarted { return String(localized: "Devam et · \(min(progress.currentPageIndex + 1, pageCount))/\(pageCount)") }
+        return String(localized: "Sayıyı başlat")
     }
 }
 

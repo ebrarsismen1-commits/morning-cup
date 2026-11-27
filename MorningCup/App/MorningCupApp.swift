@@ -23,6 +23,7 @@ struct MorningCupApp: App {
             switch phase {
             case .active:
                 model.flushEvents()
+                Task { await model.refreshOpenLanguages() }
                 Task { await model.syncAccount() }
                 Task { await model.refreshReminders() }
             case .background:

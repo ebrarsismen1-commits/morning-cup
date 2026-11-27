@@ -18,6 +18,8 @@ struct ReaderStateDocument: Codable, Equatable {
         var surprise: String
         var hasCompletedOnboarding: Bool
         var updatedAt: Date
+        /// Okurun seçtiği okuma dili; bu alan eklenmeden önce eşitlenen belgelerde yoktur.
+        var contentLanguage: String? = nil
     }
 
     /// Bir bütün olarak değişen, en yenisi kazanan koleksiyon.
