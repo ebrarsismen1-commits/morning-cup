@@ -221,11 +221,33 @@ extension StubbedNetworkTests {
 
 extension StubbedNetworkTests {
 @Suite struct RemoteContentPoolProviderTests {
-    private func makeProvider() -> RemoteContentPoolProvider {
+    private func makeProvider(cache: URL? = nil) -> RemoteContentPoolProvider {
         let session = AuthSession(accessToken: "a", refreshToken: "r", expiresAt: .distantFuture, userID: "u")
         let client = SupabaseClient(config: config, urlSession: stubbedSession(), sessionStore: InMemorySessionStore(session))
-        let cache = URL.temporaryDirectory.appending(path: "pool-cache-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let cache = cache ?? URL.temporaryDirectory.appending(path: "pool-cache-\(UUID().uuidString)", directoryHint: .isDirectory)
         return RemoteContentPoolProvider(client: client, cacheDirectory: cache)
+    }
+
+    @Test func asksForThePoolInItsLanguage() async throws {
+        let response = try fixture("daily_pool_response")
+        StubURLProtocol.reset { _ in .init(body: response) }
+        _ = try await makeProvider().pool(for: IssueDay(.now), language: "de")
+        let request = try #require(StubURLProtocol.requests.last)
+        #expect(try body(of: request)["p_language"] as? String == "de")
+    }
+
+    @Test func offlineCacheIsKeptPerLanguage() async throws {
+        let response = try fixture("daily_pool_response")
+        let cache = URL.temporaryDirectory.appending(path: "pool-cache-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let day = IssueDay(Date(timeIntervalSince1970: 1_790_000_000))
+
+        StubURLProtocol.reset { _ in .init(body: response) }
+        _ = try await makeProvider(cache: cache).pool(for: day, language: "tr")
+
+        StubURLProtocol.reset { _ in throw URLError(.notConnectedToInternet) }
+        await #expect(throws: BackendError.offline) {
+            _ = try await makeProvider(cache: cache).pool(for: day, language: "en")
+        }
     }
 
     @Test func usesTheSameDaysCachedPoolWhenOffline() async throws {
@@ -234,10 +256,10 @@ extension StubbedNetworkTests {
         let day = IssueDay(Date(timeIntervalSince1970: 1_790_000_000))
 
         StubURLProtocol.reset { _ in .init(body: response) }
-        let online = try await provider.pool(for: day)
+        let online = try await provider.pool(for: day, language: "tr")
 
         StubURLProtocol.reset { _ in throw URLError(.notConnectedToInternet) }
-        let offline = try await provider.pool(for: day)
+        let offline = try await provider.pool(for: day, language: "tr")
 
         #expect(offline.stories.map(\.id) == online.stories.map(\.id))
     }
@@ -245,7 +267,7 @@ extension StubbedNetworkTests {
     @Test func failsClearlyWhenOfflineWithoutACachedPool() async {
         StubURLProtocol.reset { _ in throw URLError(.notConnectedToInternet) }
         await #expect(throws: BackendError.offline) {
-            _ = try await makeProvider().pool(for: IssueDay(.now))
+            _ = try await makeProvider().pool(for: IssueDay(.now), language: "tr")
         }
     }
 }

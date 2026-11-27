@@ -12,7 +12,7 @@ struct WhyThisStoryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     QuestionHeader(
-                        question: "Bu yazı neden karşımda?",
+                        question: String(localized: "Bu yazı neden karşımda?"),
                         reason: story.title
                     )
 
@@ -44,7 +44,7 @@ struct WhyThisStoryView: View {
                     } label: {
                         HStack(spacing: 6) {
                             Text("Seçkini nasıl yapıyoruz?")
-                            Image(systemName: "arrow.right")
+                            Image(systemName: "arrow.forward")
                         }
                         .font(.ui(15, weight: .medium, relativeTo: .subheadline))
                         .foregroundStyle(Palette.rose)
@@ -80,39 +80,39 @@ extension SelectionReasons {
 
         if !interestTitles.isEmpty {
             lines.append(isColdStart
-                ? "Henüz ilgi alanı seçmedin; okuma amacına uyan konulardan: \(Self.list(interestTitles))."
-                : "Seçtiğin ilgi alanlarından: \(Self.list(interestTitles)).")
+                ? String(localized: "Henüz ilgi alanı seçmedin; okuma amacına uyan konulardan: \(Self.list(interestTitles)).")
+                : String(localized: "Seçtiğin ilgi alanlarından: \(Self.list(interestTitles))."))
         } else if !adjacentTitles.isEmpty {
-            lines.append("Seçtiğin konulara komşu bir alandan: \(Self.list(adjacentTitles)). Seni yalnızca bildiğin konulara kapatmamak için.")
+            lines.append(String(localized: "Seçtiğin konulara komşu bir alandan: \(Self.list(adjacentTitles)). Seni yalnızca bildiğin konulara kapatmamak için."))
         }
         if let motivationTitle {
-            lines.append("Okuma amacına uyuyor: \"\(motivationTitle)\".")
+            lines.append(String(localized: "Okuma amacına uyuyor: \"\(motivationTitle)\"."))
         }
         if followsNews {
-            lines.append("Gündemde her şeyden haberdar olmak istediğini söyledin.")
+            lines.append(String(localized: "Gündemde her şeyden haberdar olmak istediğini söyledin."))
         }
         let learnedTitles = Self.titles(learned)
         if !learnedTitles.isEmpty {
-            lines.append("Son zamanlarda bu konulardaki yazılara daha çok zaman ayırdın ya da \"Daha fazla\" dedin: \(Self.list(learnedTitles)).")
+            lines.append(String(localized: "Son zamanlarda bu konulardaki yazılara daha çok zaman ayırdın ya da \"Daha fazla\" dedin: \(Self.list(learnedTitles))."))
         }
         if isDiscovery {
-            lines.append("Seni biraz şaşırtmak için: alışık olduğun konuların dışından seçildi.")
+            lines.append(String(localized: "Seni biraz şaşırtmak için: alışık olduğun konuların dışından seçildi."))
         }
 
         switch kind {
         case .development:
             lines.append(isDayBound
-                ? "Her sayıda iki önemli gelişme var; bu, bugüne ait gelişmelerden biri."
-                : "Her sayıda iki önemli gelişme var; bu, güncelliğini koruyan bir gelişme.")
+                ? String(localized: "Her sayıda iki önemli gelişme var; bu, bugüne ait gelişmelerden biri.")
+                : String(localized: "Her sayıda iki önemli gelişme var; bu, güncelliğini koruyan bir gelişme."))
         case .interest:
-            lines.append("\"Sana göre\" yeri her gün ilgi alanlarından seçilir.")
+            lines.append(String(localized: "\"Sana göre\" yeri her gün ilgi alanlarından seçilir."))
         case .curiosity:
-            lines.append("Merak yeri gündemin dışından, bilmediğin bir şeyi öğretmek için.")
+            lines.append(String(localized: "Merak yeri gündemin dışından, bilmediğin bir şeyi öğretmek için."))
         case .culture:
-            lines.append("Her sayıda bir kültür molası var: kültür, tarih, sanat, kitaplar, yeme içme ya da seyahat.")
+            lines.append(String(localized: "Her sayıda bir kültür molası var: kültür, tarih, sanat, kitaplar, yeme içme ya da seyahat."))
         }
         if !isPersonal {
-            lines.append("Bugünün havuzunda bu yere senin için en uygun aday buydu.")
+            lines.append(String(localized: "Bugünün havuzunda bu yere senin için en uygun aday buydu."))
         }
         return lines
     }
@@ -121,12 +121,8 @@ extension SelectionReasons {
         raw.compactMap { Interest(rawValue: $0)?.title }
     }
 
-    /// "A", "A ve B", "A, B ve C"
+    /// Uygulamanın dilinde liste: "A", "A ve B", "A, B ve C" / "A, B, and C".
     static func list(_ items: [String]) -> String {
-        switch items.count {
-        case 0: ""
-        case 1: items[0]
-        default: items.dropLast().joined(separator: ", ") + " ve " + items[items.count - 1]
-        }
+        items.formatted(.list(type: .and).locale(AppLocale.current))
     }
 }

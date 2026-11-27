@@ -81,7 +81,7 @@ struct ReaderView: View {
                 Button {
                     dismiss()
                 } label: {
-                    Image(systemName: "chevron.left")
+                    Image(systemName: "chevron.backward")
                         .font(.system(size: 18, weight: .medium))
                         .foregroundStyle(Palette.coffee)
                         .frame(width: 44, height: 36, alignment: .leading)
@@ -103,7 +103,7 @@ struct ReaderView: View {
                 StoryActions(story: story)
             } else {
                 Button(action: goBack) {
-                    Label("Geri", systemImage: "chevron.left")
+                    Label("Geri", systemImage: "chevron.backward")
                         .font(.ui(15, relativeTo: .subheadline))
                 }
                 .foregroundStyle(Palette.coffeeSecondary)
@@ -116,7 +116,7 @@ struct ReaderView: View {
                     if pageIndex == pages.count - 1 {
                         Text("Bitir")
                     }
-                    Image(systemName: "arrow.right")
+                    Image(systemName: "arrow.forward")
                         .font(.system(size: 15, weight: .semibold))
                 }
                 .font(.ui(15, weight: .medium, relativeTo: .subheadline))
@@ -192,24 +192,24 @@ private struct StoryActions: View {
         let isSaved = model.saved.isSaved(story.id)
         let signal = model.feedback.signal(for: story.id)
 
-        ActionButton(title: "Kaydet", symbol: isSaved ? "bookmark.fill" : "bookmark", isActive: isSaved) {
+        ActionButton(title: String(localized: "Kaydet"), symbol: isSaved ? "bookmark.fill" : "bookmark", isActive: isSaved) {
             model.toggleSaved(story)
         }
         .accessibilityLabel(isSaved ? "Kayıtlardan kaldır" : "Kaydet")
 
-        ActionButton(title: "Daha fazla", symbol: signal == .more ? "hand.thumbsup.fill" : "hand.thumbsup", isActive: signal == .more) {
+        ActionButton(title: String(localized: "Daha fazla"), symbol: signal == .more ? "hand.thumbsup.fill" : "hand.thumbsup", isActive: signal == .more) {
             model.toggleFeedback(.more, for: story)
         }
         .accessibilityLabel("Daha fazla buna benzer")
 
-        ActionButton(title: "Daha az", symbol: signal == .less ? "hand.thumbsdown.fill" : "hand.thumbsdown", isActive: signal == .less) {
+        ActionButton(title: String(localized: "Daha az"), symbol: signal == .less ? "hand.thumbsdown.fill" : "hand.thumbsdown", isActive: signal == .less) {
             model.toggleFeedback(.less, for: story)
         }
         .accessibilityLabel("Daha az buna benzer")
 
         if let url = story.sources.first?.url {
             ShareLink(item: url, subject: Text(story.title), message: Text(story.title)) {
-                ActionLabel(title: "Paylaş", symbol: "square.and.arrow.up", isActive: false)
+                ActionLabel(title: String(localized: "Paylaş"), symbol: "square.and.arrow.up", isActive: false)
             }
         }
     }

@@ -39,9 +39,9 @@ struct PaywallView: View {
                     .padding(.top, 12)
 
                 VStack(alignment: .leading, spacing: 20) {
-                    Benefit(symbol: "sun.max", text: "Her gün sana özel yeni bir sayı")
-                    Benefit(symbol: "books.vertical", text: "Go Deeper, kaydetme ve geri bildirim her gün")
-                    Benefit(symbol: "calendar", text: "İstediğin zaman App Store'dan iptal et")
+                    Benefit(symbol: "sun.max", text: String(localized: "Her gün sana özel yeni bir sayı"))
+                    Benefit(symbol: "books.vertical", text: String(localized: "Go Deeper, kaydetme ve geri bildirim her gün"))
+                    Benefit(symbol: "calendar", text: String(localized: "İstediğin zaman App Store'dan iptal et"))
                 }
                 .padding(22)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -177,14 +177,14 @@ struct PaywallView: View {
 
     private var renewalTerms: String {
         guard let plans = model.subscription.plans else {
-            return "Abonelik otomatik yenilenir. Yenilenmeden en az 24 saat önce App Store hesap ayarlarından iptal edebilirsin."
+            return String(localized: "Abonelik otomatik yenilenir. Yenilenmeden en az 24 saat önce App Store hesap ayarlarından iptal edebilirsin.")
         }
         let product = selected(in: plans)
-        let period = product.subscription.map { SubscriptionStore.periodText($0.subscriptionPeriod) } ?? "dönem"
+        let period = product.subscription.map { SubscriptionStore.periodText($0.subscriptionPeriod) } ?? String(localized: "dönem")
         if plans.trial(for: product) != nil {
-            return "Deneme bitmeden en az 24 saat önce iptal etmezsen abonelik \(priceText(product)) ile başlar ve her \(period) otomatik yenilenir. App Store hesap ayarlarından istediğin zaman iptal edebilirsin."
+            return String(localized: "Deneme bitmeden en az 24 saat önce iptal etmezsen abonelik \(priceText(product)) ile başlar ve her \(period) otomatik yenilenir. App Store hesap ayarlarından istediğin zaman iptal edebilirsin.")
         }
-        return "Abonelik her \(period) otomatik yenilenir. Yenilenmeden en az 24 saat önce App Store hesap ayarlarından iptal edebilirsin."
+        return String(localized: "Abonelik her \(period) otomatik yenilenir. Yenilenmeden en az 24 saat önce App Store hesap ayarlarından iptal edebilirsin.")
     }
 
     private func buy(_ product: Product) {
@@ -198,7 +198,7 @@ struct PaywallView: View {
                     model.events.track(.subscriptionPurchased, value: product.id)
                     dismiss()
                 case .pending:
-                    message = "Satın alma onay bekliyor. Onaylandığında Premium kendiliğinden açılır."
+                    message = String(localized: "Satın alma onay bekliyor. Onaylandığında Premium kendiliğinden açılır.")
                 case .cancelled:
                     break
                 }
@@ -219,7 +219,7 @@ struct PaywallView: View {
                     model.events.track(.purchasesRestored)
                     dismiss()
                 } else {
-                    message = "Bu Apple hesabında etkin bir Premium abonelik bulunamadı."
+                    message = String(localized: "Bu Apple hesabında etkin bir Premium abonelik bulunamadı.")
                 }
             } catch StoreKitError.userCancelled {
                 // App Store girişinden vazgeçildi.

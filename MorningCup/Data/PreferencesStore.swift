@@ -11,6 +11,7 @@ final class PreferencesStore {
         static let newsAppetite = "preferences.newsAppetite"
         static let surprise = "preferences.surprise"
         static let updatedAt = "preferences.updatedAt"
+        static let contentLanguage = "preferences.contentLanguage"
     }
 
     private let defaults: UserDefaults
@@ -57,6 +58,19 @@ final class PreferencesStore {
         }
     }
 
+    /// Okurun seçtiği okuma dili; `nil` ise seçmedi (telefonun diline göre varsayılan kullanılır).
+    var contentLanguage: String? {
+        didSet {
+            defaults.set(contentLanguage, forKey: Key.contentLanguage)
+            touch()
+        }
+    }
+
+    /// Sayının yazılarının dili: okurun seçimi her zaman önce gelir (`AppLocale.readingLanguage`).
+    var readingLanguage: String {
+        AppLocale.readingLanguage(chosen: contentLanguage)
+    }
+
     var profile: ReaderProfile {
         ReaderProfile(motivation: motivation, newsAppetite: newsAppetite, surprise: surprise)
     }
@@ -65,6 +79,9 @@ final class PreferencesStore {
         self.defaults = defaults
         self.now = now
         updatedAt = defaults.object(forKey: Key.updatedAt) as? Date
+        // Diğer alanlardan önce: nesne tamamen kurulduktan sonraki atama didSet'i çalıştırıp
+        // updatedAt'i "şimdi" yapardı ve hesaptaki tercihler eski sayılırdı.
+        contentLanguage = defaults.string(forKey: Key.contentLanguage)
         let raw = defaults.stringArray(forKey: Key.interests) ?? []
         interests = Set(raw.compactMap(Interest.init(rawValue:)))
         hasCompletedOnboarding = defaults.bool(forKey: Key.hasCompletedOnboarding)
@@ -81,6 +98,7 @@ final class PreferencesStore {
         newsAppetite = NewsAppetite(rawValue: preferences.newsAppetite) ?? .essentials
         surprise = SurpriseLevel(rawValue: preferences.surprise) ?? .balanced
         hasCompletedOnboarding = preferences.hasCompletedOnboarding
+        contentLanguage = preferences.contentLanguage
         updatedAt = preferences.updatedAt
         isApplyingSynced = false
     }
@@ -93,6 +111,7 @@ final class PreferencesStore {
         newsAppetite = .essentials
         surprise = .balanced
         hasCompletedOnboarding = false
+        contentLanguage = nil
         updatedAt = nil
         isApplyingSynced = false
     }

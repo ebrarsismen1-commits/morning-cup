@@ -2,7 +2,8 @@ import Foundation
 
 /// Günün ortak içerik havuzunu sağlar.
 protocol ContentPoolProvider {
-    func pool(for day: IssueDay) async throws -> ContentPool
+    /// Verilen günün havuzu, istenen dilde (`AppLocale.contentLanguages`'tan biri).
+    func pool(for day: IssueDay, language: String) async throws -> ContentPool
 }
 
 enum ContentPoolError: LocalizedError {
@@ -10,7 +11,7 @@ enum ContentPoolError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .missingResource(let name): "\(name) bulunamadı."
+        case .missingResource(let name): String(localized: "\(name) bulunamadı.")
         }
     }
 }
@@ -21,7 +22,8 @@ struct BundledContentPoolProvider: ContentPoolProvider {
     var resourceName = "ContentPool"
     var bundle = Bundle.main
 
-    func pool(for day: IssueDay) async throws -> ContentPool {
+    /// Örnek havuz yalnızca Türkçedir; dil yok sayılır.
+    func pool(for day: IssueDay, language: String) async throws -> ContentPool {
         guard let url = bundle.url(forResource: resourceName, withExtension: "json") else {
             throw ContentPoolError.missingResource("\(resourceName).json")
         }
@@ -38,31 +40,32 @@ struct BundledContentPoolProvider: ContentPoolProvider {
 struct RemoteContentPoolProvider: ContentPoolProvider {
     let client: SupabaseClient
     var cacheDirectory: URL = URL.cachesDirectory.appending(path: "ContentPool", directoryHint: .isDirectory)
-
     private struct Params: Encodable {
         let p_day: String
+        let p_language: String
     }
 
-    func pool(for day: IssueDay) async throws -> ContentPool {
+    func pool(for day: IssueDay, language: String) async throws -> ContentPool {
         do {
-            let data = try await client.rpc("get_daily_pool", body: Params(p_day: day.key))
+            let data = try await client.rpc("get_daily_pool", body: Params(p_day: day.key, p_language: language))
             let pool = try BundledContentPoolProvider.decode(data)
-            store(data, for: day)
+            store(data, for: day, language: language)
             return pool
         } catch let error as BackendError {
-            if let cached = cachedPool(for: day) { return cached }
+            if let cached = cachedPool(for: day, language: language) { return cached }
             throw error
         }
     }
 
-    func cachedPool(for day: IssueDay) -> ContentPool? {
-        guard let data = try? Data(contentsOf: cacheFile(for: day)) else { return nil }
+    /// Her dilin önbelleği ayrıdır.
+    func cachedPool(for day: IssueDay, language: String) -> ContentPool? {
+        guard let data = try? Data(contentsOf: cacheFile(for: day, language: language)) else { return nil }
         return try? BundledContentPoolProvider.decode(data)
     }
 
-    private func store(_ data: Data, for day: IssueDay) {
+    private func store(_ data: Data, for day: IssueDay, language: String) {
         try? FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
-        try? data.write(to: cacheFile(for: day), options: .atomic)
+        try? data.write(to: cacheFile(for: day, language: language), options: .atomic)
         pruneCache(keeping: day)
     }
 
@@ -74,7 +77,7 @@ struct RemoteContentPoolProvider: ContentPoolProvider {
         }
     }
 
-    private func cacheFile(for day: IssueDay) -> URL {
-        cacheDirectory.appending(path: "pool-\(day.key).json")
+    private func cacheFile(for day: IssueDay, language: String) -> URL {
+        cacheDirectory.appending(path: "pool-\(language)-\(day.key).json")
     }
 }

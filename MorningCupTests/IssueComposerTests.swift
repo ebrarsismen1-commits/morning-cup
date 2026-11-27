@@ -129,7 +129,7 @@ struct IssueComposerTests {
     @Test func missingSlotDelaysTheIssue() {
         let pool = makePool(basePool.filter { $0.story.kind != .culture })
         let result = IssueComposer().compose(from: pool, context: SelectionContext(day: day))
-        #expect(result == .insufficient(missing: [StoryKind.culture.label]))
+        #expect(result == .insufficient(missing: [StoryKind.culture.reportName]))
     }
 
     @Test func missingShortSectionsDelayTheIssue() {
@@ -196,7 +196,55 @@ struct IssueServiceTests {
 
     private struct FixedPool: ContentPoolProvider {
         let pool: ContentPool
-        func pool(for day: IssueDay) async throws -> ContentPool { pool }
+        func pool(for day: IssueDay, language: String) async throws -> ContentPool { pool }
+    }
+
+    /// Hangi dilde havuz istendiğini kaydeder; dili olmayan havuz boş döner.
+    private final class LanguagePools: ContentPoolProvider, @unchecked Sendable {
+        let pools: [String: ContentPool]
+        var requested: [String] = []
+        init(_ pools: [String: ContentPool]) { self.pools = pools }
+        func pool(for day: IssueDay, language: String) async throws -> ContentPool {
+            requested.append(language)
+            return pools[language] ?? ContentPool(stories: [], todayILearned: [], questions: [])
+        }
+    }
+
+    @Test func recordRemembersTheReadingLanguage() async throws {
+        let store = DailyIssueStore(defaults: makeDefaults())
+        let service = IssueService(poolProvider: FixedPool(pool: makePool(basePool)), store: store)
+        _ = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:], language: "de")
+        #expect(store.record(for: day)?.language == "de")
+    }
+
+    @Test func changingReadingLanguageKeepsTodaysIssueAndAppliesFromTomorrow() async throws {
+        let store = DailyIssueStore(defaults: makeDefaults())
+        let pools = LanguagePools(["tr": makePool(basePool), "en": makePool(basePool)])
+        let service = IssueService(poolProvider: pools, store: store)
+        guard case .ready(let today) = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:], language: "tr") else {
+            Testing.Issue.record("Türkçe sayı hazır olmalı")
+            return
+        }
+
+        // Okur gün içinde okuma dilini İngilizce yaptı: bugünkü sayı Türkçe havuzdan aynen açılır.
+        guard case .ready(let again) = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:], language: "en") else {
+            Testing.Issue.record("Bugünün sayısı dil değişince bozulmamalı")
+            return
+        }
+        #expect(again.stories.map(\.id) == today.stories.map(\.id))
+        #expect(store.record(for: day)?.contentLanguage == "tr")
+        #expect(pools.requested == ["tr", "tr"])
+
+        // Ertesi gün yeni dil geçerli.
+        let tomorrow = day.date.addingTimeInterval(86_400)
+        _ = try await service.todaysIssue(on: tomorrow, interests: [], tagAffinity: [:], language: "en")
+        #expect(store.record(for: IssueDay(tomorrow))?.contentLanguage == "en")
+        #expect(pools.requested.last == "en")
+    }
+
+    @Test func recordsWithoutALanguageAreTurkish() {
+        let legacy = IssueRecord(dayKey: "2026-10-13", storyIDs: [], tilID: "t", questionID: "q", composedAt: .now)
+        #expect(legacy.contentLanguage == "tr")
     }
 
     @Test func sameDayKeepsTheSameIssueEvenIfInterestsChange() async throws {
@@ -225,7 +273,7 @@ struct IssueServiceTests {
     @Test func delayedIssueIsNotStoredSoItCanBeRetried() async throws {
         let store = DailyIssueStore(defaults: makeDefaults())
         let thin = IssueService(poolProvider: FixedPool(pool: makePool(basePool.filter { $0.story.kind != .culture })), store: store)
-        #expect(try await thin.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) == .delayed(missing: [StoryKind.culture.label]))
+        #expect(try await thin.todaysIssue(on: day.date, interests: [], tagAffinity: [:]) == .delayed(missing: [StoryKind.culture.reportName]))
         #expect(store.record(for: day) == nil)
 
         let full = IssueService(poolProvider: FixedPool(pool: makePool(basePool)), store: store)

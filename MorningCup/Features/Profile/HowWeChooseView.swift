@@ -9,41 +9,41 @@ struct HowWeChooseView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 36) {
                 QuestionHeader(
-                    question: "Seçkini nasıl yapıyoruz?",
-                    reason: "Her sabah editörlerin onayladığı ortak bir havuz var. Herkes aynı havuzdan okur; senin sayına hangi yazıların gireceğini tercihlerin belirler."
+                    question: String(localized: "Seçkini nasıl yapıyoruz?"),
+                    reason: String(localized: "Her sabah editörlerin onayladığı ortak bir havuz var. Herkes aynı havuzdan okur; senin sayına hangi yazıların gireceğini tercihlerin belirler.")
                 )
 
                 mixCard
 
                 Step(
-                    heading: "Önce süzüyoruz",
-                    text: "Yalnızca editör onaylı, kaynağı belli ve bugüne ait ya da zamansız yazılar aday olur. Daha önce okuduğun yazılar geri gelmez."
+                    heading: String(localized: "Önce süzüyoruz"),
+                    text: String(localized: "Yalnızca editör onaylı, kaynağı belli ve bugüne ait ya da zamansız yazılar aday olur. Daha önce okuduğun yazılar geri gelmez.")
                 )
 
                 VStack(alignment: .leading, spacing: 12) {
-                    SectionHeading("Sonra puanlıyoruz")
+                    SectionHeading(String(localized: "Sonra puanlıyoruz"))
                     Text("Her aday senin için puanlanır. Puanı şunlar belirler:")
                         .font(.ui(17, relativeTo: .body))
                     VStack(alignment: .leading, spacing: 14) {
-                        Signal(title: "İlgi alanların", value: interestsValue)
-                        Signal(title: "Komşu konular", value: neighboursValue)
-                        Signal(title: "Okuma amacın", value: model.preferences.motivation?.title ?? "Seçilmedi")
-                        Signal(title: "Gündem tonu", value: model.preferences.newsAppetite.detail)
-                        Signal(title: "Okurken yaptıkların", value: feedbackValue)
-                        Signal(title: "Kaydettiklerin", value: savedValue)
-                        Signal(title: "Tazelik", value: "Bugüne ait yazılar zamansız olanların önüne geçer.")
+                        Signal(title: String(localized: "İlgi alanların"), value: interestsValue)
+                        Signal(title: String(localized: "Komşu konular"), value: neighboursValue)
+                        Signal(title: String(localized: "Okuma amacın"), value: model.preferences.motivation?.title ?? String(localized: "Seçilmedi"))
+                        Signal(title: String(localized: "Gündem tonu"), value: model.preferences.newsAppetite.detail)
+                        Signal(title: String(localized: "Okurken yaptıkların"), value: feedbackValue)
+                        Signal(title: String(localized: "Kaydettiklerin"), value: savedValue)
+                        Signal(title: String(localized: "Tazelik"), value: "Bugüne ait yazılar zamansız olanların önüne geçer.")
                     }
                     .padding(.top, 4)
                 }
 
                 Step(
-                    heading: "Sonra çeşitlendiriyoruz",
-                    text: "Aynı konu bir sayıda iki kez gelmez; aynı aileden konular da seyreltilir. Son üç günde sık gördüğün konular bugün biraz geri çekilir. Böylece sayın tek bir konuya kapanmaz."
+                    heading: String(localized: "Sonra çeşitlendiriyoruz"),
+                    text: String(localized: "Aynı konu bir sayıda iki kez gelmez; aynı aileden konular da seyreltilir. Son üç günde sık gördüğün konular bugün biraz geri çekilir. Böylece sayın tek bir konuya kapanmaz.")
                 )
 
                 Step(
-                    heading: "Ve sayıyı kapatıyoruz",
-                    text: "İki önemli gelişme, sana göre bir konu, bir merak, bir kültür molası, Today I Learned ve günün sorusu. Bitirdiğinde gerçekten bitiyor."
+                    heading: String(localized: "Ve sayıyı kapatıyoruz"),
+                    text: String(localized: "İki önemli gelişme, sana göre bir konu, bir merak, bir kültür molası, Today I Learned ve günün sorusu. Bitirdiğinde gerçekten bitiyor.")
                 )
 
                 feedbackCard
@@ -90,9 +90,9 @@ struct HowWeChooseView: View {
             .frame(height: 10)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
-                MixLegend(color: Palette.rose, text: "Yaklaşık %\(mix.core) ilgi alanların")
-                MixLegend(color: Palette.sageDeep, text: "%\(mix.adjacent) komşu konular")
-                MixLegend(color: Palette.coffeeSecondary, text: "%\(mix.discovery) keşif: hiç seçmediğin bir alandan")
+                MixLegend(color: Palette.rose, text: String(localized: "Yaklaşık %\(mix.core) ilgi alanların"))
+                MixLegend(color: Palette.sageDeep, text: String(localized: "%\(mix.adjacent) komşu konular"))
+                MixLegend(color: Palette.coffeeSecondary, text: String(localized: "%\(mix.discovery) keşif: hiç seçmediğin bir alandan"))
             }
         }
         .padding(22)
@@ -114,7 +114,7 @@ struct HowWeChooseView: View {
     private var neighboursValue: String {
         let families = Set(model.preferences.interests.map(\.family))
         let neighbours = Interest.allCases.filter { families.contains($0.family) && !model.preferences.interests.contains($0) }
-        guard !neighbours.isEmpty else { return "İlgi alanlarını seçtiğinde onlara yakın konular da arada gelir." }
+        guard !neighbours.isEmpty else { return String(localized: "İlgi alanlarını seçtiğinde onlara yakın konular da arada gelir.") }
         return neighbours.map(\.title).joined(separator: ", ")
     }
 
@@ -123,14 +123,14 @@ struct HowWeChooseView: View {
         let less = model.feedback.lessCount
         let signals = model.interestSignals.signals.count
         guard more + less + signals > 0 else {
-            return "\"Daha fazla\" ya da \"daha az\" dediğin, sonuna kadar okuduğun ya da hızla geçtiğin konular öne çıkar ya da geri çekilir. Eski sinyaller üç haftada yarıya iner."
+            return String(localized: "\"Daha fazla\" ya da \"daha az\" dediğin, sonuna kadar okuduğun ya da hızla geçtiğin konular öne çıkar ya da geri çekilir. Eski sinyaller üç haftada yarıya iner.")
         }
-        return "\(more) kez daha fazla, \(less) kez daha az dedin; \(signals) okuma sinyali var. Eski sinyaller üç haftada yarıya iner."
+        return String(localized: "\(more) kez daha fazla, \(less) kez daha az dedin; \(signals) okuma sinyali var. Eski sinyaller üç haftada yarıya iner.")
     }
 
     private var savedValue: String {
         let count = model.saved.items.count
-        return count == 0 ? "Kaydettiğin yazıların konuları hafifçe öne çıkar." : "\(count) kayıt; konuları hafifçe öne çıkar."
+        return count == 0 ? String(localized: "Kaydettiğin yazıların konuları hafifçe öne çıkar.") : String(localized: "\(count) kayıt; konuları hafifçe öne çıkar.")
     }
 
     @ViewBuilder

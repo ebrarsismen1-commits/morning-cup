@@ -54,9 +54,9 @@ enum BackendError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .offline: "İnternet bağlantısı yok. Bağlandığında sayın burada olacak."
-        case .http(let status, _): "Sunucuya ulaşılamadı (\(status)). Birazdan tekrar dene."
-        case .invalidResponse: "Sunucudan beklenmeyen bir yanıt geldi."
+        case .offline: String(localized: "İnternet bağlantısı yok. Bağlandığında sayın burada olacak.")
+        case .http(let status, _): String(localized: "Sunucuya ulaşılamadı (\(status)). Birazdan tekrar dene.")
+        case .invalidResponse: String(localized: "Sunucudan beklenmeyen bir yanıt geldi.")
         }
     }
 }

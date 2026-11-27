@@ -39,8 +39,8 @@ enum IssuePage: Hashable, Identifiable {
     var kicker: String {
         switch self {
         case .story(let story): story.kind.label
-        case .todayILearned: "Today I learned"
-        case .question: "Günün sorusu"
+        case .todayILearned: String(localized: "Today I learned")
+        case .question: String(localized: "Günün sorusu")
         }
     }
 
@@ -100,6 +100,17 @@ enum StoryKind: String, Codable, Hashable {
 
     var label: String {
         switch self {
+        case .development: String(localized: "Önemli gelişme")
+        case .interest: String(localized: "Sana göre")
+        case .curiosity: String(localized: "Merak")
+        case .culture: String(localized: "Kültür molası")
+        }
+    }
+
+    /// Analitik ve editör uyarılarında kullanılan, dile göre değişmeyen ad (`issue_delayed` olayı,
+    /// `analytics.daily_delays`, `pool_readiness`).
+    var reportName: String {
+        switch self {
         case .development: "Önemli gelişme"
         case .interest: "Sana göre"
         case .curiosity: "Merak"
@@ -129,14 +140,14 @@ struct DailyQuestion: Codable, Hashable {
 }
 
 extension Int {
-    /// 150 → "2 dk 30 sn", 60 → "1 dk", 45 → "45 sn"
+    /// 150 → "2 dk 30 sn", 60 → "1 dk", 45 → "45 sn". Diğer dillerdeki kısaltmalar String Catalog'da.
     var readingDurationText: String {
         let minutes = self / 60
         let seconds = self % 60
         switch (minutes, seconds) {
-        case (0, _): return "\(seconds) sn"
-        case (_, 0): return "\(minutes) dk"
-        default: return "\(minutes) dk \(seconds) sn"
+        case (0, _): return String(localized: "\(seconds) sn", comment: "Okuma süresi: saniye")
+        case (_, 0): return String(localized: "\(minutes) dk", comment: "Okuma süresi: dakika")
+        default: return String(localized: "\(minutes) dk \(seconds) sn", comment: "Okuma süresi: dakika ve saniye")
         }
     }
 }

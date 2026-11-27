@@ -33,10 +33,10 @@ struct InterestsView: View {
                 }
 
                 QuestionHeader(
-                    question: isOnboarding ? "Hangi konular sabahını güzelleştirir?" : "İlgi alanların",
+                    question: isOnboarding ? String(localized: "Hangi konular sabahını güzelleştirir?") : String(localized: "İlgi alanların"),
                     reason: isOnboarding
-                        ? "En az \(Self.recommendedSelection) konu seç. Seçtiklerinin komşu konularından da arada sürprizler gelir."
-                        : "Değişiklikler yarın sabahki sayından itibaren seçime yansır; bugünün sayısı aynı kalır."
+                        ? String(localized: "En az \(Self.recommendedSelection) konu seç. Seçtiklerinin komşu konularından da arada sürprizler gelir.")
+                        : String(localized: "Değişiklikler yarın sabahki sayından itibaren seçime yansır; bugünün sayısı aynı kalır.")
                 )
 
                 ForEach(InterestFamily.allCases) { family in
@@ -68,7 +68,7 @@ struct InterestsView: View {
                 }
                 Button(action: save) {
                     if isOnboarding {
-                        ArrowLabel(title: "Devam et")
+                        ArrowLabel(title: String(localized: "Devam et"))
                     } else if didSave && !hasChanges {
                         Label("Kaydedildi", systemImage: "checkmark")
                     } else {
@@ -92,9 +92,9 @@ struct InterestsView: View {
 
     private var selectionNote: String {
         switch selection.count {
-        case 0: "Henüz bir konu seçmedin."
-        case 1..<Self.recommendedSelection: "\(selection.count) konu seçtin; \(Self.recommendedSelection) ve üstü daha iyi bir seçki demek."
-        default: "\(selection.count) konu seçtin. Güzel bir karışım."
+        case 0: String(localized: "Henüz bir konu seçmedin.")
+        case 1..<Self.recommendedSelection: String(localized: "\(selection.count) konu seçtin; \(Self.recommendedSelection) ve üstü daha iyi bir seçki demek.")
+        default: String(localized: "\(selection.count) konu seçtin. Güzel bir karışım.")
         }
     }
 

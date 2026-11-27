@@ -37,7 +37,12 @@ extension Font {
 extension Date {
     /// "7 Ekim 2026, Çarşamba"
     var issueDateLine: String {
-        let locale = Locale(identifier: "tr_TR")
+        let locale = AppLocale.current
+        // Türkçe tasarım "gün ay yıl, haftanın günü" ister; diğer dillerde sistemin tam tarih biçimi
+        // (sözcük sırası ve noktalama o dile göre) kullanılır.
+        guard locale.language.languageCode?.identifier == AppLocale.sourceLanguage else {
+            return formatted(.dateTime.weekday(.wide).day().month(.wide).year().locale(locale))
+        }
         let day = formatted(.dateTime.day().month(.wide).year().locale(locale))
         let weekday = formatted(.dateTime.weekday(.wide).locale(locale))
         return "\(day), \(weekday)"
