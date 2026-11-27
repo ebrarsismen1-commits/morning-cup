@@ -16,7 +16,7 @@ App Store'a gönderim adımları ve App Store Connect metinleri: `docs/app-store
 | Gizlilik bildirimi (`PrivacyInfo.xcprivacy`) | Yapıldı | Uygulama ve widget için. App Store Connect'teki "App Privacy" cevapları bununla aynı olmalı: kullanıcı kimliği, ürün etkileşimi, satın alma geçmişi; izleme yok. |
 | Uygulama ikonu | Yapıldı | `AppIcon.appiconset` içinde 1024×1024 ikon var. |
 | Geliştirici ekibi (imzalama) | Yapıldı | `DEVELOPMENT_TEAM = BD7CG2C5RV`, otomatik imzalama. |
-| App Store Connect'te abonelik ürünleri | Faz 3 | Aynı abonelik grubunda (aynı seviye) iki ürün: `com.ebrarsismen.MorningCup.premium.monthly` 49,99 TL/ay ve `com.ebrarsismen.MorningCup.premium.yearly` 399,99 TL/yıl; ikisine de "Ücretsiz deneme, 1 hafta" tanıtım teklifi. Kodda ve `MorningCup.storekit`'te hazır. |
+| App Store Connect'te abonelik ürünleri | Faz 3 | Aynı abonelik grubunda (aynı seviye) iki ürün: `com.ebrarsismen.MorningCup.premium.monthly` 99,99 TL/ay ve `com.ebrarsismen.MorningCup.premium.yearly` 799,99 TL/yıl (Türkiye fiyatı elle; diğer ülkeler o dilin içeriği açılana kadar Apple eşitlemesinde); ikisine de "Ücretsiz deneme, 1 hafta" tanıtım teklifi. Kodda ve `MorningCup.storekit`'te hazır. |
 | StoreKit testleri | Faz 3 | Yazıldı, bu ortamda koşmadı; Xcode'da doğrulanmalı. |
 | Supabase migration testleri | Faz 2–3 | `supabase test db` Docker olmadığı için koşmadı. |
 | Onboarding cevaplarının ölçümü | Yapıldı; migration uygulanmalı | `onboarding_completed` olayı; oranlar `analytics.onboarding_answers`'ta. Migration `20261108120000` canlıya uygulanmadan sunucu bu olayı reddeder (uygulama olayı kuyrukta tutar, yeniden dener). `supabase test db` Docker olmadığı için koşmadı. |
