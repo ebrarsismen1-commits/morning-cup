@@ -12,6 +12,7 @@ final class PreferencesStore {
         static let surprise = "preferences.surprise"
         static let updatedAt = "preferences.updatedAt"
         static let contentLanguage = "preferences.contentLanguage"
+        static let readerSeed = "preferences.readerSeed"
     }
 
     private let defaults: UserDefaults
@@ -69,6 +70,15 @@ final class PreferencesStore {
     /// Sayının yazılarının dili: okurun seçimi her zaman önce gelir (`AppLocale.readingLanguage`).
     var readingLanguage: String {
         AppLocale.readingLanguage(chosen: contentLanguage)
+    }
+
+    /// Bu cihazdaki okura özgü rastgele değer; sayı seçiminde eşit puanlı adayları okurdan okura
+    /// çeşitlendirir (`SelectionContext.readerSeed`). Eşitlenmez; ilk istendiğinde oluşturulur.
+    var readerSeed: String {
+        if let seed = defaults.string(forKey: Key.readerSeed) { return seed }
+        let seed = UUID().uuidString
+        defaults.set(seed, forKey: Key.readerSeed)
+        return seed
     }
 
     var profile: ReaderProfile {

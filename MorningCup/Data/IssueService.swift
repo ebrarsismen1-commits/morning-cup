@@ -10,9 +10,13 @@ enum IssueAvailability: Equatable {
 
 /// Günün sayısını getirir: bugün için kayıt varsa onu güncel havuzla açar, yoksa havuzdan seçip kaydeder.
 ///
-/// Okuma dili: yeni sayı okurun seçtiği dilin havuzundan seçilir (`language`). Günün kaydı ise her
-/// zaman oluşturulduğu dilde açılır; okur gün içinde dili değiştirirse bugünkü sayı ve yarım kalan
-/// okuma bozulmaz, yeni dil ertesi günün sayısından itibaren geçerli olur.
+/// Okuma dili: sayı okurun seçtiği dilin havuzundan seçilir (`language`). Okur gün içinde dili
+/// değiştirirse bugünün sayısı hemen yeni dilde yeniden hazırlanır; kayıt aynı gün kimliğini ve ilk
+/// oluşturulma zamanını korur, böylece ücretsiz hak yeniden harcanmaz ve hesap eşitlemesinde yeni
+/// dildeki kayıt kalır. Yeni dilde o gün için tam sayı çıkmıyorsa eski dildeki sayı açık kalır.
+///
+/// `readerSeed`: okura özgü, cihazda saklanan rastgele değer. Puanları eşit adaylar arasındaki seçimi
+/// okura göre çeşitlendirir; aynı cevapları veren iki okur aynı sayıyı görmez.
 struct IssueService {
     let poolProvider: any ContentPoolProvider
     let store: DailyIssueStore
@@ -23,9 +27,10 @@ struct IssueService {
         interests: Set<Interest>,
         tagAffinity: [String: Double],
         profile: ReaderProfile = ReaderProfile(),
-        language: String = AppLocale.sourceLanguage
+        language: String = AppLocale.sourceLanguage,
+        readerSeed: String = ""
     ) async throws -> IssueAvailability {
-        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, persist: true)
+        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, readerSeed: readerSeed, persist: true)
     }
 
     /// Onboarding'in sonunda gösterilen ilk sayı. Kaydetmez; aynı girdilerle seçim belirlenimci olduğu için
@@ -35,9 +40,10 @@ struct IssueService {
         interests: Set<Interest>,
         tagAffinity: [String: Double],
         profile: ReaderProfile,
-        language: String = AppLocale.sourceLanguage
+        language: String = AppLocale.sourceLanguage,
+        readerSeed: String = ""
     ) async throws -> IssueAvailability {
-        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, persist: false)
+        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, readerSeed: readerSeed, persist: false)
     }
 
     private func availability(
@@ -46,27 +52,25 @@ struct IssueService {
         tagAffinity: [String: Double],
         profile: ReaderProfile,
         language: String,
+        readerSeed: String,
         persist: Bool
     ) async throws -> IssueAvailability {
         let day = IssueDay(date)
 
         if let record = store.record(for: day) {
-            // Aynı gün sayı değişmez; okur dili değiştirdiyse bile kayıt kendi dilinin havuzunda açılır.
+            // Okur dili değiştirdiyse bugünün sayısı yeni dilde yeniden hazırlanır.
+            if record.contentLanguage != language,
+               let switched = try await recompose(record, on: day, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, readerSeed: readerSeed) {
+                if persist { store.save(switched.record) }
+                return .ready(switched.issue)
+            }
             // Kayıttaki her şey yayından kaldırıldıysa gecikme gösterilir.
             let pool = try await poolProvider.pool(for: day, language: record.contentLanguage)
             return composer.resolve(record, in: pool, day: day).map(IssueAvailability.ready) ?? .delayed(missing: [IssueAvailability.allWithdrawn])
         }
 
         let pool = try await poolProvider.pool(for: day, language: language)
-
-        let context = SelectionContext(
-            day: day,
-            interests: interests,
-            tagAffinity: tagAffinity,
-            readStoryIDs: store.readStoryIDs,
-            profile: profile,
-            recentTagCounts: recentTagCounts(before: day, in: pool)
-        )
+        let context = selectionContext(on: day, interests: interests, tagAffinity: tagAffinity, profile: profile, readerSeed: readerSeed, pool: pool)
         switch composer.compose(from: pool, context: context) {
         case .composed(var record):
             record.language = language
@@ -77,6 +81,54 @@ struct IssueService {
             // Kaydedilmez; içerik onaylandığında tekrar denenir.
             return .delayed(missing: missing)
         }
+    }
+
+    /// Günün kaydını başka dilde yeniden seçer. Gün anahtarı ve ilk oluşturulma zamanı korunur. Bugünün
+    /// eski dildeki yazıları "okundu" sayılmaz; aynı yazıların çevirisi yeniden seçilebilir. Yeni dilde
+    /// tam sayı çıkmazsa `nil` döner.
+    private func recompose(
+        _ record: IssueRecord,
+        on day: IssueDay,
+        interests: Set<Interest>,
+        tagAffinity: [String: Double],
+        profile: ReaderProfile,
+        language: String,
+        readerSeed: String
+    ) async throws -> (record: IssueRecord, issue: Issue)? {
+        let pool = try await poolProvider.pool(for: day, language: language)
+        var context = selectionContext(on: day, interests: interests, tagAffinity: tagAffinity, profile: profile, readerSeed: readerSeed, pool: pool)
+        context.readStoryIDs.subtract(record.storyIDs)
+        guard case .composed(let composed) = composer.compose(from: pool, context: context) else { return nil }
+        let switched = IssueRecord(
+            dayKey: record.dayKey,
+            storyIDs: composed.storyIDs,
+            tilID: composed.tilID,
+            questionID: composed.questionID,
+            composedAt: record.composedAt,
+            reasons: composed.reasons,
+            language: language
+        )
+        guard let issue = composer.resolve(switched, in: pool, day: day) else { return nil }
+        return (switched, issue)
+    }
+
+    private func selectionContext(
+        on day: IssueDay,
+        interests: Set<Interest>,
+        tagAffinity: [String: Double],
+        profile: ReaderProfile,
+        readerSeed: String,
+        pool: ContentPool
+    ) -> SelectionContext {
+        SelectionContext(
+            day: day,
+            interests: interests,
+            tagAffinity: tagAffinity,
+            readStoryIDs: store.readStoryIDs,
+            profile: profile,
+            recentTagCounts: recentTagCounts(before: day, in: pool),
+            readerSeed: readerSeed
+        )
     }
 
     /// Son üç günün sayılarındaki etiketler ve kaç kez geçtikleri.
