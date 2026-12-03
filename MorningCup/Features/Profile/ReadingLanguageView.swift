@@ -4,7 +4,7 @@ import SwiftUI
 /// (`AppLocale.availableContentLanguages`) listelenir; tek dil varken bu ekran hiç gösterilmez.
 ///
 /// Menü dili ayrıdır ve iOS'un uygulama başına dil ayarında kalır; ekrandaki düğme o sayfayı açar.
-/// Profil'den yapılan değişiklik ertesi günün sayısından geçerli olur (`IssueService`).
+/// Profil'den yapılan değişiklik bugünün sayısına da hemen uygulanır (`AppModel.changeReadingLanguage`).
 struct ReadingLanguageView: View {
     enum Mode {
         case onboarding(onContinue: () -> Void)
@@ -61,7 +61,7 @@ struct ReadingLanguageView: View {
         case .onboarding:
             String(localized: "Sayındaki yazılar bu dilde olacak. İstediğin zaman Profil'den değiştirebilirsin.")
         case .edit:
-            String(localized: "Yeni dil yarın sabahki sayından itibaren geçerli; bugünün sayısı ve yarım kalan okuman aynı kalır.")
+            String(localized: "Bugünün sayısı da hemen bu dilde hazırlanır; okuman baştan başlar.")
         }
     }
 
@@ -72,7 +72,10 @@ struct ReadingLanguageView: View {
     }
 
     private func choose(_ language: String) {
-        model.preferences.contentLanguage = language
+        switch mode {
+        case .onboarding: model.preferences.contentLanguage = language
+        case .edit: model.changeReadingLanguage(to: language)
+        }
         Task {
             try? await Task.sleep(for: .milliseconds(300))
             switch mode {
