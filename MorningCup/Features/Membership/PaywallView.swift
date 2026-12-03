@@ -26,7 +26,7 @@ struct PaywallView: View {
                     .padding(.top, 40)
 
                 Text(reason == .quota ? "Bu haftanın\nfincanları bitti." : "Her sabah\nyeni bir fincan.")
-                    .font(.display(40, relativeTo: .largeTitle))
+                    .displayFont(40, relativeTo: .largeTitle)
                     .lineSpacing(0)
                     .padding(.top, 20)
 
@@ -79,7 +79,7 @@ struct PaywallView: View {
                 dismiss()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .medium))
+                    .scaledFont(15, weight: .medium, relativeTo: .subheadline)
                     .foregroundStyle(Palette.coffeeSecondary)
                     .frame(width: 44, height: 44)
             }
@@ -243,7 +243,7 @@ private struct PlanOption: View {
         Button(action: action) {
             HStack(alignment: .center, spacing: 14) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22, weight: .regular))
+                    .scaledFont(22, weight: .regular, relativeTo: .title2)
                     .foregroundStyle(isSelected ? Palette.rose : Palette.coffeeSecondary)
                     .accessibilityHidden(true)
 
@@ -297,7 +297,7 @@ private struct Benefit: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: symbol)
-                .font(.system(size: 17, weight: .light))
+                .scaledFont(17, weight: .light, relativeTo: .body)
                 .foregroundStyle(Palette.rose)
                 .frame(width: 24)
                 .accessibilityHidden(true)

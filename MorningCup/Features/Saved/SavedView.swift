@@ -12,7 +12,7 @@ struct SavedView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Kaydedilenler")
-                .font(.display(42, relativeTo: .largeTitle))
+                .displayFont(42, relativeTo: .largeTitle)
                 .padding(.horizontal, 24)
                 .padding(.top, 24)
 
@@ -58,25 +58,33 @@ private struct SavedRow: View {
     let item: SavedItem
     let onRemove: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(spacing: 14) {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        HStack(alignment: stacked ? .top : .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 10) {
+                if stacked {
+                    StoryThumbnail(story: item.story)
+                }
                 Text(item.kind == .deepDive ? item.story.deepDive?.title ?? item.story.title : item.story.title)
-                    .font(.display(24, relativeTo: .headline))
+                    .displayFont(24, relativeTo: .headline)
                     .lineSpacing(0)
-                    .lineLimit(3)
+                    .lineLimit(stacked ? nil : 3)
+                    .fixedSize(horizontal: false, vertical: true)
                 (Text(item.story.kind.label).foregroundStyle(IssuePage.story(item.story).accentColor)
                     + Text(" · " + item.savedAt.formatted(.relative(presentation: .named).locale(AppLocale.current)))
                     .foregroundStyle(Palette.coffeeSecondary))
                     .font(.ui(15, relativeTo: .subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            if let imageName = item.story.imageName {
-                StoryThumbnail(imageName: imageName)
+            if !stacked {
+                StoryThumbnail(story: item.story)
             }
             Button(action: onRemove) {
                 Image(systemName: "bookmark.fill")
-                    .font(.system(size: 17))
+                    .scaledFont(17, relativeTo: .body)
                     .foregroundStyle(Palette.rose)
                     .frame(width: 36, height: 36)
             }
@@ -94,7 +102,7 @@ private struct SavedEmptyState: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(kind == .story ? "Henüz kaydettiğin bir story yok." : "Henüz kaydettiğin bir derin okuma yok.")
-                .font(.display(30, relativeTo: .title2))
+                .displayFont(30, relativeTo: .title2)
                 .lineSpacing(0)
                 .fixedSize(horizontal: false, vertical: true)
             Text(kind == .story

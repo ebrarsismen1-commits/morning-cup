@@ -56,7 +56,7 @@ struct DeepDiveContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 36) {
-            StoryImage(story: story, height: 180)
+            StoryCover(story: story, height: 160, drifts: true)
 
             TitleField(
                 title: deepDive.title,
@@ -110,13 +110,13 @@ private struct DisclosureRow<Content: View>: View {
             } label: {
                 HStack(spacing: 12) {
                     Text(title)
-                        .font(.display(24, relativeTo: .title3))
+                        .displayFont(24, relativeTo: .title3)
                         .lineSpacing(0)
                         .foregroundStyle(Palette.coffee)
                         .multilineTextAlignment(.leading)
                     Spacer()
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 13, weight: .semibold))
+                        .scaledFont(13, weight: .semibold, relativeTo: .footnote)
                         .foregroundStyle(Palette.coffeeSecondary)
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 }

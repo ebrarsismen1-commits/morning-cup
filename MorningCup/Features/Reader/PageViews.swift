@@ -11,7 +11,7 @@ struct StoryPageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 40) {
             VStack(alignment: .leading, spacing: 12) {
-                StoryImage(story: story)
+                StoryCover(story: story, height: 200, drifts: true)
                     .entrance(0)
                 TitleField(
                     title: story.title,
@@ -45,7 +45,7 @@ struct StoryPageView: View {
             VStack(alignment: .leading, spacing: 14) {
                 SectionHeading(String(localized: "Akılda kalsın"))
                 Text(story.keyIdea)
-                    .font(.displayItalic(26, relativeTo: .title3))
+                    .displayItalicFont(26, relativeTo: .title3)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .entrance(5)
@@ -103,7 +103,7 @@ private struct GoDeeperCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     SectionHeading(String(localized: "Go Deeper"))
                     Text(deepDive.title)
-                        .font(.display(24, relativeTo: .title3))
+                        .displayFont(24, relativeTo: .title3)
                         .lineSpacing(0)
                         .foregroundStyle(Palette.coffee)
                         .multilineTextAlignment(.leading)
@@ -113,7 +113,7 @@ private struct GoDeeperCard: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "arrow.forward")
-                    .font(.system(size: 17, weight: .medium))
+                    .scaledFont(17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(Palette.coffee)
             }
             .padding(22)
@@ -155,7 +155,7 @@ struct SourcesList: View {
                             .font(.ui(15, relativeTo: .subheadline))
                             .multilineTextAlignment(.leading)
                         Image(systemName: "arrow.up.right")
-                            .font(.system(size: 12, weight: .medium))
+                            .scaledFont(12, weight: .medium, relativeTo: .caption)
                     }
                     .foregroundStyle(Palette.rose)
                     .frame(minHeight: 32, alignment: .leading)
@@ -271,7 +271,7 @@ private struct OptionRow: View {
                 Spacer(minLength: 0)
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(15, weight: .semibold, relativeTo: .subheadline)
                         .foregroundStyle(.white)
                 }
             }
