@@ -156,11 +156,11 @@ struct TodaysCupView: View {
                 Text("Good")
                 Text("morning.")
             }
-            .font(.displayItalic(60, relativeTo: .largeTitle))
+            .displayItalicFont(60, relativeTo: .largeTitle)
             .padding(.top, 16)
 
             Text("Your cup is ready.")
-                .font(.display(26, relativeTo: .title2))
+                .displayFont(26, relativeTo: .title2)
                 .foregroundStyle(Palette.coffee.opacity(0.85))
                 .padding(.top, 8)
 
@@ -197,20 +197,28 @@ private struct ContentRow: View {
     let page: IssuePage
     let isDone: Bool
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        dynamicTypeSize.storyRowLayout {
+            if stacked, let story = page.story {
+                StoryThumbnail(story: story)
+            }
             VStack(alignment: .leading, spacing: 10) {
                 Text(page.title)
-                    .font(.display(24, relativeTo: .headline))
+                    .displayFont(24, relativeTo: .headline)
                     .lineSpacing(0)
-                    .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                 meta
                     .font(.ui(15, relativeTo: .subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
-            if let imageName = page.imageName {
-                StoryThumbnail(imageName: imageName)
+            if !stacked {
+                Spacer(minLength: 0)
+                if let story = page.story {
+                    StoryThumbnail(story: story)
+                }
             }
         }
         .padding(.vertical, 20)
@@ -246,13 +254,13 @@ private struct IssueStatusView: View {
             Spacer()
             if let symbol {
                 Image(systemName: symbol)
-                    .font(.system(size: 44, weight: .light))
+                    .scaledFont(44, weight: .light, relativeTo: .largeTitle)
                     .foregroundStyle(Palette.rose)
             } else {
                 CupMark(size: 110)
             }
             Text(title)
-                .font(.display(38, relativeTo: .largeTitle))
+                .displayFont(38, relativeTo: .largeTitle)
                 .lineSpacing(0)
                 .multilineTextAlignment(.center)
             Text(message)

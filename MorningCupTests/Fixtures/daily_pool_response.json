@@ -23,6 +23,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Flag_of_Europe.svg",
                 "whatHappened": "Bulgaristan 1 Ocak 2026'da avroyu resmî para birimi olarak kullanmaya başladı ve avro bölgesinin 21. üyesi oldu. AB, ülkenin geçiş koşullarını sağladığını 2025 yazında onaylamıştı.",
                 "whyItMatters": "Ortak para birimi döviz çevirme maliyetini ortadan kaldırıp ticareti kolaylaştırıyor. Buna karşılık ülke, faiz oranlarını kendi başına belirleme imkânını Avrupa Merkez Bankası'na bırakıyor. Geçiş öncesinde fiyat artışı endişeleri de kamuoyunda tartışıldı.",
                 "readingSeconds": 90
@@ -50,6 +51,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Avrupa Birliği'nin Yapay Zekâ Yasası 1 Ağustos 2024'te yürürlüğe girdi. Kurallar tek seferde değil, aşamalı olarak uygulanıyor: bazı yasaklar 2025 başında, genel amaçlı yapay zekâ modellerine dair yükümlülükler 2025 ortasında devreye girdi. Takvime göre kuralların büyük kısmı Ağustos 2026'dan itibaren uygulanacaktı; bazı yükümlülüklerin ertelenmesi de gündeme geldi.",
                 "whyItMatters": "AB pazarında hizmet veren her şirket bu kurallara uymak zorunda. Bu yüzden yasa, Avrupa dışındaki ürünlerin nasıl tasarlandığını da etkiliyor; tıpkı GDPR'nin dünya genelinde gizlilik ayarlarını değiştirmesi gibi.",
                 "readingSeconds": 90
@@ -108,6 +110,7 @@
                     "readingSeconds": 210
                 },
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Şanlıurfa yakınındaki Göbeklitepe'nin anıtsal T biçimli dikilitaşları yaklaşık 11.500 yıl önceye, yani Stonehenge'den binlerce yıl öncesine tarihleniyor. Alan 2018'de UNESCO Dünya Mirası Listesi'ne girdi.",
                 "whyItMatters": "Bulgular, büyük toplulukları bir araya getiren ortak inanç ve törenlerin yerleşik hayata geçişte itici bir rol oynamış olabileceğini düşündürüyor. Bu tartışma hâlâ sürüyor.",
                 "readingSeconds": 90
@@ -138,6 +141,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Doğru saklanan bal yıllarca bozulmadan kalabilir. Arkeologlar, antik Mısır mezarlarında binlerce yıllık bal kalıntıları bulunduğunu bildirmiştir.",
                 "whyItMatters": "Aynı ilke reçel ve tuzlama gibi geleneksel saklama yöntemlerinin de temelinde var: Mikroplar, kullanabilecekleri su olmadan çoğalamaz. Ama kapağı açık kalıp nem çeken bal da mayalanabilir.",
                 "readingSeconds": 60
@@ -167,6 +171,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Türkiye'de tüketici enflasyonu, TÜİK'in her ay yayımladığı Tüketici Fiyat Endeksi (TÜFE) ile ölçülüyor. Endeks, temsilî bir 'sepet' dolusu mal ve hizmetin fiyatındaki değişimi izliyor.",
                 "whyItMatters": "Bu yüzden resmî enflasyon oranı herkesin hissettiği fiyat artışıyla birebir örtüşmeyebilir. Kirada oturan biriyle ev sahibinin ya da her gün araba kullananla toplu taşıma kullananın kişisel enflasyonu farklıdır.",
                 "readingSeconds": 90
@@ -197,6 +202,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Kamerun, Ocak 2024'te sıtma aşısını çocukların rutin aşı programına ekleyen ilk ülkelerden biri oldu; ardından başka Afrika ülkeleri de aşıyı programlarına aldı. Dünya Sağlık Örgütü bugün iki aşıyı öneriyor: RTS,S ve R21.",
                 "whyItMatters": "Aşılar tek başına sıtmayı bitirmiyor; cibinlik, ilaç ve sivrisinekle mücadeleyle birlikte kullanıldığında ağır vakaları ve ölümleri azaltması bekleniyor. RTS,S, insanlarda bir parazite karşı geliştirilen ilk aşı olduğu için bilimsel açıdan da bir dönüm noktası.",
                 "readingSeconds": 90
@@ -222,6 +228,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Ahtapotların iki kalbi kanı solungaçlara, üçüncüsü ise vücudun geri kalanına pompalıyor. Kanları kırmızı değil, mavi.",
                 "whyItMatters": "Hemosiyanin soğuk ve oksijeni az sularda daha verimli çalışıyor. Bu, canlıların aynı soruna (oksijen taşımak) çevrelerine göre farklı çözümler bulduğunu gösteren güzel bir örnek.",
                 "readingSeconds": 60
@@ -251,6 +258,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Apple, Google ve Microsoft 2022'den itibaren 'passkey' denen geçiş anahtarlarını sistemlerine ekledi. Artık pek çok sitede şifre yazmadan; yüz tanıma, parmak izi ya da cihaz kilidiyle giriş yapılabiliyor.",
                 "whyItMatters": "Sitede çalınabilecek bir şifre olmadığı için veri sızıntıları daha az zarar veriyor. Anahtar yalnızca ait olduğu sitede çalıştığından sahte sitelere kaptırılması da çok daha zor.",
                 "readingSeconds": 90
@@ -281,6 +289,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Psikoloji araştırmaları, ertelemenin çoğu zaman bir zaman yönetimi sorunu değil, bir işin yarattığı sıkıntı, kaygı ya da belirsizlikle başa çıkma yolu olduğunu öne sürüyor.",
                 "whyItMatters": "Sorun duygusal olduğunda daha iyi bir takvim tek başına yetmeyebilir. İşi küçük ve net adımlara bölmek, başlamayı kolaylaştırmak işe yarayabiliyor. Kendini suçlamak yerine kendine anlayış göstermenin ertelemeyi azalttığına dair bulgular da var.",
                 "readingSeconds": 90
@@ -311,6 +320,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Uyku araştırmaları, gün içinde öğrendiklerimizin önemli bir kısmının uyku sırasında pekiştirildiğini gösteriyor. Özellikle derin uykuda beyin, günün deneyimlerini yeniden etkinleştiriyor.",
                 "whyItMatters": "Bu, sınav öncesi sabahlamanın neden çoğu zaman ters teptiğini açıklıyor. Çalışmayı birkaç güne yaymak ve aradaki uykuyu korumak, aynı süreyi tek seferde çalışmaktan daha kalıcı sonuç veriyor.",
                 "readingSeconds": 90
@@ -341,6 +351,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Osmanlı kaynaklarına göre İstanbul'un ilk kahvehaneleri 16. yüzyılın ortasında açıldı. Türk kahvesi kültürü ve geleneği 2013'te UNESCO'nun İnsanlığın Somut Olmayan Kültürel Mirası Temsilî Listesi'ne alındı.",
                 "whyItMatters": "Kahvehane yalnızca bir içeceğin değil, yeni bir toplumsal alanın doğuşuydu: evin ve ibadethanenin dışında, insanların bir araya gelip konuşabildiği bir yer. Sonraki yüzyıllarda Avrupa'daki kahvehaneler de benzer bir rol üstlendi.",
                 "readingSeconds": 90
@@ -402,6 +413,7 @@
                     "readingSeconds": 210
                 },
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "1977'de fırlatılan Voyager 1, Ağustos 2012'de güneş rüzgârının etkisinden çıkarak yıldızlararası uzaya ulaşan ilk insan yapımı cisim oldu ve hâlâ Dünya ile iletişim kuruyor.",
                 "whyItMatters": "Voyager, Güneş'in etki alanının nerede bittiğini doğrudan ölçen tek veri kaynaklarından biri. Mühendisler, gücü korumak için araçtaki aletleri tek tek kapatarak görevi uzatıyor.",
                 "readingSeconds": 90
@@ -432,6 +444,7 @@
                 ],
                 "deepDive": null,
                 "imageName": null,
+                "imageURL": null,
                 "whatHappened": "Avrupa'nın Copernicus iklim servisi ve Dünya Meteoroloji Örgütü'ne göre 2024, küresel ortalama sıcaklığın sanayi öncesi döneme kıyasla 1,5 °C'nin üzerinde seyrettiği ilk takvim yılı oldu.",
                 "whyItMatters": "Tek yıllık aşımlar, uzun dönem ortalamanın bu eşiğe yaklaştığının işareti. Eşiğin her onda biri, aşırı sıcak ve kuraklık olaylarının sıklığını ölçülebilir biçimde artırıyor.",
                 "readingSeconds": 90

@@ -109,15 +109,15 @@ private struct SmallView: View {
                     .foregroundStyle(Palette.rose)
                 Spacer()
                 Text(entry.date, format: .dateTime.day().month(.abbreviated).locale(AppLocale.current))
-                    .font(.system(size: 11, weight: .medium))
+                    .scaledFont(11, weight: .medium, relativeTo: .caption2)
                     .foregroundStyle(Palette.coffeeSecondary)
             }
-            .font(.system(size: 16))
+            .scaledFont(16, relativeTo: .callout)
 
             Spacer(minLength: 0)
 
             Text(entry.state.headline)
-                .font(.system(size: 20, design: .serif))
+                .scaledFont(20, design: .serif, relativeTo: .title3)
                 .foregroundStyle(Palette.coffee)
                 .lineLimit(3)
                 .minimumScaleFactor(0.8)
@@ -138,11 +138,11 @@ private struct MediumView: View {
             if let snapshot = entry.state.snapshot, let title = snapshot.nextTitle {
                 VStack(alignment: .leading, spacing: 6) {
                     Text((snapshot.isCompleted ? String(localized: "Bugün okudun") : snapshot.nextKicker ?? String(localized: "Sıradaki")).uppercased(with: AppLocale.current))
-                        .font(.system(size: 10, weight: .semibold))
+                        .scaledFont(10, weight: .semibold, relativeTo: .caption2)
                         .tracking(1)
                         .foregroundStyle(Palette.rose)
                     Text(title)
-                        .font(.system(size: 17, design: .serif))
+                        .scaledFont(17, design: .serif, relativeTo: .body)
                         .foregroundStyle(Palette.coffee)
                         .lineLimit(4)
                     Spacer(minLength: 0)
@@ -165,12 +165,12 @@ private struct StatusLine: View {
                 ProgressView(value: snapshot.fractionRead)
                     .tint(snapshot.isCompleted ? Palette.sageDeep : Palette.rose)
                 Text(state.detail)
-                    .font(.system(size: 11))
+                    .scaledFont(11, relativeTo: .caption2)
                     .foregroundStyle(Palette.coffeeSecondary)
             }
         case .newDay, .delayed:
             Text(state.detail)
-                .font(.system(size: 11))
+                .scaledFont(11, relativeTo: .caption2)
                 .foregroundStyle(Palette.coffeeSecondary)
         }
     }
@@ -182,13 +182,13 @@ private struct AccessoryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Label("Today’s Cup", systemImage: "cup.and.saucer.fill")
-                .font(.system(size: 13, weight: .semibold))
+                .scaledFont(13, weight: .semibold, relativeTo: .footnote)
                 .widgetAccentable()
             Text(state.headline)
-                .font(.system(size: 13))
+                .scaledFont(13, relativeTo: .footnote)
                 .lineLimit(1)
             Text(state.detail)
-                .font(.system(size: 12))
+                .scaledFont(12, relativeTo: .caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }

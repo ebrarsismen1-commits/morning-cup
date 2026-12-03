@@ -76,6 +76,21 @@ struct Story: Codable, Identifiable, Hashable {
     let imageName: String?
     /// Önceden hazırlanmış ve onaylanmış derin okuma; yalnızca seçili story'lerde bulunur.
     let deepDive: DeepDive?
+    /// Editörün eklediği isteğe bağlı görsel bağlantısı (`stories.image_url`). Metin olarak çözülür:
+    /// bozuk bir bağlantı bütün havuzun çözülmesini engellemesin. Yoksa kapakta konunun renk geçişi durur.
+    var imageURL: String? = nil
+
+    /// Kapakta gösterilecek görsel; yalnızca geçerli https bağlantıları.
+    var coverImageURL: URL? {
+        guard let imageURL, let url = URL(string: imageURL.trimmingCharacters(in: .whitespaces)),
+              url.scheme?.lowercased() == "https", url.host() != nil else { return nil }
+        return url
+    }
+
+    /// Kapağın rengini ve simgesini belirleyen konu: bilinen ilk etiket.
+    var primaryInterest: Interest? {
+        tags.lazy.compactMap(Interest.init(rawValue:)).first
+    }
 }
 
 /// 3–5 dakikalık isteğe bağlı derin okuma. Ana okuma süresine dahil değildir.
