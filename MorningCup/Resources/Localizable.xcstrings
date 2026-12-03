@@ -5123,6 +5123,64 @@
         }
       }
     },
+    "Bugünün sayısı da hemen bu dilde hazırlanır; okuman baştan başlar.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُجهَّز عدد اليوم أيضًا بهذه اللغة فورًا، وتبدأ قراءتك من البداية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch die heutige Ausgabe wird sofort in dieser Sprache vorbereitet; deine Lektüre beginnt von vorn."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's issue is prepared in this language right away; your reading starts from the beginning."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La edición de hoy también se prepara al momento en este idioma; tu lectura empieza desde el principio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le numéro du jour est aussitôt préparé dans cette langue ; ta lecture reprend depuis le début."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anche il numero di oggi viene preparato subito in questa lingua; la lettura riparte dall'inizio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の号もすぐにこの言語で用意され、最初から読み直せます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ook het nummer van vandaag wordt meteen in deze taal klaargezet; je begint opnieuw met lezen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A edição de hoje também é preparada na hora neste idioma; sua leitura recomeça do início."
+          }
+        }
+      }
+    },
     "Bugünün sayısı hazır. 7–10 dakikada okunur.": {
       "localizations": {
         "ar": {
@@ -16785,70 +16843,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeme içme"
-          }
-        }
-      }
-    },
-    "Yeni dil yarın sabahki sayından itibaren geçerli; bugünün sayısı ve yarım kalan okuman aynı kalır.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تسري اللغة الجديدة بدءًا من عدد صباح الغد، ويبقى عدد اليوم وقراءتك غير المكتملة كما هما."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die neue Sprache gilt ab der Ausgabe morgen früh; die heutige Ausgabe und deine begonnene Lektüre bleiben, wie sie sind."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The new language applies from tomorrow morning's issue; today's issue and your unfinished reading stay the same."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El nuevo idioma se aplica desde la edición de mañana; la de hoy y tu lectura a medias no cambian."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La nouvelle langue s'applique dès le numéro de demain matin ; le numéro du jour et ta lecture en cours ne changent pas."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La nuova lingua vale dal numero di domattina; il numero di oggi e la lettura in corso restano uguali."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しい言語は明朝の号から反映されます。今日の号と読みかけの内容は変わりません。"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De nieuwe taal geldt vanaf de editie van morgenochtend; de editie van vandaag en je onafgemaakte lezing blijven hetzelfde."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O novo idioma vale a partir da edição de amanhã; a de hoje e sua leitura em andamento continuam iguais."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeni dil yarın sabahki sayından itibaren geçerli; bugünün sayısı ve yarım kalan okuman aynı kalır."
           }
         }
       }
