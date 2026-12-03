@@ -530,11 +530,24 @@ function setStatus(status) {
 $("statusChips").addEventListener("click", (e) => { if (e.target.dataset.status) setStatus(e.target.dataset.status); });
 $("search").addEventListener("input", (e) => { state.q = e.target.value.toLocaleLowerCase("tr"); renderList(); });
 
+// Supabase bir istekte en çok 1000 satır döndürür; listeler ve sayımlar eksik kalmasın diye sayfa sayfa
+// okunur. `build` her sayfa için yeni bir sorgu kurar ve sabit bir sıralama vermelidir.
+const PAGE = 1000;
+async function fetchAll(build) {
+  const rows = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await build().range(from, from + PAGE - 1);
+    if (error) return { data: null, error };
+    rows.push(...data);
+    if (data.length < PAGE) return { data: rows, error: null };
+  }
+}
+
 async function load() {
   for (const b of $("statusChips").children) b.classList.toggle("on", b.dataset.status === state.status);
   $("list").replaceChildren(el("div", { class: "empty" }, "Yükleniyor…"));
   renderEditor();
-  const { data, error } = await sb.from(TABLE[state.tab]).select("*").eq("status", state.status).eq("language", state.lang).order("updated_at", { ascending: false }).limit(1000);
+  const { data, error } = await fetchAll(() => sb.from(TABLE[state.tab]).select("*").eq("status", state.status).eq("language", state.lang).order("updated_at", { ascending: false }).order("id"));
   if (error) { toast(explain(error), true); state.rows = []; }
   else state.rows = data;
   renderList();
@@ -845,7 +858,7 @@ async function renderCoverage() {
   pane.replaceChildren(el("div", { class: "empty" }, "Hesaplanıyor…"));
   const readiness = fetchReadiness().then((days) => ({ days }), (error) => ({ error }));
   const [st, til, qs, drafts] = await Promise.all([
-    sb.from("stories").select("id,kind,tags,deep_dive").eq("status", "approved").eq("language", state.lang),
+    fetchAll(() => sb.from("stories").select("id,kind,tags,deep_dive").eq("status", "approved").eq("language", state.lang).order("id")),
     sb.from("today_i_learned").select("id", { count: "exact", head: true }).eq("status", "approved").eq("language", state.lang),
     sb.from("question_templates").select("id", { count: "exact", head: true }).eq("status", "approved").eq("language", state.lang),
     sb.from("stories").select("id", { count: "exact", head: true }).eq("status", "draft").eq("language", state.lang),
