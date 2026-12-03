@@ -125,6 +125,20 @@ final class AppModel {
         AppLocale.storeOpenLanguages(languages)
     }
 
+    /// Okur okuma dilini değiştirdi: bugünün sayısı hemen yeni dilde hazırlanır ve okuma baştan
+    /// başlar (yazılar değiştiği için kalınan sayfa anlamını yitirir). Sayı zaten açıldıysa ücretsiz
+    /// hak yeniden harcanmaz; gün kimliği aynı kalır.
+    func changeReadingLanguage(to language: String) {
+        guard preferences.contentLanguage != language else { return }
+        let previous = preferences.readingLanguage
+        preferences.contentLanguage = language
+        guard preferences.readingLanguage != previous else { return }
+        let today = IssueDay(now())
+        progress.setPage(0, of: 1, for: "issue-\(today.key)")
+        loadedDay = nil
+        loadTodaysIssue(for: today)
+    }
+
     /// Bugünün sayısı yüklüyse bir şey yapmaz; gün değiştiyse ya da sayı gecikmişse yeniden dener.
     func loadTodaysIssueIfNeeded() {
         let today = IssueDay(now())
@@ -148,7 +162,8 @@ final class AppModel {
                     interests: preferences.interests,
                     tagAffinity: learnedAffinity,
                     profile: preferences.profile,
-                    language: preferences.readingLanguage
+                    language: preferences.readingLanguage,
+                    readerSeed: preferences.readerSeed
                 )
                 // Widget özeti yeni günün anahtarıyla yazılsın diye gün, durumdan önce güncellenir.
                 loadedDay = day
@@ -182,7 +197,8 @@ final class AppModel {
             interests: preferences.interests,
             tagAffinity: learnedAffinity,
             profile: preferences.profile,
-            language: preferences.readingLanguage
+            language: preferences.readingLanguage,
+            readerSeed: preferences.readerSeed
         )
         if case .ready(let issue) = result { return issue }
         return nil
