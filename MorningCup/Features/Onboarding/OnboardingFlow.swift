@@ -20,8 +20,8 @@ struct OnboardingFlow: View {
                         ReadingLanguageView(mode: .onboarding { path.append(.motivation) })
                     case .motivation:
                         QuestionScreen(
-                            question: String(localized: "Bir yazıda seni en çok ne yakalar?"),
-                            reason: String(localized: "Sayındaki yazıları bu açıdan seçeceğiz. İstediğin zaman Profil'den değiştirebilirsin."),
+                            question: String(localized: "Seni en çok ne yakalar?"),
+                            reason: String(localized: "Yazılarını buna göre seçeriz."),
                             mode: .onboarding(step: 1, total: Self.questionCount) { path.append(.interests) },
                             selection: motivationBinding
                         )
@@ -32,14 +32,14 @@ struct OnboardingFlow: View {
                     case .newsAppetite:
                         QuestionScreen(
                             question: String(localized: "Gündemle aran nasıl?"),
-                            reason: String(localized: "Her sayıda iki önemli gelişme var. Hangi tonda olacağını sen belirle."),
+                            reason: String(localized: "Her sayıda 2 önemli gelişme var. Tonunu sen seç."),
                             mode: .onboarding(step: 3, total: Self.questionCount) { path.append(.surprise) },
                             selection: $preferences.newsAppetite
                         )
                     case .surprise:
                         QuestionScreen(
                             question: String(localized: "Seni ne kadar şaşırtalım?"),
-                            reason: String(localized: "Morning Cup seni yalnızca bildiğin konulara kapatmaz. Ne kadar keşif istediğini söyle."),
+                            reason: String(localized: "Arada seçmediğin konulardan da yazı gelir. Ne sıklıkla olsun?"),
                             mode: .onboarding(step: 4, total: Self.questionCount) { path.append(.preview) },
                             selection: $preferences.surprise
                         )
