@@ -30,7 +30,7 @@ struct FirstIssuePreviewView: View {
                 case .unavailable:
                     QuestionHeader(
                         question: String(localized: "Tercihlerin kaydedildi."),
-                        reason: String(localized: "Bugünün sayısı henüz hazırlanıyor. Hazır olduğunda seni Bugün ekranında bekliyor olacak.")
+                        reason: String(localized: "Bugünün sayısı hâlâ hazırlanıyor. Hazır olunca Bugün ekranında seni bekler.")
                     )
                     .padding(.top, 40)
                 }
@@ -106,7 +106,7 @@ struct FirstIssuePreviewView: View {
         .padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.card))
 
-        Text("Her sabah yeni bir sayı. Bitirdiğinde gerçekten bitiyor; sonsuz akış yok.")
+        Text("Her sabah yeni bir sayı. Tercihlerini Profil'den değiştirebilirsin.")
             .font(.displayItalic(24, relativeTo: .title3))
             .fixedSize(horizontal: false, vertical: true)
             .entrance(issue.pages.count + 2)
@@ -116,8 +116,8 @@ struct FirstIssuePreviewView: View {
         let minutes = issue.estimatedMinutes
         let sections = issue.pages.count
         guard let motivation = model.preferences.motivation else {
-            return String(localized: "\(minutes) dakikalık, \(sections) bölümlük bir seçki.")
+            return String(localized: "\(minutes) dakika, \(sections) bölüm.")
         }
-        return String(localized: "\(motivation.readerType) bir okur için \(minutes) dakikalık, \(sections) bölümlük bir seçki.")
+        return String(localized: "\(motivation.readerType) bir okur için: \(minutes) dakika, \(sections) bölüm.")
     }
 }
