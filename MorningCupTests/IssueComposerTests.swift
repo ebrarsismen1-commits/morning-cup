@@ -241,6 +241,10 @@ struct IssueServiceTests {
         #expect(switched.id == today.id)
         #expect(record.composedAt == original.composedAt)
         #expect(switched.stories.map(\.id) == today.stories.map(\.id))
+        // Etiketler ("Önemli gelişme") yazıların diliyle gösterilsin diye dil yazılara ve soruya taşınır.
+        #expect(today.stories.allSatisfy { $0.language == "tr" })
+        #expect(switched.stories.allSatisfy { $0.language == "en" })
+        #expect(switched.question.language == "en")
     }
 
     @Test func languageWithoutAFullIssueKeepsTodaysIssue() async throws {

@@ -69,4 +69,14 @@ struct AppLocaleTests {
         let weekday = date.formatted(.dateTime.weekday(.wide).locale(locale))
         #expect("\(day), \(weekday)" == "23 Kasım 2026, Pazartesi")
     }
+
+    /// Yazının üstündeki etiket menü dilinde değil yazının dilinde: menüsü Türkçe olup Almanca okuyan
+    /// okur "Wichtige Entwicklung" görür.
+    @Test func storyLabelsFollowTheContentLanguage() {
+        #expect(StoryKind.development.label(in: "de") == "Wichtige Entwicklung")
+        #expect(StoryKind.interest.label(in: "de") == "Für dich")
+        #expect(StoryKind.interest.label(in: "pt") == "Para você")
+        #expect(StoryKind.development.label(in: "tr") == "Önemli gelişme")
+        #expect(IssuePage.question(DailyQuestion(prompt: "?", detail: nil, options: [], readingSeconds: 30, language: "ja")).kicker == "今日の質問")
+    }
 }
