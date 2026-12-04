@@ -134,13 +134,19 @@ struct QuestionScreen<Choice: ProfileChoice>: View {
         .background(Palette.cream.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             if case .onboarding(_, _, let onContinue) = mode {
-                Button("Şimdilik geç", action: onContinue)
-                    .font(.ui(15, relativeTo: .subheadline))
-                    .foregroundStyle(Palette.rose)
-                    .underline()
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .padding(.bottom, 8)
-                    .bottomBarBackground(Palette.cream)
+                Button(action: onContinue) {
+                    Text("Şimdilik geç")
+                        .font(.ui(16, weight: .medium, relativeTo: .body))
+                        .foregroundStyle(Palette.rose)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .background(Capsule().fill(Palette.powder))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.pressable)
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
+                .bottomBarBackground(Palette.cream)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
