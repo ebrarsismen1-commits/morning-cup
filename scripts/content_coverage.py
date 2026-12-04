@@ -22,8 +22,8 @@ FAMILIES = {
     "Gündem": ["world", "economy", "business"],
     "Teknoloji ve bilim": ["technology", "ai", "science", "space"],
     "Doğa ve beden": ["nature", "environment", "health"],
-    "Zihin ve gündelik hayat": ["psychology", "lifestyle", "food", "travel"],
-    "Kültür": ["culture", "history", "arts", "books"],
+    "Zihin ve gündelik hayat": ["psychology", "lifestyle", "food", "travel", "sports", "philosophy"],
+    "Kültür": ["culture", "history", "arts", "books", "music", "film"],
 }
 TOPICS = [topic for topics in FAMILIES.values() for topic in topics]
 FAMILY_OF = {topic: family for family, topics in FAMILIES.items() for topic in topics}
