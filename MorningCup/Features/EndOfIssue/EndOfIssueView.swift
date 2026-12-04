@@ -34,7 +34,10 @@ struct EndOfIssueView: View {
 
             Group {
                 if offersReminder, learned != nil {
-                    ReminderOfferCard()
+                    // Cevaptan sonra kart kaybolunca yerini boş bırakmaz; öğrenme kartı gelir.
+                    ReminderOfferCard {
+                        withAnimation(.easeOut(duration: 0.4)) { offersReminder = false }
+                    }
                 } else {
                     learnedCard
                 }
