@@ -14,8 +14,8 @@ TAG_LIST = [
     "world", "economy", "business",
     "technology", "ai", "science", "space",
     "nature", "environment", "health",
-    "psychology", "lifestyle", "food", "travel",
-    "culture", "history", "arts", "books",
+    "psychology", "lifestyle", "food", "travel", "sports", "philosophy",
+    "culture", "history", "arts", "books", "music", "film",
 ]
 TAGS = set(TAG_LIST)
 MAX_TITLE = 90
