@@ -305,6 +305,7 @@ function checkStory(r) {
   if (!r.is_evergreen && !r.publish_on) out.push(["bad", "Zamansız değilse yayın tarihi seçilmeli"]);
   const image = (r.image_url || "").trim();
   if (image && !/^https:\/\/\S+$/.test(image)) out.push(["bad", `Görsel bağlantısı https ile başlamalı: ${image}`]);
+  if (r.show_until && r.publish_on && r.show_until < r.publish_on) out.push(["bad", "Son gösterim günü yayın tarihinden önce olamaz"]);
   return out;
 }
 
@@ -616,7 +617,7 @@ function updateActions(f) {
   $("saveBtn").textContent = d.status === "approved" ? "Düzeltmeyi kaydet" : "Kaydet";
 }
 
-function dateFields() {
+function dateFields({ withUntil = false } = {}) {
   const d = state.draft;
   const ever = el("input", { type: "checkbox" });
   ever.checked = !!d.is_evergreen;
@@ -625,7 +626,15 @@ function dateFields() {
   const wrap = el("div", { class: d.is_evergreen ? "hidden" : "" }, el("label", {}, "Yayın tarihi", el("div", { class: "hint" }, "Bu tarihten itibaren okurlara görünür.")), date);
   ever.addEventListener("change", () => { d.is_evergreen = ever.checked; wrap.classList.toggle("hidden", ever.checked); changed(); });
   date.addEventListener("input", () => { d.publish_on = date.value || null; changed(); });
-  return [el("label", { class: "check" }, ever, "Zamansız (her gün gösterilebilir)"), wrap];
+  const fields = [el("label", { class: "check" }, ever, "Zamansız (her gün gösterilebilir)"), wrap];
+  if (withUntil) {
+    const until = el("input", { type: "date" });
+    until.value = d.show_until || "";
+    until.addEventListener("input", () => { d.show_until = until.value || null; changed(); });
+    fields.push(el("div", {}, el("label", {}, "Son gösterim günü", el("div", { class: "hint" },
+      "Bu günden sonra hiçbir sayıya girmez. Tarihli yazıda boşsa yalnızca yayın günü gösterilir; zamansız yazıda boşsa her gün.")), until));
+  }
+  return fields;
 }
 
 function tagPicker() {
@@ -715,7 +724,7 @@ function renderEditor() {
       ...tagPicker(),
       ...imageField(),
       ...sourcesEditor(),
-      ...dateFields(),
+      ...dateFields({ withUntil: true }),
     ];
     if (d.deep_dive) {
       body.push(el("div", { class: "deep" },
@@ -750,7 +759,7 @@ function renderEditor() {
 // Kaydetme
 // ---------------------------------------------------------------------------
 const EDITABLE = {
-  stories: ["title", "kind", "what_happened", "context", "why_it_matters", "key_idea", "sources", "tags", "reading_seconds", "is_evergreen", "publish_on", "image_url"],
+  stories: ["title", "kind", "what_happened", "context", "why_it_matters", "key_idea", "sources", "tags", "reading_seconds", "is_evergreen", "publish_on", "show_until", "image_url"],
   til: ["title", "body", "source", "reading_seconds", "is_evergreen", "publish_on"],
   questions: ["prompt", "detail", "reading_seconds"],
 };

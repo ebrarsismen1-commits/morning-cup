@@ -60,6 +60,17 @@ nonisolated enum AppLocale {
         return locale.localizedString(forLanguageCode: language)?.capitalized(with: locale) ?? language
     }
 
+    /// Bir içerik dilinin çeviri paketi. Yazının hemen üstündeki etiketler ("Önemli gelişme", "Günün
+    /// sorusu") menü dilinde değil yazıyla aynı dilde gösterilir; menüsü Türkçe olup Almanca okuyan
+    /// okur Almanca yazının üstünde Türkçe etiket görmez. Dil bilinmiyorsa ya da paketi yoksa ana paket,
+    /// yani menü dili kullanılır. Portekizce içerik (`pt`) Brezilya Portekizcesi çevirisini kullanır.
+    static func bundle(forContentLanguage language: String?, in main: Bundle = .main) -> Bundle {
+        guard let language else { return main }
+        let name = language == "pt" ? "pt-BR" : language
+        guard let path = main.path(forResource: name, ofType: "lproj"), let bundle = Bundle(path: path) else { return main }
+        return bundle
+    }
+
     static func locale(for localizations: [String]) -> Locale {
         let language = localizations.first { $0 != "Base" } ?? sourceLanguage
         return Locale(identifier: language)
