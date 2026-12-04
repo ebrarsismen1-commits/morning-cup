@@ -179,7 +179,7 @@ struct TodayILearnedPageView: View {
         VStack(alignment: .leading, spacing: 40) {
             TitleField(
                 title: til.title,
-                meta: String(localized: "Today I learned · \(til.readingSeconds.readingDurationText)"),
+                meta: "\(IssuePage.todayILearned(til).kicker) · \(til.readingSeconds.readingDurationText)",
                 color: IssuePage.todayILearned(til).fieldColor
             )
             .entrance(0)
