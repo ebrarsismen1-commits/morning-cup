@@ -40,7 +40,7 @@ enum IssuePage: Hashable, Identifiable {
         switch self {
         case .story(let story): story.kindLabel
         case .todayILearned(let til):
-            String(localized: "Bugün öğrendim", bundle: AppLocale.bundle(forContentLanguage: til.language))
+            String(localized: "Bugün ne öğrendim", bundle: AppLocale.bundle(forContentLanguage: til.language))
         case .question(let question):
             String(localized: "Günün sorusu", bundle: AppLocale.bundle(forContentLanguage: question.language))
         }
@@ -139,7 +139,7 @@ struct TodayILearned: Codable, Hashable {
     let text: String
     let source: Source
     let readingSeconds: Int
-    /// İçeriğin dili; "Bugün öğrendim" etiketi bu dilde gösterilir. Sayı oluşturulurken doldurulur.
+    /// İçeriğin dili; "Bugün ne öğrendim" etiketi bu dilde gösterilir. Sayı oluşturulurken doldurulur.
     var language: String? = nil
 }
 
