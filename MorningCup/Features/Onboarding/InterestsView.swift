@@ -123,7 +123,7 @@ private struct InterestChip: View {
             HStack(spacing: 6) {
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 13, weight: .semibold))
+                        .scaledFont(13, weight: .semibold, relativeTo: .footnote)
                 }
                 Text(title)
                     .font(.ui(15, weight: isSelected ? .medium : .regular, relativeTo: .subheadline))

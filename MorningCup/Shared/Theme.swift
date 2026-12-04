@@ -7,30 +7,29 @@ enum Theme {
     static let lineSpacing: CGFloat = 6
 }
 
-extension Font {
-    /// New York, verilen boyutlar dar bir serife göre seçildiği için bu oranda dizilir; satır kırılımları korunur.
-    private static let displayScale: CGFloat = 0.86
+/// New York, verilen boyutlar dar bir serife göre seçildiği için bu oranda dizilir; satır kırılımları korunur.
+private let displayScale: CGFloat = 0.86
 
-    /// Başlıklar: iOS'un serif fontu New York, yarı kalın. Dinamik Tip'e göre büyür.
-    static func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .system(size: scaled(size * displayScale, relativeTo: style), weight: .semibold, design: .serif)
+extension View {
+    /// Başlıklar: iOS'un serif fontu New York, yarı kalın. Metin Boyutu ayarına göre büyür.
+    func displayFont(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> some View {
+        scaledFont(size * displayScale, weight: .semibold, design: .serif, relativeTo: style)
     }
 
     /// Vurgu cümleleri ("Akılda kalsın"): New York italik, normal kalınlıkta.
-    static func displayItalic(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .system(size: scaled(size * displayScale, relativeTo: style), weight: .regular, design: .serif).italic()
+    func displayItalicFont(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> some View {
+        scaledFont(size * displayScale, design: .serif, italic: true, relativeTo: style)
     }
+}
 
-    private static func scaled(_ size: CGFloat, relativeTo style: Font.TextStyle) -> CGFloat {
-        UIFontMetrics(forTextStyle: style.uiTextStyle).scaledValue(for: size)
-    }
-
-    /// Gövde, arayüz ve butonlar: Inter; font paketlenmemişse sistem fontu.
+extension Font {
+    /// Gövde, arayüz ve butonlar: Inter, Metin Boyutu ayarına göre `style` ile birlikte büyür.
+    /// Font paketlenmemişse aynı stildeki sistem fontu (o da ölçeklenir).
     static func ui(_ size: CGFloat, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
         if FontRegistry.hasInter {
             return .custom("Inter", size: size, relativeTo: style).weight(weight)
         }
-        return .system(size: size, weight: weight)
+        return .system(style, weight: weight)
     }
 }
 
@@ -46,23 +45,5 @@ extension Date {
         let day = formatted(.dateTime.day().month(.wide).year().locale(locale))
         let weekday = formatted(.dateTime.weekday(.wide).locale(locale))
         return "\(day), \(weekday)"
-    }
-}
-
-private extension Font.TextStyle {
-    var uiTextStyle: UIFont.TextStyle {
-        switch self {
-        case .largeTitle: .largeTitle
-        case .title: .title1
-        case .title2: .title2
-        case .title3: .title3
-        case .headline: .headline
-        case .subheadline: .subheadline
-        case .callout: .callout
-        case .footnote: .footnote
-        case .caption: .caption1
-        case .caption2: .caption2
-        default: .body
-        }
     }
 }

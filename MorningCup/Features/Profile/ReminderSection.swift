@@ -94,7 +94,7 @@ struct ReminderOfferCard: View {
     var body: some View {
         VStack(spacing: 14) {
             Text("Yarın sabah hatırlatalım mı?")
-                .font(.display(26, relativeTo: .title3))
+                .displayFont(26, relativeTo: .title3)
                 .multilineTextAlignment(.center)
             if let result {
                 Text(result)

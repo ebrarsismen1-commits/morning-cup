@@ -23,12 +23,12 @@ struct WelcomeView: View {
                 HStack(spacing: 12) {
                     CupMark(size: 56)
                     Text("Morning Cup")
-                        .font(.display(30, relativeTo: .title))
+                        .displayFont(30, relativeTo: .title)
                 }
                 .padding(.top, 24)
 
                 Text("Her sabah sana özel\nkısa bir sayı.")
-                    .font(.display(36, relativeTo: .largeTitle))
+                    .displayFont(36, relativeTo: .largeTitle)
                     .lineSpacing(0)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -64,7 +64,7 @@ struct WelcomeView: View {
                 .padding(.top, 28)
 
                 Text("Okudukça sana daha çok benzer.")
-                    .font(.displayItalic(22, relativeTo: .title3))
+                    .displayItalicFont(22, relativeTo: .title3)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 24)
             }

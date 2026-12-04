@@ -21,7 +21,7 @@ struct FirstIssuePreviewView: View {
                 case .loading:
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Sayın hazırlanıyor…")
-                            .font(.display(38, relativeTo: .largeTitle))
+                            .displayFont(38, relativeTo: .largeTitle)
                         ProgressView()
                     }
                     .padding(.top, 40)
@@ -73,7 +73,7 @@ struct FirstIssuePreviewView: View {
     private func content(for issue: Issue) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("İlk sayın hazır.")
-                .font(.display(44, relativeTo: .largeTitle))
+                .displayFont(44, relativeTo: .largeTitle)
                 .lineSpacing(0)
                 .accessibilityAddTraits(.isHeader)
                 .entrance(0)
@@ -89,7 +89,7 @@ struct FirstIssuePreviewView: View {
             ForEach(Array(issue.pages.enumerated()), id: \.element.id) { index, page in
                 VStack(alignment: .leading, spacing: 8) {
                     Text(page.title)
-                        .font(.display(22, relativeTo: .headline))
+                        .displayFont(22, relativeTo: .headline)
                         .lineSpacing(0)
                         .fixedSize(horizontal: false, vertical: true)
                     (Text(page.kicker).foregroundStyle(page.accentColor)
@@ -107,7 +107,7 @@ struct FirstIssuePreviewView: View {
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.card))
 
         Text("Her sabah yeni bir sayı. Tercihlerini Profil'den değiştirebilirsin.")
-            .font(.displayItalic(24, relativeTo: .title3))
+            .displayItalicFont(24, relativeTo: .title3)
             .fixedSize(horizontal: false, vertical: true)
             .entrance(issue.pages.count + 2)
     }
