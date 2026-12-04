@@ -21,11 +21,15 @@ enum Interest: String, Codable, CaseIterable, Identifiable, Hashable {
     case lifestyle
     case food
     case travel
+    case sports
+    case philosophy
     // Kültür
     case culture
     case history
     case arts
     case books
+    case music
+    case film
 
     var id: String { rawValue }
 
@@ -45,10 +49,14 @@ enum Interest: String, Codable, CaseIterable, Identifiable, Hashable {
         case .lifestyle: String(localized: "Gündelik hayat")
         case .food: String(localized: "Yeme içme")
         case .travel: String(localized: "Seyahat ve şehirler")
+        case .sports: String(localized: "Spor")
+        case .philosophy: String(localized: "Felsefe ve fikirler")
         case .culture: String(localized: "Kültür")
         case .history: String(localized: "Tarih")
         case .arts: String(localized: "Sanat ve tasarım")
         case .books: String(localized: "Kitaplar")
+        case .music: String(localized: "Müzik")
+        case .film: String(localized: "Sinema ve dizi")
         }
     }
 
@@ -57,8 +65,8 @@ enum Interest: String, Codable, CaseIterable, Identifiable, Hashable {
         case .world, .economy, .business: .currentAffairs
         case .technology, .ai, .science, .space: .techAndScience
         case .nature, .environment, .health: .natureAndBody
-        case .psychology, .lifestyle, .food, .travel: .mindAndLife
-        case .culture, .history, .arts, .books: .culture
+        case .psychology, .lifestyle, .food, .travel, .sports, .philosophy: .mindAndLife
+        case .culture, .history, .arts, .books, .music, .film: .culture
         }
     }
 }

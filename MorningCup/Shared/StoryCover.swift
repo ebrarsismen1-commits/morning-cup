@@ -22,10 +22,14 @@ extension Interest {
         case .lifestyle: "cup.and.saucer"
         case .food: "fork.knife"
         case .travel: "map"
+        case .sports: "trophy"
+        case .philosophy: "lightbulb"
         case .culture: "theatermasks"
         case .history: "building.columns"
         case .arts: "paintpalette"
         case .books: "book"
+        case .music: "music.note"
+        case .film: "film"
         }
     }
 
