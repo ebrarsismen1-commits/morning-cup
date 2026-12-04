@@ -38,9 +38,10 @@ enum IssuePage: Hashable, Identifiable {
 
     var kicker: String {
         switch self {
-        case .story(let story): story.kind.label
+        case .story(let story): story.kindLabel
         case .todayILearned: String(localized: "Today I learned")
-        case .question: String(localized: "Günün sorusu")
+        case .question(let question):
+            String(localized: "Günün sorusu", bundle: AppLocale.bundle(forContentLanguage: question.language))
         }
     }
 
@@ -76,6 +77,12 @@ struct Story: Codable, Identifiable, Hashable {
     let imageName: String?
     /// Önceden hazırlanmış ve onaylanmış derin okuma; yalnızca seçili story'lerde bulunur.
     let deepDive: DeepDive?
+    /// Yazının içerik dili; sayı hazırlanırken kayıttan doldurulur (havuz JSON'unda yoktur). Eski
+    /// kayıtlarda boştur, o zaman etiket menü dilinde gösterilir.
+    var language: String? = nil
+
+    /// Yazı türünün etiketi, yazıyla aynı dilde.
+    var kindLabel: String { kind.label(in: language) }
 }
 
 /// 3–5 dakikalık isteğe bağlı derin okuma. Ana okuma süresine dahil değildir.
@@ -98,12 +105,14 @@ enum StoryKind: String, Codable, Hashable {
     case curiosity
     case culture
 
-    var label: String {
-        switch self {
-        case .development: String(localized: "Önemli gelişme")
-        case .interest: String(localized: "Sana göre")
-        case .curiosity: String(localized: "Merak")
-        case .culture: String(localized: "Kültür molası")
+    /// Okura gösterilen etiket, verilen içerik dilinde (`nil`: menü dili).
+    func label(in language: String?) -> String {
+        let bundle = AppLocale.bundle(forContentLanguage: language)
+        return switch self {
+        case .development: String(localized: "Önemli gelişme", bundle: bundle)
+        case .interest: String(localized: "Sana göre", bundle: bundle)
+        case .curiosity: String(localized: "Merak", bundle: bundle)
+        case .culture: String(localized: "Kültür molası", bundle: bundle)
         }
     }
 
@@ -137,6 +146,8 @@ struct DailyQuestion: Codable, Hashable {
     /// Doğru cevabı olmayan, düşündürmeye yönelik seçenekler.
     let options: [String]
     let readingSeconds: Int
+    /// Sorunun içerik dili; etiketi bu dilde gösterilir.
+    var language: String? = nil
 }
 
 extension Int {

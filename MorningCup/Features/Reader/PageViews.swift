@@ -15,7 +15,7 @@ struct StoryPageView: View {
                     .entrance(0)
                 TitleField(
                     title: story.title,
-                    meta: "\(story.kind.label) · \(story.readingSeconds.readingDurationText)",
+                    meta: "\(story.kindLabel) · \(story.readingSeconds.readingDurationText)",
                     color: IssuePage.story(story).fieldColor
                 )
                 .entrance(1)
