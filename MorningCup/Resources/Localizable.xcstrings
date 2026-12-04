@@ -458,66 +458,66 @@
         }
       }
     },
-    "%@ bir okur için %lld dakikalık, %lld bölümlük bir seçki.": {
+    "%@ bir okur için: %lld dakika, %lld bölüm.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: مختارات من %3$lld أجزاء في %2$lld دقيقة."
+            "value": "%1$@: %2$lld دقيقة، %3$lld أجزاء."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: eine Auswahl aus %3$lld Teilen in %2$lld Minuten."
+            "value": "%1$@: %2$lld Minuten, %3$lld Teile."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: a %2$lld-minute, %3$lld-part selection."
+            "value": "%1$@: %2$lld minutes, %3$lld parts."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: una selección de %2$lld minutos en %3$lld partes."
+            "value": "%1$@: %2$lld minutos, %3$lld partes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : une sélection de %2$lld minutes en %3$lld parties."
+            "value": "%1$@ : %2$lld minutes, %3$lld parties."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: una selezione di %2$lld minuti in %3$lld parti."
+            "value": "%1$@: %2$lld minuti, %3$lld parti."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@：%2$lld分・%3$lldパートのセレクション。"
+            "value": "%1$@：%2$lld分・%3$lldパート。"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: een selectie van %2$lld minuten in %3$lld delen."
+            "value": "%1$@: %2$lld minuten, %3$lld delen."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: uma seleção de %2$lld minutos em %3$lld partes."
+            "value": "%1$@: %2$lld minutos, %3$lld partes."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ bir okur için %lld dakikalık, %lld bölümlük bir seçki."
+            "value": "%@ bir okur için: %lld dakika, %lld bölüm."
           }
         }
       }
@@ -1087,66 +1087,66 @@
         }
       }
     },
-    "%lld dakikalık, %lld bölümlük bir seçki.": {
+    "%lld dakika, %lld bölüm.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مختارات من %2$lld أجزاء في %1$lld دقيقة."
+            "value": "%1$lld دقيقة، %2$lld أجزاء."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Auswahl aus %2$lld Teilen in %1$lld Minuten."
+            "value": "%lld Minuten, %lld Teile."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A %lld-minute, %lld-part selection."
+            "value": "%lld minutes, %lld parts."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una selección de %lld minutos en %lld partes."
+            "value": "%lld minutos, %lld partes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une sélection de %lld minutes en %lld parties."
+            "value": "%lld minutes, %lld parties."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una selezione di %lld minuti in %lld parti."
+            "value": "%lld minuti, %lld parti."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld分・%lldパートのセレクション。"
+            "value": "%lld分・%lldパート。"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een selectie van %lld minuten in %lld delen."
+            "value": "%lld minuten, %lld delen."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma seleção de %lld minutos em %lld partes."
+            "value": "%lld minutos, %lld partes."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld dakikalık, %lld bölümlük bir seçki."
+            "value": "%lld dakika, %lld bölüm."
           }
         }
       }
@@ -2009,6 +2009,70 @@
         }
       }
     },
+    "%lld konu seçtin. En az %lld öneriyoruz.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المواضيع المختارة: %lld. ننصح بـ%lld على الأقل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewählte Themen: %lld. Wir empfehlen mindestens %lld."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Topics picked: %lld. We suggest at least %lld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temas elegidos: %lld. Te recomendamos al menos %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sujets choisis : %lld. Nous en conseillons au moins %lld."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Argomenti scelti: %lld. Ne consigliamo almeno %lld."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだトピック：%lld。%lld以上がおすすめです。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekozen onderwerpen: %lld. We raden er minstens %lld aan."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temas escolhidos: %lld. Recomendamos pelo menos %lld."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld konu seçtin. En az %lld öneriyoruz."
+          }
+        }
+      }
+    },
     "%lld konu seçtin. Güzel bir karışım.": {
       "localizations": {
         "ar": {
@@ -2159,70 +2223,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld konu seçtin. Güzel bir karışım."
-          }
-        }
-      }
-    },
-    "%lld konu seçtin; %lld ve üstü daha iyi bir seçki demek.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المواضيع المختارة: %lld. اختيار %lld أو أكثر يعني مختارات أفضل."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gewählte Themen: %lld. Ab %lld wird die Auswahl besser."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Topics picked: %lld. %lld or more makes for a better selection."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temas elegidos: %lld. Con %lld o más, la selección mejora."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sujets choisis : %lld. À partir de %lld, la sélection est meilleure."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Argomenti scelti: %lld. Da %lld in su la selezione migliora."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選んだトピック：%lld。%lld以上だとよりよいセレクションになります。"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gekozen onderwerpen: %lld. Vanaf %lld wordt de selectie beter."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temas escolhidos: %lld. Com %lld ou mais, a seleção fica melhor."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld konu seçtin; %lld ve üstü daha iyi bir seçki demek."
           }
         }
       }
@@ -2470,66 +2470,258 @@
         }
       }
     },
-    "4 kısa soru, yaklaşık bir dakika.": {
+    "1 kültür molası": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 أسئلة قصيرة، دقيقة تقريبًا."
+            "value": "استراحة ثقافية واحدة"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 kurze Fragen, etwa eine Minute."
+            "value": "1 Kulturpause"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 short questions, about a minute."
+            "value": "1 culture break"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 preguntas cortas, más o menos un minuto."
+            "value": "1 pausa cultural"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 questions courtes, environ une minute."
+            "value": "1 pause culture"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 domande brevi, circa un minuto."
+            "value": "1 pausa culturale"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "4つの短い質問、約1分です。"
+            "value": "カルチャーブレイク 1本"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 korte vragen, ongeveer een minuut."
+            "value": "1 cultuurpauze"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 perguntas rápidas, cerca de um minuto."
+            "value": "1 pausa cultural"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 kısa soru, yaklaşık bir dakika."
+            "value": "1 kültür molası"
+          }
+        }
+      }
+    },
+    "1 merak yazısı": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قصة فضول واحدة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Kuriosität"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 curiosity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 curiosidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 curiosité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 curiosità"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好奇心の記事 1本"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 curiositeit"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 curiosidade"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 merak yazısı"
+          }
+        }
+      }
+    },
+    "2 önemli gelişme": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطوّران مهمّان"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 wichtige Entwicklungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 key developments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 noticias clave"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 faits marquants"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 sviluppi chiave"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重要な動き 2本"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 belangrijke ontwikkelingen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 destaques do dia"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 önemli gelişme"
+          }
+        }
+      }
+    },
+    "7–10 dakikada okunur ve biter. Sonsuz akış yok.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُقرأ في 7–10 دقائق ثم ينتهي. لا تمرير بلا نهاية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 7–10 Minuten gelesen, dann ist Schluss. Kein endloser Feed."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It takes 7–10 minutes, then it ends. No endless feed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se lee en 7–10 minutos y se termina. Nada de scroll infinito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il se lit en 7 à 10 minutes, puis c’est fini. Pas de fil sans fin."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si legge in 7–10 minuti, poi finisce. Niente feed infinito."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7〜10分で読めて、そこでおしまい。終わりのないフィードはありません。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 7–10 minuten gelezen, en dan is het klaar. Geen eindeloze feed."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leva de 7 a 10 minutos e acaba. Nada de feed infinito."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7–10 dakikada okunur ve biter. Sonsuz akış yok."
           }
         }
       }
@@ -3301,6 +3493,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple'dan giriş bilgisi alınamadı. Tekrar dene."
+          }
+        }
+      }
+    },
+    "Arada seçmediğin konulardan da yazı gelir. Ne sıklıkla olsun?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصلك أحيانًا قصص من خارج اختياراتك. كم مرة؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab und zu kommen Beiträge außerhalb deiner Themen. Wie oft?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now and then you’ll get stories outside your picks. How often?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De vez en cuando llegan historias fuera de tus temas. ¿Con qué frecuencia?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De temps en temps, des articles hors de tes choix. À quelle fréquence ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni tanto arrivano articoli fuori dai tuoi temi. Quanto spesso?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ときどき、選んだ以外のトピックの記事も届きます。どのくらいの頻度で？"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Af en toe krijg je verhalen buiten je keuzes. Hoe vaak?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De vez em quando chegam matérias fora dos seus temas. Com que frequência?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arada seçmediğin konulardan da yazı gelir. Ne sıklıkla olsun?"
           }
         }
       }
@@ -4137,6 +4393,70 @@
         }
       }
     },
+    "Birkaç kısa soru, bir dakika.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بضعة أسئلة قصيرة، دقيقة واحدة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein paar kurze Fragen, eine Minute."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A few short questions, one minute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unas preguntas cortas, un minuto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelques questions courtes, une minute."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qualche domanda breve, un minuto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いくつかの短い質問、1分です。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een paar korte vragen, één minuut."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algumas perguntas rápidas, um minuto."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birkaç kısa soru, bir dakika."
+          }
+        }
+      }
+    },
     "Bitir": {
       "localizations": {
         "ar": {
@@ -4261,70 +4581,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bitti"
-          }
-        }
-      }
-    },
-    "Biz seçiyoruz, sen okuyorsun. Sana göre seçilmiş, kaynakları belli, bitirilebilir bir günlük sayı.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نحن نختار وأنت تقرأ. عدد يومي مختار لك، بمصادر واضحة، ويمكنك إنهاؤه فعلًا."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wir wählen aus, du liest. Eine tägliche Ausgabe, für dich ausgewählt, mit klaren Quellen – und wirklich zu Ende zu lesen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We pick, you read. A daily issue chosen for you, with clear sources, that you can actually finish."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nosotros elegimos, tú lees. Una edición diaria elegida para ti, con fuentes claras y que de verdad se termina."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nous choisissons, tu lis. Un numéro quotidien choisi pour toi, aux sources claires, que tu peux vraiment finir."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noi scegliamo, tu leggi. Un numero quotidiano scelto per te, con fonti chiare, che si può davvero finire."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選ぶのは私たち、読むのはあなた。あなた向けに選ばれ、出典が明確で、ちゃんと読み終えられる毎日の号。"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wij kiezen, jij leest. Een dagelijkse editie, voor jou gekozen, met duidelijke bronnen en echt uit te lezen."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A gente escolhe, você lê. Uma edição diária escolhida para você, com fontes claras e que dá para terminar."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Biz seçiyoruz, sen okuyorsun. Sana göre seçilmiş, kaynakları belli, bitirilebilir bir günlük sayı."
           }
         }
       }
@@ -5245,42 +5501,42 @@
         }
       }
     },
-    "Bugünün sayısı henüz hazırlanıyor. Hazır olduğunda seni Bugün ekranında bekliyor olacak.": {
+    "Bugünün sayısı hâlâ hazırlanıyor. Hazır olunca Bugün ekranında seni bekler.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما زال عدد اليوم قيد التحضير. سينتظرك في شاشة «اليوم» حين يجهز."
+            "value": "ما زال عدد اليوم قيد التحضير. سينتظرك في شاشة «اليوم»."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die heutige Ausgabe wird noch vorbereitet. Sobald sie fertig ist, wartet sie unter „Heute“ auf dich."
+            "value": "Die heutige Ausgabe wird noch vorbereitet. Sie wartet dann unter „Heute“ auf dich."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today’s issue is still being prepared. It’ll be waiting for you on the Today screen once it’s ready."
+            "value": "Today’s issue is still being prepared. It’ll be waiting on the Today screen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La edición de hoy aún se está preparando. Te esperará en la pantalla Hoy cuando esté lista."
+            "value": "La edición de hoy aún se está preparando. Te esperará en la pantalla Hoy."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le numéro du jour est encore en préparation. Il t’attendra dans l’onglet Aujourd’hui dès qu’il sera prêt."
+            "value": "Le numéro du jour est encore en préparation. Il t’attendra dans l’onglet Aujourd’hui."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il numero di oggi è ancora in preparazione. Quando sarà pronto ti aspetterà nella schermata Oggi."
+            "value": "Il numero di oggi è ancora in preparazione. Ti aspetterà nella schermata Oggi."
           }
         },
         "ja": {
@@ -5292,19 +5548,19 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De editie van vandaag wordt nog voorbereid. Zodra hij klaar is, wacht hij op je in Vandaag."
+            "value": "De editie van vandaag wordt nog voorbereid. Hij wacht op je in Vandaag."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A edição de hoje ainda está sendo preparada. Quando estiver pronta, vai te esperar na tela Hoje."
+            "value": "A edição de hoje ainda está sendo preparada. Ela vai te esperar na tela Hoje."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bugünün sayısı henüz hazırlanıyor. Hazır olduğunda seni Bugün ekranında bekliyor olacak."
+            "value": "Bugünün sayısı hâlâ hazırlanıyor. Hazır olunca Bugün ekranında seni bekler."
           }
         }
       }
@@ -6717,66 +6973,66 @@
         }
       }
     },
-    "En az %lld konu seç. Seçtiklerinin komşu konularından da arada sürprizler gelir.": {
+    "En az %lld konu seç.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر %lld مواضيع على الأقل. وستصلك أحيانًا مفاجآت من مواضيع قريبة منها."
+            "value": "اختر %lld مواضيع على الأقل."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle mindestens %lld Themen. Ab und zu kommen auch Überraschungen aus verwandten Themen."
+            "value": "Wähle mindestens %lld Themen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick at least %lld topics. You’ll also get the odd surprise from neighbouring topics."
+            "value": "Pick at least %lld topics."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige al menos %lld temas. De vez en cuando también llegarán sorpresas de temas cercanos."
+            "value": "Elige al menos %lld temas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisis au moins %lld sujets. Des surprises viendront aussi parfois de sujets voisins."
+            "value": "Choisis au moins %lld sujets."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli almeno %lld argomenti. Ogni tanto arriveranno anche sorprese da argomenti vicini."
+            "value": "Scegli almeno %lld argomenti."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "少なくとも%lldトピックを選んでください。近いトピックからのサプライズもときどき届きます。"
+            "value": "少なくとも%lldトピックを選んでください。"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kies minstens %lld onderwerpen. Af en toe krijg je ook verrassingen uit verwante onderwerpen."
+            "value": "Kies minstens %lld onderwerpen."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha pelo menos %lld temas. De vez em quando também chegam surpresas de temas vizinhos."
+            "value": "Escolha pelo menos %lld temas."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En az %lld konu seç. Seçtiklerinin komşu konularından da arada sürprizler gelir."
+            "value": "En az %lld konu seç."
           }
         }
       }
@@ -8003,66 +8259,66 @@
         }
       }
     },
-    "Hangi konular sabahını güzelleştirir?": {
+    "Hangi konuları seversin?": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما المواضيع التي تجمّل صباحك؟"
+            "value": "ما المواضيع التي تحبها؟"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welche Themen machen deinen Morgen schöner?"
+            "value": "Welche Themen magst du?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Which topics make your morning?"
+            "value": "Which topics do you enjoy?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Qué temas te alegran la mañana?"
+            "value": "¿Qué temas te gustan?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quels sujets embellissent tes matins ?"
+            "value": "Quels sujets aimes-tu ?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quali argomenti ti rendono bella la mattina?"
+            "value": "Quali argomenti ti piacciono?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "どんなトピックで朝を始めたい？"
+            "value": "好きなトピックは？"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welke onderwerpen maken jouw ochtend mooier?"
+            "value": "Van welke onderwerpen houd je?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quais temas deixam sua manhã melhor?"
+            "value": "Quais temas você curte?"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hangi konular sabahını güzelleştirir?"
+            "value": "Hangi konuları seversin?"
           }
         }
       }
@@ -8899,70 +9155,6 @@
         }
       }
     },
-    "Her sabah 8 dakika.\nBitince gerçekten biter.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "8 دقائق كل صباح.\nوحين ينتهي، ينتهي فعلًا."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "8 Minuten jeden Morgen.\nUnd dann ist wirklich Schluss."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "8 minutes every morning.\nWhen it’s done, it’s done."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "8 minutos cada mañana.\nY cuando termina, termina."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "8 minutes chaque matin.\nEt quand c’est fini, c’est fini."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "8 minuti ogni mattina.\nQuando finisce, è finita davvero."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "毎朝8分。\n読み終えたら、本当におしまい。"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elke ochtend 8 minuten.\nEn als het klaar is, is het klaar."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "8 minutos toda manhã.\nQuando acaba, acabou mesmo."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Her sabah 8 dakika.\nBitince gerçekten biter."
-          }
-        }
-      }
-    },
     "Her sabah editörlerin onayladığı ortak bir havuz var. Herkes aynı havuzdan okur; senin sayına hangi yazıların gireceğini tercihlerin belirler.": {
       "localizations": {
         "ar": {
@@ -9155,6 +9347,70 @@
         }
       }
     },
+    "Her sabah sana özel\nkısa bir sayı.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل صباح\nعدد قصير مُعدّ لك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden Morgen eine kurze\nAusgabe, nur für dich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every morning, a short\nissue made for you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada mañana, una edición\nbreve hecha para ti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque matin, un court\nnuméro rien que pour toi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni mattina un breve\nnumero fatto per te."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎朝、あなたのための\n短い一号。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elke ochtend een korte\neditie, speciaal voor jou."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda manhã, uma edição\ncurta feita para você."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her sabah sana özel\nkısa bir sayı."
+          }
+        }
+      }
+    },
     "Her sabah yeni bir sayı seni bekliyor.": {
       "localizations": {
         "ar": {
@@ -9219,66 +9475,194 @@
         }
       }
     },
-    "Her sabah yeni bir sayı. Bitirdiğinde gerçekten bitiyor; sonsuz akış yok.": {
+    "Her sabah yeni bir sayı. Tercihlerini Profil'den değiştirebilirsin.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عدد جديد كل صباح. حين تنهيه ينتهي فعلًا؛ لا تمرير بلا نهاية."
+            "value": "عدد جديد كل صباح. يمكنك تغيير تفضيلاتك من الملف الشخصي."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeden Morgen eine neue Ausgabe. Wenn du fertig bist, ist wirklich Schluss: kein endloser Feed."
+            "value": "Jeden Morgen eine neue Ausgabe. Deine Einstellungen änderst du im Profil."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A new issue every morning. When you finish, you’re really done: no endless feed."
+            "value": "A new issue every morning. You can change your preferences in Profile."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una nueva edición cada mañana. Cuando terminas, terminaste de verdad: nada de scroll infinito."
+            "value": "Una nueva edición cada mañana. Puedes cambiar tus preferencias en Perfil."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un nouveau numéro chaque matin. Quand tu as fini, c’est vraiment fini : pas de fil sans fin."
+            "value": "Un nouveau numéro chaque matin. Tu peux modifier tes préférences dans le Profil."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un nuovo numero ogni mattina. Quando finisci, hai davvero finito: niente feed infinito."
+            "value": "Un nuovo numero ogni mattina. Puoi cambiare le preferenze dal Profilo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "毎朝、新しい号。読み終えたら本当におしまい。終わりのないフィードはありません。"
+            "value": "毎朝、新しい号。設定はプロフィールから変更できます。"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elke ochtend een nieuwe editie. Ben je klaar, dan ben je echt klaar: geen eindeloze feed."
+            "value": "Elke ochtend een nieuwe editie. Je voorkeuren wijzig je in Profiel."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma nova edição toda manhã. Quando você termina, acabou mesmo: nada de feed infinito."
+            "value": "Uma nova edição toda manhã. Você pode mudar suas preferências no Perfil."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her sabah yeni bir sayı. Bitirdiğinde gerçekten bitiyor; sonsuz akış yok."
+            "value": "Her sabah yeni bir sayı. Tercihlerini Profil'den değiştirebilirsin."
+          }
+        }
+      }
+    },
+    "Her sayıda": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في كل عدد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In jeder Ausgabe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In every issue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cada edición"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans chaque numéro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ogni numero"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎号の中身"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In elke editie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em cada edição"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her sayıda"
+          }
+        }
+      }
+    },
+    "Her sayıda 2 önemli gelişme var. Tonunu sen seç.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في كل عدد تطوّران مهمّان. أنت تختار نبرتهما."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Ausgabe hat 2 wichtige Entwicklungen. Du wählst den Ton."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every issue has 2 key developments. You pick the tone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada edición trae 2 noticias clave. Tú eliges el tono."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque numéro contient 2 faits marquants. À toi d’en choisir le ton."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni numero ha 2 sviluppi chiave. Il tono lo scegli tu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎号、重要な動きが2本。トーンはあなたが選べます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elke editie heeft 2 belangrijke ontwikkelingen. Jij kiest de toon."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada edição traz 2 destaques. Você escolhe o tom."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her sayıda 2 önemli gelişme var. Tonunu sen seç."
           }
         }
       }
@@ -9343,70 +9727,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Her sayıda bir kültür molası var: kültür, tarih, sanat, kitaplar, yeme içme ya da seyahat."
-          }
-        }
-      }
-    },
-    "Her sayıda iki önemli gelişme var. Hangi tonda olacağını sen belirle.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "في كل عدد تطوّران مهمّان. أنت تختار نبرتهما."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jede Ausgabe hat zwei wichtige Entwicklungen. Du bestimmst ihren Ton."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every issue has two key developments. You choose their tone."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada edición tiene dos noticias clave. Tú eliges su tono."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chaque numéro contient deux faits marquants. À toi d’en choisir le ton."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ogni numero ha due sviluppi chiave. Il tono lo scegli tu."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "どの号にも重要な動きが2つ。そのトーンはあなたが決めます。"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elke editie heeft twee belangrijke ontwikkelingen. Jij kiest de toon."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toda edição tem dois destaques. Você escolhe o tom."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Her sayıda iki önemli gelişme var. Hangi tonda olacağını sen belirle."
           }
         }
       }
@@ -11206,70 +11526,6 @@
     "Morning Cup": {
       "shouldTranslate": false
     },
-    "Morning Cup seni yalnızca bildiğin konulara kapatmaz. Ne kadar keşif istediğini söyle.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا يحصرك Morning Cup في المواضيع التي تعرفها. أخبرنا كم تريد من الاكتشاف."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morning Cup sperrt dich nicht in bekannte Themen ein. Sag uns, wie viel Entdeckung du willst."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morning Cup won’t lock you into topics you already know. Tell us how much discovery you want."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morning Cup no te encierra en los temas que ya conoces. Dinos cuánto quieres descubrir."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morning Cup ne t’enferme pas dans ce que tu connais déjà. Dis-nous combien de découvertes tu veux."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morning Cup non ti chiude negli argomenti che già conosci. Dicci quanto vuoi scoprire."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morning Cupは知っているトピックだけに閉じ込めません。どれくらい新しい発見がほしいか教えてください。"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morning Cup sluit je niet op in wat je al kent. Vertel ons hoeveel ontdekking je wilt."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Morning Cup não te prende aos temas que você já conhece. Diga quanta descoberta você quer."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Morning Cup seni yalnızca bildiğin konulara kapatmaz. Ne kadar keşif istediğini söyle."
-          }
-        }
-      }
-    },
     "Nasıl işlediğini soran": {
       "localizations": {
         "ar": {
@@ -11458,6 +11714,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neden önemli?"
+          }
+        }
+      }
+    },
+    "Okudukça sana daha çok benzer.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلما قرأت أكثر، صار أقرب إليك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je mehr du liest, desto mehr passt sie zu dir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The more you read, the more it’s yours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuanto más lees, más se parece a ti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tu lis, plus il te ressemble."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più leggi, più ti somiglia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読むほど、あなたらしくなっていきます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe meer je leest, hoe meer hij bij je past."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto mais você lê, mais ela tem a sua cara."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okudukça sana daha çok benzer."
           }
         }
       }
@@ -13446,70 +13766,6 @@
         }
       }
     },
-    "Sayındaki yazıları bu açıdan seçeceğiz. İstediğin zaman Profil'den değiştirebilirsin.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سنختار قصصك على هذا الأساس. يمكنك تغييره متى شئت من الملف الشخصي."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Danach wählen wir deine Beiträge aus. Du kannst es jederzeit im Profil ändern."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We’ll pick your stories with this in mind. You can change it anytime in Profile."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elegiremos tus historias con esto en mente. Puedes cambiarlo cuando quieras en Perfil."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nous choisirons tes articles en fonction de ça. Tu peux le changer à tout moment dans le Profil."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sceglieremo i tuoi articoli tenendone conto. Puoi cambiarlo quando vuoi dal Profilo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "これをもとに記事を選びます。プロフィールからいつでも変更できます。"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hiermee kiezen we je verhalen. Je kunt het altijd wijzigen in Profiel."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vamos escolher suas matérias com isso em mente. Você pode mudar quando quiser no Perfil."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sayındaki yazıları bu açıdan seçeceğiz. İstediğin zaman Profil'den değiştirebilirsin."
-          }
-        }
-      }
-    },
     "Sayındaki yazıları bu açıdan seçiyoruz.": {
       "localizations": {
         "ar": {
@@ -13954,6 +14210,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seni biraz şaşırtmak için: alışık olduğun konuların dışından seçildi."
+          }
+        }
+      }
+    },
+    "Seni en çok ne yakalar?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما الذي يشدّك أكثر؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was packt dich am meisten?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What grabs you most?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué es lo que más te atrapa?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qu’est-ce qui t’accroche le plus ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Che cosa ti cattura di più?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いちばん惹かれるのは？"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat grijpt je het meest?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que mais prende você?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seni en çok ne yakalar?"
           }
         }
       }
@@ -16783,6 +17103,70 @@
         }
       }
     },
+    "Yazılarını buna göre seçeriz.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سنختار قصصك على هذا الأساس."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danach wählen wir deine Beiträge aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We’ll pick your stories with this in mind."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegiremos tus historias según esto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous choisirons tes articles en fonction de ça."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sceglieremo i tuoi articoli in base a questo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これをもとに記事を選びます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiermee kiezen we je verhalen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vamos escolher suas matérias com base nisso."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazılarını buna göre seçeriz."
+          }
+        }
+      }
+    },
     "Yeme içme": {
       "localizations": {
         "ar": {
@@ -18347,6 +18731,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "İlgi alanların, komşu konular ve keşif arasındaki dengeyi belirler."
+          }
+        }
+      }
+    },
+    "İlgi alanlarından 1 yazı": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قصة واحدة من اهتماماتك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Beitrag aus deinen Interessen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 story from your interests"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 historia de tus intereses"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 article selon tes centres d’intérêt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 articolo dai tuoi interessi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "興味に合わせた記事 1本"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 verhaal uit je interesses"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 matéria dos seus interesses"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlgi alanlarından 1 yazı"
           }
         }
       }
