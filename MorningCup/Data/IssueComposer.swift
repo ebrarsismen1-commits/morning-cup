@@ -202,7 +202,11 @@ struct IssueComposer {
         let stories = record.storyIDs
             .compactMap { pool.story(id: $0) }
             .filter { $0.status != .withdrawn }
-            .map(\.story)
+            .map { entry in
+                var story = entry.story
+                story.language = record.contentLanguage
+                return story
+            }
         guard !stories.isEmpty,
               let til = pool.til(id: record.tilID), til.status != .withdrawn,
               let template = pool.question(id: record.questionID), template.status != .withdrawn else { return nil }
@@ -211,7 +215,8 @@ struct IssueComposer {
             prompt: template.prompt,
             detail: template.detail,
             options: stories.map(\.title),
-            readingSeconds: template.readingSeconds
+            readingSeconds: template.readingSeconds,
+            language: record.contentLanguage
         )
         return Issue(
             id: "issue-\(record.dayKey)",
