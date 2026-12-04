@@ -72,7 +72,7 @@ private struct SavedRow: View {
                     .lineSpacing(0)
                     .lineLimit(stacked ? nil : 3)
                     .fixedSize(horizontal: false, vertical: true)
-                (Text(item.story.kind.label).foregroundStyle(IssuePage.story(item.story).accentColor)
+                (Text(item.story.kindLabel).foregroundStyle(IssuePage.story(item.story).accentColor)
                     + Text(" · " + item.savedAt.formatted(.relative(presentation: .named).locale(AppLocale.current)))
                     .foregroundStyle(Palette.coffeeSecondary))
                     .font(.ui(15, relativeTo: .subheadline))

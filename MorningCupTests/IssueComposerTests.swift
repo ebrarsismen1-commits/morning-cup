@@ -217,7 +217,7 @@ struct IssueServiceTests {
         #expect(store.record(for: day)?.language == "de")
     }
 
-    @Test func changingReadingLanguageKeepsTodaysIssueAndAppliesFromTomorrow() async throws {
+    @Test func changingReadingLanguageSwitchesTodaysIssueRightAway() async throws {
         let store = DailyIssueStore(defaults: makeDefaults())
         let pools = LanguagePools(["tr": makePool(basePool), "en": makePool(basePool)])
         let service = IssueService(poolProvider: pools, store: store)
@@ -225,21 +225,51 @@ struct IssueServiceTests {
             Testing.Issue.record("Türkçe sayı hazır olmalı")
             return
         }
+        let original = try #require(store.record(for: day))
+        // Okunan yazılar yeni dilde aynı yazıların seçilmesini engellemez.
+        today.stories.forEach { store.markRead($0.id) }
 
-        // Okur gün içinde okuma dilini İngilizce yaptı: bugünkü sayı Türkçe havuzdan aynen açılır.
-        guard case .ready(let again) = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:], language: "en") else {
-            Testing.Issue.record("Bugünün sayısı dil değişince bozulmamalı")
+        // Okur gün içinde okuma dilini İngilizce yaptı: bugünkü sayı hemen İngilizce havuzdan hazırlanır.
+        guard case .ready(let switched) = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:], language: "en") else {
+            Testing.Issue.record("Bugünün sayısı yeni dilde hazırlanmalı")
+            return
+        }
+        let record = try #require(store.record(for: day))
+        #expect(record.contentLanguage == "en")
+        #expect(pools.requested.last == "en")
+        // Aynı gün kimliği ve ilk oluşturulma zamanı: ücretsiz hak yeniden harcanmaz, eşitlemede yeni kayıt kalır.
+        #expect(switched.id == today.id)
+        #expect(record.composedAt == original.composedAt)
+        #expect(switched.stories.map(\.id) == today.stories.map(\.id))
+        // Etiketler ("Önemli gelişme") yazıların diliyle gösterilsin diye dil yazılara ve soruya taşınır.
+        #expect(today.stories.allSatisfy { $0.language == "tr" })
+        #expect(switched.stories.allSatisfy { $0.language == "en" })
+        #expect(switched.question.language == "en")
+    }
+
+    @Test func languageWithoutAFullIssueKeepsTodaysIssue() async throws {
+        let store = DailyIssueStore(defaults: makeDefaults())
+        let pools = LanguagePools(["tr": makePool(basePool)])
+        let service = IssueService(poolProvider: pools, store: store)
+        guard case .ready(let today) = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:], language: "tr"),
+              case .ready(let again) = try await service.todaysIssue(on: day.date, interests: [], tagAffinity: [:], language: "de") else {
+            Testing.Issue.record("Türkçe sayı açık kalmalı")
             return
         }
         #expect(again.stories.map(\.id) == today.stories.map(\.id))
         #expect(store.record(for: day)?.contentLanguage == "tr")
-        #expect(pools.requested == ["tr", "tr"])
+    }
 
-        // Ertesi gün yeni dil geçerli.
-        let tomorrow = day.date.addingTimeInterval(86_400)
-        _ = try await service.todaysIssue(on: tomorrow, interests: [], tagAffinity: [:], language: "en")
-        #expect(store.record(for: IssueDay(tomorrow))?.contentLanguage == "en")
-        #expect(pools.requested.last == "en")
+    @Test func readerSeedVariesTiesButIsStableForTheSameReader() {
+        let pool = makePool(basePool)
+        let composer = IssueComposer()
+        func picks(_ seed: String) -> [String] {
+            guard case .composed(let record) = composer.compose(from: pool, context: SelectionContext(day: day, readerSeed: seed)) else { return [] }
+            return record.storyIDs + [record.tilID, record.questionID]
+        }
+        #expect(picks("okur-a") == picks("okur-a"))
+        let seeds = (0..<20).map { "okur-\($0)" }
+        #expect(Set(seeds.map(picks)).count > 1, "Aynı cevapları veren okurlar her zaman aynı sayıyı görmemeli")
     }
 
     @Test func recordsWithoutALanguageAreTurkish() {

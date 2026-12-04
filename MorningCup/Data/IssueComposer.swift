@@ -75,6 +75,14 @@ struct SelectionContext {
     var profile = ReaderProfile()
     /// Son birkaç günün sayılarında her etiketin kaç kez geçtiği; yorgunluk denetimi için.
     var recentTagCounts: [String: Int] = [:]
+    /// Okura özgü, cihazda saklanan değer: eşit puanlı adaylar arasındaki seçimi okurdan okura
+    /// çeşitlendirir. Boşsa seçim yalnızca güne bağlıdır.
+    var readerSeed = ""
+
+    /// Eşitlik bozucunun anahtarı: aynı okur ve gün için her zaman aynı.
+    func tieBreakKey(_ id: String) -> String {
+        readerSeed.isEmpty ? "\(day.key)|\(id)" : "\(readerSeed)|\(day.key)|\(id)"
+    }
 }
 
 /// Bir adayın puanının bileşenleri. Toplamı seçimi belirler; bileşenler testte ve
@@ -170,8 +178,8 @@ struct IssueComposer {
             }
         }
 
-        let til = pick(pool.todayILearned.filter(ContentQuality.isPublishable), day: context.day) { $0.id } freshness: { $0.isEvergreen ? 0 : 1 }
-        let question = pick(pool.questions.filter { $0.status == .approved }, day: context.day) { $0.id } freshness: { _ in 0 }
+        let til = pick(pool.todayILearned.filter(ContentQuality.isPublishable), context: context) { $0.id } freshness: { $0.isEvergreen ? 0 : 1 }
+        let question = pick(pool.questions.filter { $0.status == .approved }, context: context) { $0.id } freshness: { _ in 0 }
         if til == nil { missing.append("Today I Learned") }
         if question == nil { missing.append("Günün sorusu") }
 
@@ -194,7 +202,11 @@ struct IssueComposer {
         let stories = record.storyIDs
             .compactMap { pool.story(id: $0) }
             .filter { $0.status != .withdrawn }
-            .map(\.story)
+            .map { entry in
+                var story = entry.story
+                story.language = record.contentLanguage
+                return story
+            }
         guard !stories.isEmpty,
               let til = pool.til(id: record.tilID), til.status != .withdrawn,
               let template = pool.question(id: record.questionID), template.status != .withdrawn else { return nil }
@@ -203,7 +215,8 @@ struct IssueComposer {
             prompt: template.prompt,
             detail: template.detail,
             options: stories.map(\.title),
-            readingSeconds: template.readingSeconds
+            readingSeconds: template.readingSeconds,
+            language: record.contentLanguage
         )
         return Issue(
             id: "issue-\(record.dayKey)",
@@ -273,8 +286,8 @@ struct IssueComposer {
         result.diversity = weights.tagOverlap * Double(tags.intersection(selectedTags).count)
             + weights.familyOverlap * Double(families.intersection(selectedFamilies).count)
 
-        // Eşit puanlarda günden güne çeşitlilik; aynı gün her zaman aynı sonuç.
-        result.tieBreak = Self.stableFraction("\(context.day.key)|\(entry.id)") * weights.tieBreak
+        // Eşit puanlarda günden güne ve okurdan okura çeşitlilik; aynı okur için aynı gün her zaman aynı sonuç.
+        result.tieBreak = Self.stableFraction(context.tieBreakKey(entry.id)) * weights.tieBreak
         return result
     }
 
@@ -310,9 +323,9 @@ struct IssueComposer {
         return result
     }
 
-    private func pick<T>(_ items: [T], day: IssueDay, id: (T) -> String, freshness: (T) -> Double) -> T? {
+    private func pick<T>(_ items: [T], context: SelectionContext, id: (T) -> String, freshness: (T) -> Double) -> T? {
         items.max { lhs, rhs in
-            freshness(lhs) + Self.stableFraction("\(day.key)|\(id(lhs))") < freshness(rhs) + Self.stableFraction("\(day.key)|\(id(rhs))")
+            freshness(lhs) + Self.stableFraction(context.tieBreakKey(id(lhs))) < freshness(rhs) + Self.stableFraction(context.tieBreakKey(id(rhs)))
         }
     }
 

@@ -33,9 +33,9 @@ struct InterestsView: View {
                 }
 
                 QuestionHeader(
-                    question: isOnboarding ? String(localized: "Hangi konular sabahını güzelleştirir?") : String(localized: "İlgi alanların"),
+                    question: isOnboarding ? String(localized: "Hangi konuları seversin?") : String(localized: "İlgi alanların"),
                     reason: isOnboarding
-                        ? String(localized: "En az \(Self.recommendedSelection) konu seç. Seçtiklerinin komşu konularından da arada sürprizler gelir.")
+                        ? String(localized: "En az \(Self.recommendedSelection) konu seç.")
                         : String(localized: "Değişiklikler yarın sabahki sayından itibaren seçime yansır; bugünün sayısı aynı kalır.")
                 )
 
@@ -93,7 +93,7 @@ struct InterestsView: View {
     private var selectionNote: String {
         switch selection.count {
         case 0: String(localized: "Henüz bir konu seçmedin.")
-        case 1..<Self.recommendedSelection: String(localized: "\(selection.count) konu seçtin; \(Self.recommendedSelection) ve üstü daha iyi bir seçki demek.")
+        case 1..<Self.recommendedSelection: String(localized: "\(selection.count) konu seçtin. En az \(Self.recommendedSelection) öneriyoruz.")
         default: String(localized: "\(selection.count) konu seçtin. Güzel bir karışım.")
         }
     }
