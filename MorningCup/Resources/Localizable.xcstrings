@@ -5187,6 +5187,70 @@
         }
       }
     },
+    "Bugün ne öğrendim": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما تعلّمته اليوم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ich heute gelernt habe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What I learned today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que aprendí hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que j’ai appris aujourd’hui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa ho imparato oggi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日学んだこと"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat ik vandaag leerde"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que aprendi hoje"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün ne öğrendim"
+          }
+        }
+      }
+    },
     "Bugün yeni bir şey öğrendin mi?": {
       "localizations": {
         "ar": {
@@ -16561,12 +16625,6 @@
     "That’s it\nfor today.": {
       "shouldTranslate": false
     },
-    "Today I learned": {
-      "shouldTranslate": false
-    },
-    "Today I learned · %@": {
-      "shouldTranslate": false
-    },
     "Today’s Cup’a dön": {
       "localizations": {
         "ar": {
@@ -18647,66 +18705,66 @@
         }
       }
     },
-    "İki önemli gelişme, sana göre bir konu, bir merak, bir kültür molası, Today I Learned ve günün sorusu. Bitirdiğinde gerçekten bitiyor.": {
+    "İki önemli gelişme, sana göre bir konu, bir merak, bir kültür molası, Bugün ne öğrendim ve günün sorusu. Bitirdiğinde gerçekten bitiyor.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تطوّران مهمّان، وموضوع لك، وفضول، واستراحة ثقافية، وToday I Learned، وسؤال اليوم. وحين تنهيه ينتهي فعلًا."
+            "value": "تطوّران مهمّان، وموضوع لك، وفضول، واستراحة ثقافية، و«ما تعلّمته اليوم»، وسؤال اليوم. وحين تنهيه ينتهي فعلًا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zwei wichtige Entwicklungen, ein Thema für dich, eine Kuriosität, eine Kulturpause, Today I Learned und die Frage des Tages. Wenn du fertig bist, ist wirklich Schluss."
+            "value": "Zwei wichtige Entwicklungen, ein Thema für dich, eine Kuriosität, eine Kulturpause, „Was ich heute gelernt habe“ und die Frage des Tages. Wenn du fertig bist, ist wirklich Schluss."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Two key developments, one topic for you, one curiosity, one culture break, Today I Learned and the question of the day. When you finish, you’re really done."
+            "value": "Two key developments, one topic for you, one curiosity, one culture break, What I learned today and the question of the day. When you finish, you’re really done."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dos noticias clave, un tema para ti, una curiosidad, una pausa cultural, Today I Learned y la pregunta del día. Cuando terminas, terminaste de verdad."
+            "value": "Dos noticias clave, un tema para ti, una curiosidad, una pausa cultural, «Lo que aprendí hoy» y la pregunta del día. Cuando terminas, terminaste de verdad."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deux faits marquants, un sujet pour toi, une curiosité, une pause culture, Today I Learned et la question du jour. Quand tu as fini, c’est vraiment fini."
+            "value": "Deux faits marquants, un sujet pour toi, une curiosité, une pause culture, « Ce que j’ai appris aujourd’hui » et la question du jour. Quand tu as fini, c’est vraiment fini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Due sviluppi chiave, un argomento per te, una curiosità, una pausa culturale, Today I Learned e la domanda del giorno. Quando finisci, hai davvero finito."
+            "value": "Due sviluppi chiave, un argomento per te, una curiosità, una pausa culturale, «Cosa ho imparato oggi» e la domanda del giorno. Quando finisci, hai davvero finito."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "重要な動き2つ、あなた向けの1本、好奇心、カルチャーブレイク、Today I Learned、今日の質問。読み終えたら本当におしまい。"
+            "value": "重要な動き2つ、あなた向けの1本、好奇心、カルチャーブレイク、「今日学んだこと」、今日の質問。読み終えたら本当におしまい。"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twee belangrijke ontwikkelingen, één onderwerp voor jou, één weetje, één cultuurpauze, Today I Learned en de vraag van de dag. Ben je klaar, dan ben je echt klaar."
+            "value": "Twee belangrijke ontwikkelingen, één onderwerp voor jou, één weetje, één cultuurpauze, ‘Wat ik vandaag leerde’ en de vraag van de dag. Ben je klaar, dan ben je echt klaar."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dois destaques, um tema para você, uma curiosidade, uma pausa cultural, Today I Learned e a pergunta do dia. Quando você termina, acabou mesmo."
+            "value": "Dois destaques, um tema para você, uma curiosidade, uma pausa cultural, “O que aprendi hoje” e a pergunta do dia. Quando você termina, acabou mesmo."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İki önemli gelişme, sana göre bir konu, bir merak, bir kültür molası, Today I Learned ve günün sorusu. Bitirdiğinde gerçekten bitiyor."
+            "value": "İki önemli gelişme, sana göre bir konu, bir merak, bir kültür molası, Bugün ne öğrendim ve günün sorusu. Bitirdiğinde gerçekten bitiyor."
           }
         }
       }
