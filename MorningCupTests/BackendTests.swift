@@ -119,6 +119,35 @@ struct DailyPoolContractTests {
         #expect(pool.questions.count == 2)
     }
 
+    /// `image_url` isteğe bağlıdır: sunucu döndürdüğünde kapakta görsel, yoksa konunun renk geçişi.
+    @Test func storyImageURLIsOptional() throws {
+        let pool = try BundledContentPoolProvider.decode(fixture("daily_pool_response"))
+        let withImage = try #require(pool.story(id: "bulgaria-euro")?.story)
+        #expect(withImage.coverImageURL?.host() == "upload.wikimedia.org")
+        #expect(pool.stories.filter { $0.story.coverImageURL != nil }.count == 1)
+
+        // Eski sunucu ve paketteki havuz alanı hiç göndermez.
+        let text = try #require(String(data: fixture("daily_pool_response"), encoding: .utf8))
+        let legacy = text.split(separator: "\n").filter { !$0.contains("\"imageURL\"") }.joined(separator: "\n")
+        let legacyPool = try BundledContentPoolProvider.decode(Data(legacy.utf8))
+        #expect(legacyPool.stories.count == pool.stories.count)
+        #expect(legacyPool.stories.allSatisfy { $0.story.imageURL == nil })
+    }
+
+    @Test func onlyHTTPSImageLinksAreShown() {
+        func story(_ url: String?) -> Story {
+            Story(id: "x", kind: .curiosity, title: "", whatHappened: "", context: "", whyItMatters: "", keyIdea: "",
+                  sources: [], tags: ["space", "science"], readingSeconds: 60, imageName: nil, deepDive: nil, imageURL: url)
+        }
+        #expect(story("https://example.org/a.jpg").coverImageURL != nil)
+        #expect(story(" https://example.org/a.jpg ").coverImageURL != nil)
+        #expect(story("http://example.org/a.jpg").coverImageURL == nil)
+        #expect(story("not a url").coverImageURL == nil)
+        #expect(story("").coverImageURL == nil)
+        #expect(story(nil).coverImageURL == nil)
+        #expect(story(nil).primaryInterest == .space)
+    }
+
     @Test func serverPoolComposesAFullIssue() throws {
         let pool = try BundledContentPoolProvider.decode(fixture("daily_pool_response"))
         let day = IssueDay(Date(timeIntervalSince1970: 1_790_000_000))

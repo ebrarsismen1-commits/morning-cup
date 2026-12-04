@@ -15,7 +15,7 @@ struct ProfileView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 36) {
                 Text("Profil")
-                    .font(.display(42, relativeTo: .largeTitle))
+                    .displayFont(42, relativeTo: .largeTitle)
                     .padding(.top, 24)
 
                 readerCard
@@ -111,7 +111,7 @@ struct ProfileView: View {
     private var readerCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(model.preferences.motivation?.readerType ?? "Okur profilin")
-                .font(.display(30, relativeTo: .title2))
+                .displayFont(30, relativeTo: .title2)
                 .lineSpacing(0)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -187,7 +187,7 @@ struct ProfileView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 Text(model.subscription.isPremium ? "Premium üyesin" : "Ücretsiz plan")
-                    .font(.display(30, relativeTo: .title2))
+                    .displayFont(30, relativeTo: .title2)
                     .lineSpacing(0)
                     .accessibilityAddTraits(.isHeader)
                 Text(model.subscription.isPremium
@@ -271,7 +271,7 @@ private struct ProfileRow: View {
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.forward")
-                .font(.system(size: 14, weight: .medium))
+                .scaledFont(14, weight: .medium, relativeTo: .subheadline)
                 .foregroundStyle(Palette.coffeeSecondary)
                 .accessibilityHidden(true)
         }

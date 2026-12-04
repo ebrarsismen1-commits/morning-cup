@@ -134,6 +134,7 @@ struct MorningScene: View {
                     .fill(Palette.sageDeep)
 
                 if showsCup {
+                    // Çizimin parçası: sahnenin genişliğiyle orantılı, Metin Boyutu'ndan bağımsız.
                     Image(systemName: "cup.and.saucer.fill")
                         .font(.system(size: size.width * 0.16))
                         .foregroundStyle(Palette.card)
@@ -222,7 +223,7 @@ struct ArrowLabel: View {
         HStack(spacing: 8) {
             Text(title)
             Image(systemName: "arrow.forward")
-                .font(.system(size: 15, weight: .medium))
+                .scaledFont(15, weight: .medium, relativeTo: .subheadline)
         }
     }
 }
@@ -307,12 +308,12 @@ struct DisplayTitle: View {
         TwoLineFit {
             // Ölçü: aynı fontta iki satırın yüksekliği. Görünmez.
             Text("A\nA")
-                .font(.display(size, relativeTo: .largeTitle))
+                .displayFont(size, relativeTo: .largeTitle)
                 .hidden()
             Text(text)
-                .font(.display(size, relativeTo: .largeTitle))
+                .displayFont(size, relativeTo: .largeTitle)
             Text(text)
-                .font(.display(fallbackSize, relativeTo: .largeTitle))
+                .displayFont(fallbackSize, relativeTo: .largeTitle)
         }
         // Başlıklar fontun kendi satır aralığıyla dizilir; geniş satır arası yalnızca paragraflar için.
         .lineSpacing(0)
@@ -375,50 +376,35 @@ extension IssuePage {
 }
 
 extension IssuePage {
-    var imageName: String? {
-        if case .story(let story) = self { return story.imageName }
+    var story: Story? {
+        if case .story(let story) = self { return story }
         return nil
     }
 }
 
-/// Story'nin editoryal görseli; kadrajda çok yavaş kayar. Görseli olmayan story için hiçbir şey çizmez:
-/// yer tutucu bir sembol, boş bir kutudan daha kötüdür.
-struct StoryImage: View {
+/// Listelerde story kapağının kare kesiti. Büyük erişilebilirlik metin boyutlarında satır metne yer
+/// açmak için dikey dizilir; kapak o zaman metnin üstünde, tam genişlikte ince bir şerit olur.
+struct StoryThumbnail: View {
     let story: Story
-    var height: CGFloat = 240
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isDrifting = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        if let imageName = story.imageName {
-            Image(imageName)
-                .resizable()
-                .scaledToFill()
-                .scaleEffect(isDrifting ? 1.08 : 1, anchor: .center)
-                .frame(maxWidth: .infinity)
-                .frame(height: height)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .accessibilityHidden(true)
-                .onAppear {
-                    guard !reduceMotion else { return }
-                    withAnimation(.easeInOut(duration: 18).repeatForever(autoreverses: true)) { isDrifting = true }
-                }
+        if dynamicTypeSize.isAccessibilitySize {
+            StoryCover(story: story, height: 96, cornerRadius: 12)
+        } else {
+            StoryCover(story: story, height: 76, cornerRadius: 12)
+                .frame(width: 76)
         }
     }
 }
 
-/// Listelerde story görselinin kare kesiti.
-struct StoryThumbnail: View {
-    let imageName: String
-
-    var body: some View {
-        Image(imageName)
-            .resizable()
-            .scaledToFill()
-            .frame(width: 76, height: 76)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .accessibilityHidden(true)
+extension DynamicTypeSize {
+    /// Kapaklı liste satırı: normalde metin solda, kapak sağda; erişilebilirlik boyutlarında kapak üstte.
+    var storyRowLayout: AnyLayout {
+        isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
     }
 }
 

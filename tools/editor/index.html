@@ -303,6 +303,8 @@ function checkStory(r) {
     if (wpm < 40 || wpm > 250) out.push(["warn", `Okuma süresi metinle uyuşmuyor (${words} kelime, ${secs} sn)`]);
   }
   if (!r.is_evergreen && !r.publish_on) out.push(["bad", "Zamansız değilse yayın tarihi seçilmeli"]);
+  const image = (r.image_url || "").trim();
+  if (image && !/^https:\/\/\S+$/.test(image)) out.push(["bad", `Görsel bağlantısı https ile başlamalı: ${image}`]);
   if (r.show_until && r.publish_on && r.show_until < r.publish_on) out.push(["bad", "Son gösterim günü yayın tarihinden önce olamaz"]);
   return out;
 }
@@ -678,6 +680,24 @@ function readingField(suggest) {
   return [el("label", {}, "Okuma süresi (saniye)"), el("div", { style: "display:flex;gap:8px" }, input, btn)];
 }
 
+// İsteğe bağlı story görseli. Boşsa uygulama konunun renk geçişini ve simgesini gösterir;
+// görsel yüklenemezse de aynı geçişe döner. Yalnızca https (veritabanı da bunu ister).
+function imageField() {
+  const d = state.draft;
+  const input = el("input", { type: "url", placeholder: "https://… (boş bırakılabilir)" });
+  input.value = d.image_url || "";
+  const preview = el("img", { alt: "", style: "max-width:100%;max-height:160px;border-radius:10px;margin-top:6px;display:none" });
+  const show = () => {
+    const url = (d.image_url || "").trim();
+    preview.style.display = /^https:\/\//.test(url) ? "block" : "none";
+    if (preview.style.display === "block") preview.src = url;
+  };
+  preview.addEventListener("error", () => { preview.style.display = "none"; });
+  input.addEventListener("input", () => { d.image_url = input.value.trim() || null; show(); changed(); });
+  show();
+  return [el("label", {}, "Görsel bağlantısı", el("div", { class: "hint" }, "İsteğe bağlı. Boşsa kart konunun renk geçişiyle açılır. Kullanım hakkı olan, yatay bir görsel seç.")), input, preview];
+}
+
 const round5 = (n) => Math.round(n / 5) * 5;
 
 function renderEditor() {
@@ -702,6 +722,7 @@ function renderEditor() {
       ...field("Neden önemli?", "why_it_matters", { multiline: true, max: MAX_SECTION, rows: 3 }),
       ...field("Akılda kalsın", "key_idea", { multiline: true, max: MAX_KEY_IDEA, rows: 2, hint: "Ana fikri sade tek bir cümleyle söyle; zorlama özlü söz olmasın." }),
       ...tagPicker(),
+      ...imageField(),
       ...sourcesEditor(),
       ...dateFields({ withUntil: true }),
     ];
@@ -738,7 +759,7 @@ function renderEditor() {
 // Kaydetme
 // ---------------------------------------------------------------------------
 const EDITABLE = {
-  stories: ["title", "kind", "what_happened", "context", "why_it_matters", "key_idea", "sources", "tags", "reading_seconds", "is_evergreen", "publish_on", "show_until"],
+  stories: ["title", "kind", "what_happened", "context", "why_it_matters", "key_idea", "sources", "tags", "reading_seconds", "is_evergreen", "publish_on", "show_until", "image_url"],
   til: ["title", "body", "source", "reading_seconds", "is_evergreen", "publish_on"],
   questions: ["prompt", "detail", "reading_seconds"],
 };

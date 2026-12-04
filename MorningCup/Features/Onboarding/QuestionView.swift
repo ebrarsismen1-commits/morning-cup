@@ -37,7 +37,7 @@ struct QuestionHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(question)
-                .font(.display(38, relativeTo: .largeTitle))
+                .displayFont(38, relativeTo: .largeTitle)
                 .lineSpacing(0)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -70,7 +70,7 @@ struct ChoiceCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(15, weight: .semibold, relativeTo: .subheadline)
                     .opacity(isSelected ? 1 : 0)
             }
             .foregroundStyle(isSelected ? .white : Palette.coffee)

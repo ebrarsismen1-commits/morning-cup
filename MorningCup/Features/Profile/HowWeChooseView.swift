@@ -75,7 +75,7 @@ struct HowWeChooseView: View {
         let mix = model.preferences.surprise.mix
         return VStack(alignment: .leading, spacing: 16) {
             Text(model.preferences.surprise.title)
-                .font(.display(26, relativeTo: .title3))
+                .displayFont(26, relativeTo: .title3)
                 .lineSpacing(0)
             GeometryReader { proxy in
                 HStack(spacing: 4) {
