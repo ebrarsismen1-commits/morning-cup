@@ -208,9 +208,11 @@ struct IssueComposer {
                 return story
             }
         guard !stories.isEmpty,
-              let til = pool.til(id: record.tilID), til.status != .withdrawn,
+              let tilEntry = pool.til(id: record.tilID), tilEntry.status != .withdrawn,
               let template = pool.question(id: record.questionID), template.status != .withdrawn else { return nil }
 
+        var til = tilEntry.item
+        til.language = record.contentLanguage
         let question = DailyQuestion(
             prompt: template.prompt,
             detail: template.detail,
@@ -223,7 +225,7 @@ struct IssueComposer {
             date: day.date,
             title: "Today’s Cup · \(record.dayKey)",
             stories: stories,
-            todayILearned: til.item,
+            todayILearned: til,
             question: question,
             reasons: record.reasons
         )
