@@ -90,12 +90,31 @@ struct ReminderOfferCard: View {
     @Environment(AppModel.self) private var model
     @State private var isWorking = false
     @State private var result: String?
+    @State private var isDismissed = false
 
     var body: some View {
+        if !isDismissed {
+            card
+                .transition(.opacity)
+        }
+    }
+
+    /// Cevap verilince soru kalkar, kısa bir onay görünür ve kart birkaç saniye sonra kaybolur.
+    private func answer(_ text: String) {
+        withAnimation { result = text }
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation(.easeOut(duration: 0.4)) { isDismissed = true }
+        }
+    }
+
+    private var card: some View {
         VStack(spacing: 14) {
-            Text("Yarın sabah hatırlatalım mı?")
-                .displayFont(26, relativeTo: .title3)
-                .multilineTextAlignment(.center)
+            if result == nil {
+                Text("Yarın sabah hatırlatalım mı?")
+                    .displayFont(26, relativeTo: .title3)
+                    .multilineTextAlignment(.center)
+            }
             if let result {
                 Text(result)
                     .font(.ui(15, relativeTo: .subheadline))
@@ -112,10 +131,10 @@ struct ReminderOfferCard: View {
                         isWorking = true
                         Task {
                             let isOn = await model.enableReminder()
-                            result = isOn
-                                ? String(localized: "Tamam, yarın sabah görüşürüz.")
-                                : String(localized: "Bildirim izni verilmedi. İstersen Profil'den açabilirsin.")
                             isWorking = false
+                            answer(isOn
+                                ? String(localized: "Tamam, yarın sabah görüşürüz.")
+                                : String(localized: "Bildirim izni verilmedi. İstersen Profil'den açabilirsin."))
                         }
                     }
                     .font(.ui(15, weight: .medium, relativeTo: .subheadline))
@@ -127,7 +146,7 @@ struct ReminderOfferCard: View {
 
                     Button("Şimdi değil") {
                         model.reminders.wasOffered = true
-                        result = String(localized: "Peki. Profil'den istediğin zaman açabilirsin.")
+                        answer(String(localized: "Peki. Profil'den istediğin zaman açabilirsin."))
                     }
                     .font(.ui(15, weight: .medium, relativeTo: .subheadline))
                     .foregroundStyle(Palette.rose)
