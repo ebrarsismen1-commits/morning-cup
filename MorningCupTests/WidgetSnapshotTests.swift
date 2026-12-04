@@ -42,7 +42,7 @@ struct WidgetSnapshotTests {
         let snapshot = try #require(WidgetSnapshot(state: .ready(makeIssue()), progress: progress, day: day))
         #expect(snapshot.isStarted)
         #expect(snapshot.currentPage == 5)
-        #expect(snapshot.nextKicker == "Today I learned")
+        #expect(snapshot.nextKicker == "Bugün öğrendim")
     }
 
     @Test func completedIssueIsFullyRead() throws {

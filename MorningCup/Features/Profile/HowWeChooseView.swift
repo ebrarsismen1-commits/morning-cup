@@ -43,7 +43,7 @@ struct HowWeChooseView: View {
 
                 Step(
                     heading: String(localized: "Ve sayıyı kapatıyoruz"),
-                    text: String(localized: "İki önemli gelişme, sana göre bir konu, bir merak, bir kültür molası, Today I Learned ve günün sorusu. Bitirdiğinde gerçekten bitiyor.")
+                    text: String(localized: "İki önemli gelişme, sana göre bir konu, bir merak, bir kültür molası, Bugün öğrendim ve günün sorusu. Bitirdiğinde gerçekten bitiyor.")
                 )
 
                 feedbackCard
