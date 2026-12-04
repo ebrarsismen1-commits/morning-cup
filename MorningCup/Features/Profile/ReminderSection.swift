@@ -91,6 +91,8 @@ struct ReminderOfferCard: View {
     @State private var isWorking = false
     @State private var result: String?
     @State private var isDismissed = false
+    /// Kart kaybolduktan sonra çağrılır; sayı sonu ekranı yerine kendi kartını gösterir.
+    var onFinished: () -> Void = {}
 
     var body: some View {
         if !isDismissed {
@@ -105,6 +107,7 @@ struct ReminderOfferCard: View {
         Task {
             try? await Task.sleep(for: .seconds(3))
             withAnimation(.easeOut(duration: 0.4)) { isDismissed = true }
+            onFinished()
         }
     }
 
