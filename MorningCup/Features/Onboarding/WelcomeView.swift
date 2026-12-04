@@ -12,7 +12,7 @@ struct WelcomeView: View {
             (String(localized: "İlgi alanlarından 1 yazı"), Palette.sageDeep),
             (String(localized: "1 merak yazısı"), Palette.sageDeep),
             (String(localized: "1 kültür molası"), Palette.rose),
-            (String(localized: "Bugün öğrendim"), Palette.sageDeep),
+            (String(localized: "Bugün ne öğrendim"), Palette.sageDeep),
             (String(localized: "Günün sorusu"), Palette.rose),
         ]
     }
