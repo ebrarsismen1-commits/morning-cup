@@ -20,7 +20,7 @@ struct EndOfIssueView: View {
             CupMark(size: 120)
                 .entrance(0)
 
-            Text("That’s it\nfor today.")
+            Text("Bugünlük\nbu kadar.")
                 .displayFont(52, relativeTo: .largeTitle)
                 .lineSpacing(0)
                 .multilineTextAlignment(.center)

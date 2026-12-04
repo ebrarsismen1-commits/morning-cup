@@ -5251,6 +5251,70 @@
         }
       }
     },
+    "Bugünlük\nbu kadar.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا كلّ شيء\nلليوم."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das war’s\nfür heute."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That’s it\nfor today."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eso es todo\npor hoy."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est tout\npour aujourd’hui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per oggi\nè tutto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日は\nここまで。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dat was het\nvoor vandaag."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por hoje\né só."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünlük\nbu kadar."
+          }
+        }
+      }
+    },
     "Bugünün havuzunda bu yere senin için en uygun aday buydu.": {
       "localizations": {
         "ar": {
@@ -16325,9 +16389,6 @@
           }
         }
       }
-    },
-    "That’s it\nfor today.": {
-      "shouldTranslate": false
     },
     "Today I learned": {
       "shouldTranslate": false
