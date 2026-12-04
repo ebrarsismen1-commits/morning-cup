@@ -174,7 +174,7 @@ nonisolated struct OnboardingAnswers: Codable, Equatable {
         try container.encode(surprise, forKey: .surprise)
     }
 
-    /// Olay değeri en çok 512 karakter olabilir; 18 konunun hepsi seçilse de bunun altında kalır.
+    /// Olay değeri en çok 512 karakter olabilir; 22 konunun hepsi seçilse de bunun altında kalır.
     var eventValue: String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]

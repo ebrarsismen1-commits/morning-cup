@@ -197,8 +197,8 @@ const FAMILIES = [
   ["Gündem", [["world", "Dünya"], ["economy", "Ekonomi ve para"], ["business", "İş ve girişim"]]],
   ["Teknoloji ve bilim", [["technology", "Teknoloji"], ["ai", "Yapay zekâ"], ["science", "Bilim"], ["space", "Uzay"]]],
   ["Doğa ve beden", [["nature", "Doğa ve hayvanlar"], ["environment", "İklim ve çevre"], ["health", "Sağlık"]]],
-  ["Zihin ve gündelik hayat", [["psychology", "Psikoloji"], ["lifestyle", "Gündelik hayat"], ["food", "Yeme içme"], ["travel", "Seyahat ve şehirler"]]],
-  ["Kültür", [["culture", "Kültür"], ["history", "Tarih"], ["arts", "Sanat ve tasarım"], ["books", "Kitaplar"]]],
+  ["Zihin ve gündelik hayat", [["psychology", "Psikoloji"], ["lifestyle", "Gündelik hayat"], ["food", "Yeme içme"], ["travel", "Seyahat ve şehirler"], ["sports", "Spor"], ["philosophy", "Felsefe ve fikirler"]]],
+  ["Kültür", [["culture", "Kültür"], ["history", "Tarih"], ["arts", "Sanat ve tasarım"], ["books", "Kitaplar"], ["music", "Müzik"], ["film", "Sinema ve dizi"]]],
 ];
 const TAG_LABEL = Object.fromEntries(FAMILIES.flatMap(([, ts]) => ts));
 const FAMILY_OF = Object.fromEntries(FAMILIES.flatMap(([f, ts]) => ts.map(([t]) => [t, f])));

@@ -6,15 +6,15 @@
 
 ## 1. Kategoriler
 
-18 konu, 5 aile. Konular story etiketleridir; ham değerler kalıcıdır (değiştirilmez, yalnızca eklenir).
+22 konu, 5 aile. Konular story etiketleridir; ham değerler kalıcıdır (değiştirilmez, yalnızca eklenir).
 
 | Aile | Konular (etiket) |
 |---|---|
 | Gündem | Dünya (`world`), Ekonomi ve para (`economy`), İş ve girişim (`business`) |
 | Teknoloji ve bilim | Teknoloji (`technology`), Yapay zekâ (`ai`), Bilim (`science`), Uzay (`space`) |
 | Doğa ve beden | Doğa ve hayvanlar (`nature`), İklim ve çevre (`environment`), Sağlık (`health`) |
-| Zihin ve gündelik hayat | Psikoloji (`psychology`), Gündelik hayat (`lifestyle`), Yeme içme (`food`), Seyahat ve şehirler (`travel`) |
-| Kültür | Kültür (`culture`), Tarih (`history`), Sanat ve tasarım (`arts`), Kitaplar (`books`) |
+| Zihin ve gündelik hayat | Psikoloji (`psychology`), Gündelik hayat (`lifestyle`), Yeme içme (`food`), Seyahat ve şehirler (`travel`), Spor (`sports`), Felsefe ve fikirler (`philosophy`) |
+| Kültür | Kültür (`culture`), Tarih (`history`), Sanat ve tasarım (`arts`), Kitaplar (`books`), Müzik (`music`), Sinema ve dizi (`film`) |
 
 Bir story 1–3 etiket taşır. Aynı ailedeki konular **komşu** sayılır.
 
@@ -23,7 +23,7 @@ Bir story 1–3 etiket taşır. Aynı ailedeki konular **komşu** sayılır.
 | Soru | Seçenekler | Seçime etkisi |
 |---|---|---|
 | Bir yazıda seni en çok ne yakalar? | Dünyada ne olup bittiği · Nasıl işlediği · Tuhaf bir bilgi · Hayatıma dokunan şeyler | Her seçeneğin sevdiği konular +0,75 (en çok 2 konu) |
-| Hangi konular sabahını güzelleştirir? | 18 konudan çoklu seçim (en az 1, önerilen 3+) | Doğrudan eşleşme ve komşu konular |
+| Hangi konular sabahını güzelleştirir? | 22 konudan çoklu seçim (en az 1, önerilen 3+) | Doğrudan eşleşme ve komşu konular |
 | Gündemle aran nasıl? | Her şeyden haberdar · Önemli olan yeter · Biraz uzak | Dünya/ekonomi/iş etiketli yazılara +1,5 / 0 / −2 |
 | Seni ne kadar şaşırtalım? | Seçtiklerimde kalsın · Arada yeni şeyler · Sık sık şaşırt | Komşu çarpanı 0,5 / 1 / 1,5; keşif puanı −1,5 / +0,5 / +2 |
 
