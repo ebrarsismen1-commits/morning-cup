@@ -213,7 +213,7 @@ struct ReaderProfilePersistenceTests {
 
         let store = PreferencesStore(defaults: defaults)
         #expect(store.profile == ReaderProfile())
-        store.motivation = .wonder
+        store.motivations = [.wonder]
         store.newsAppetite = .light
         store.surprise = .adventurous
 

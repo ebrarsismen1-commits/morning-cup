@@ -85,6 +85,9 @@ extension SelectionReasons {
         } else if !adjacentTitles.isEmpty {
             lines.append(String(localized: "Seçtiğin konulara komşu bir alandan: \(Self.list(adjacentTitles)). Seni yalnızca bildiğin konulara kapatmamak için."))
         }
+        if let customInterest {
+            lines.append(String(localized: "Kendi eklediğin ilgi alanı için seçildi: \"\(customInterest)\"."))
+        }
         if let motivationTitle {
             lines.append(String(localized: "Okuma amacına uyuyor: \"\(motivationTitle)\"."))
         }

@@ -37,6 +37,7 @@ final class AppModel {
     private let poolProvider: any ContentPoolProvider
     private let accountBackend: (any AccountBackend)?
     private let openLanguagesSource: (any OpenLanguagesSource)?
+    private let customInterestsUploader: (any CustomInterestsUploading)?
     private let now: () -> Date
 
     private(set) var account: AccountState
@@ -77,6 +78,7 @@ final class AppModel {
         poolProvider: any ContentPoolProvider = BundledContentPoolProvider(),
         accountBackend: (any AccountBackend)? = nil,
         openLanguagesSource: (any OpenLanguagesSource)? = nil,
+        customInterestsUploader: (any CustomInterestsUploading)? = nil,
         now: @escaping () -> Date = Date.init
     ) {
         self.preferences = preferences
@@ -95,6 +97,7 @@ final class AppModel {
         self.poolProvider = poolProvider
         self.accountBackend = accountBackend
         self.openLanguagesSource = openLanguagesSource
+        self.customInterestsUploader = customInterestsUploader
         self.now = now
         account = Self.accountState(for: accountBackend)
     }
@@ -112,13 +115,38 @@ final class AppModel {
                 events: SyncingEventTracker(local: LocalEventLog(), uploader: client),
                 poolProvider: RemoteContentPoolProvider(client: client),
                 accountBackend: client,
-                openLanguagesSource: client
+                openLanguagesSource: client,
+                customInterestsUploader: client
             )
         } else {
             model = AppModel()
         }
         model.subscription.start()
         return model
+    }
+
+    /// "Diğer" ile yazılan ilgi alanlarını kaydeder (premium özelliği) ve sunucuya gönderir.
+    /// Değişiklik yarınki sayıdan itibaren seçime yansır; bugünün sayısı aynı kalır.
+    func saveCustomInterests(_ labels: [String]) {
+        preferences.customInterests = labels
+        Task { await uploadCustomInterestsIfNeeded() }
+    }
+
+    /// Premium okurun kendi ilgi alanları sunucudakinden farklıysa gönderir (kayıtta ve öne gelince).
+    /// Çevrimdışıyken gönderilemeyen liste bir sonraki denemede gider. Editörler haftanın en çok
+    /// istenen konularını `custom_interest_requests` ile görür.
+    func uploadCustomInterestsIfNeeded() async {
+        guard let customInterestsUploader, subscription.isPremium else { return }
+        let labels = preferences.customInterests
+        let language = preferences.readingLanguage
+        let signature = ([language] + labels).joined(separator: "\u{1F}")
+        guard preferences.uploadedCustomInterests != signature else { return }
+        do {
+            try await customInterestsUploader.setCustomInterests(labels, language: language)
+            preferences.uploadedCustomInterests = signature
+        } catch {
+            // Bir sonraki açılışta yeniden denenir.
+        }
     }
 
     /// Okurlara açık dilleri sunucudan alıp cihazda saklar (açılışta ve öne gelince). Sunucuya
@@ -164,7 +192,7 @@ final class AppModel {
                     on: day.date,
                     interests: preferences.interests,
                     tagAffinity: learnedAffinity,
-                    profile: preferences.profile,
+                    profile: preferences.profile(isPremium: subscription.isPremium),
                     language: preferences.readingLanguage,
                     readerSeed: preferences.readerSeed
                 )
@@ -199,7 +227,7 @@ final class AppModel {
             on: now(),
             interests: preferences.interests,
             tagAffinity: learnedAffinity,
-            profile: preferences.profile,
+            profile: preferences.profile(isPremium: subscription.isPremium),
             language: preferences.readingLanguage,
             readerSeed: preferences.readerSeed
         )
@@ -354,7 +382,9 @@ final class AppModel {
                 surprise: preferences.surprise.rawValue,
                 hasCompletedOnboarding: preferences.hasCompletedOnboarding,
                 updatedAt: updatedAt,
-                contentLanguage: preferences.contentLanguage
+                contentLanguage: preferences.contentLanguage,
+                motivations: ReadingMotivation.sorted(preferences.motivations).map(\.rawValue),
+                customInterests: preferences.customInterests
             )
         }
         if let updatedAt = saved.updatedAt {

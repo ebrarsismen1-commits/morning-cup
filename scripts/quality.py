@@ -7,6 +7,7 @@ Satırlar uygulama biçiminde (camelCase: whatHappened) ya da veritabanı biçim
 what_happened) olabilir.
 """
 import re
+import unicodedata
 from urllib.parse import urlparse
 
 # MorningCup/Models/Interest.swift ile aynı liste ve sıra; yeni konu önce orada eklenir.
@@ -23,6 +24,27 @@ MAX_SECTION = 600
 MAX_KEY_IDEA = 160
 READING_SECONDS = (15, 600)
 WORDS_PER_MINUTE = (40.0, 250.0)
+
+# Okurların "Diğer" ile yazdığı konular için hazırlanan yazının ek etiketi: custom:<anahtar>.
+# Anahtar uygulamadaki `CustomInterest.key` ile aynı kuralla üretilir; ikisi birlikte değiştirilir.
+CUSTOM_TAG_PREFIX = "custom:"
+
+
+def custom_interest_key(text):
+    """"Satranç " -> "satranc", "Formula 1" -> "formula-1": büyük/küçük harf ve aksan farkı gözetilmez."""
+    lowered = text.replace("İ", "i").lower().replace("ı", "i")
+    folded = "".join(c for c in unicodedata.normalize("NFKD", lowered) if not unicodedata.combining(c))
+    words = re.split(r"[^\w]|_", folded)
+    return "-".join(w for w in words if w)
+
+
+def custom_interest_tag(text):
+    return CUSTOM_TAG_PREFIX + custom_interest_key(text)
+
+
+def is_custom_tag(tag):
+    return tag.startswith(CUSTOM_TAG_PREFIX) and len(tag) > len(CUSTOM_TAG_PREFIX)
+
 
 # İçerik dilleri: supabase `public.content_language` ve uygulamadaki `AppLocale.contentLanguages` ile aynı.
 LANGUAGES = {
@@ -110,7 +132,7 @@ def check_story(row):
     if _sentence_count(key_idea) > 1:
         findings.append((WARNING, "Akılda kalsın birden fazla cümle"))
 
-    unknown = sorted(set(tags) - TAGS)
+    unknown = sorted({t for t in tags if not is_custom_tag(t)} - TAGS)
     if unknown:
         findings.append((WARNING, f"Bilinmeyen etiket: {', '.join(unknown)}"))
 

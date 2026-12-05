@@ -58,14 +58,9 @@ struct ProfileView: View {
                         ProfileRow(title: String(localized: "İlgi alanları"), detail: interestsSummary)
                     }
                     NavigationLink {
-                        QuestionScreen(
-                            question: String(localized: "Bir yazıda seni en çok ne yakalar?"),
-                            reason: String(localized: "Sayındaki yazıları bu açıdan seçiyoruz."),
-                            mode: .edit,
-                            selection: motivationBinding
-                        )
+                        MotivationView(mode: .edit)
                     } label: {
-                        ProfileRow(title: String(localized: "Okuma amacın"), detail: model.preferences.motivation?.title ?? String(localized: "Seçilmedi"))
+                        ProfileRow(title: String(localized: "Okuma amacın"), detail: motivationSummary)
                     }
                     NavigationLink {
                         QuestionScreen(
@@ -186,12 +181,12 @@ struct ProfileView: View {
         return (Array(titles.prefix(3)) + [more]).formatted(.list(type: .and).locale(AppLocale.current))
     }
 
-    /// Okuma amacı isteğe bağlıdır; düzenleme ekranı seçilmemişse ilk seçeneği gösterir.
-    private var motivationBinding: Binding<ReadingMotivation> {
-        Binding(
-            get: { model.preferences.motivation ?? .stayInformed },
-            set: { model.preferences.motivation = $0 }
-        )
+    /// Seçilen okuma amaçları; birden fazlaysa ilki ve kaç tane daha olduğu.
+    private var motivationSummary: String {
+        let titles = ReadingMotivation.sorted(model.preferences.motivations).map(\.title)
+        guard let first = titles.first else { return String(localized: "Seçilmedi") }
+        guard titles.count > 1 else { return first }
+        return String(localized: "\(first) ve \(titles.count - 1) amaç daha")
     }
 
     // MARK: - Üyelik

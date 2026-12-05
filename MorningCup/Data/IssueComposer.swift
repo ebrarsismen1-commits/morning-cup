@@ -33,6 +33,8 @@ struct SelectionReasons: Codable, Hashable {
     var isColdStart = false
     /// Konuları okuma amacına uyduysa o amaç.
     var motivation: String?
+    /// Okurun "Diğer" ile yazdığı ve bu yazının hazırlandığı ilgi alanı (premium).
+    var customInterest: String?
     /// "Her şeyden haberdar olmak isterim" dendiği için gündem konusu öne alındı.
     var followsNews = false
     /// Okurken ilgi gösterilen (öğrenilmiş eğilimi pozitif) etiketler, en güçlüsü önce.
@@ -53,6 +55,7 @@ struct SelectionReasons: Codable, Hashable {
         adjacent = try container.decodeIfPresent([String].self, forKey: .adjacent) ?? []
         isColdStart = try container.decodeIfPresent(Bool.self, forKey: .isColdStart) ?? false
         motivation = try container.decodeIfPresent(String.self, forKey: .motivation)
+        customInterest = try container.decodeIfPresent(String.self, forKey: .customInterest)
         followsNews = try container.decodeIfPresent(Bool.self, forKey: .followsNews) ?? false
         learned = try container.decodeIfPresent([String].self, forKey: .learned) ?? []
         isDiscovery = try container.decodeIfPresent(Bool.self, forKey: .isDiscovery) ?? false
@@ -61,7 +64,7 @@ struct SelectionReasons: Codable, Hashable {
 
     /// Okurun kendi seçimleriyle ya da davranışıyla ilgili bir gerekçe var mı?
     var isPersonal: Bool {
-        !interests.isEmpty || !adjacent.isEmpty || motivation != nil || followsNews || !learned.isEmpty || isDiscovery
+        !interests.isEmpty || !adjacent.isEmpty || motivation != nil || customInterest != nil || followsNews || !learned.isEmpty || isDiscovery
     }
 }
 
@@ -91,6 +94,7 @@ struct ScoreBreakdown: Equatable {
     var interest = 0.0
     var adjacent = 0.0
     var motivation = 0.0
+    var customInterest = 0.0
     var newsAppetite = 0.0
     var learned = 0.0
     var discovery = 0.0
@@ -101,7 +105,7 @@ struct ScoreBreakdown: Equatable {
     var tieBreak = 0.0
 
     var total: Double {
-        interest + adjacent + motivation + newsAppetite + learned + discovery + freshness + fatigue + alreadyRead + diversity + tieBreak
+        interest + adjacent + motivation + customInterest + newsAppetite + learned + discovery + freshness + fatigue + alreadyRead + diversity + tieBreak
     }
 }
 
@@ -138,6 +142,8 @@ struct IssueComposer {
     struct Weights {
         var adjacent = 0.75
         var motivation = 0.75
+        /// Okurun kendi yazdığı ilgi alanı için hazırlanmış yazı (`custom:` etiketi); yerin ilgi ağırlığıyla çarpılır.
+        var customInterest = 2.0
         var learnedLimit = 3.0
         /// İlgi alanı seçmemiş okurda okuma amacının konuları bu oranda ilgi alanı sayılır.
         var coldStart = 0.5
@@ -246,7 +252,7 @@ struct IssueComposer {
 
         // Soğuk başlangıç: ilgi alanı seçilmemişse okuma amacının konuları yarım ağırlıkla ilgi alanı sayılır.
         let isColdStart = context.interests.isEmpty
-        let interests = isColdStart ? (profile.motivation?.favoredTopics ?? []) : context.interests
+        let interests = isColdStart ? profile.favoredTopics : context.interests
         let interestScale = isColdStart ? weights.coldStart : 1
         let interestFamilies = Set(interests.map(\.family))
 
@@ -264,8 +270,11 @@ struct IssueComposer {
             result.discovery = profile.surprise.discoveryWeight * slot.discoveryWeight
         }
 
-        if let motivation = profile.motivation {
-            result.motivation = Double(min(topics.intersection(motivation.favoredTopics).count, 2)) * weights.motivation
+        if !profile.motivations.isEmpty {
+            result.motivation = Double(min(topics.intersection(profile.favoredTopics).count, 2)) * weights.motivation
+        }
+        if matchedCustomInterest(tags: tags, profile: profile) != nil {
+            result.customInterest = weights.customInterest * slot.interestWeight
         }
         if !topics.isDisjoint(with: NewsAppetite.hardNewsTopics) {
             result.newsAppetite = profile.newsAppetite.hardNewsWeight
@@ -299,7 +308,7 @@ struct IssueComposer {
         let score = breakdown(entry, slot: slot, context: context, selectedTags: selectedTags)
         let topics = entry.story.tags.compactMap(Interest.init(rawValue:))
         let isColdStart = context.interests.isEmpty
-        let interests = isColdStart ? (context.profile.motivation?.favoredTopics ?? []) : context.interests
+        let interests = isColdStart ? context.profile.favoredTopics : context.interests
         let interestFamilies = Set(interests.map(\.family))
         var result = SelectionReasons(kind: entry.story.kind)
 
@@ -311,7 +320,14 @@ struct IssueComposer {
             result.adjacent = topics.filter { interestFamilies.contains($0.family) }.map(\.rawValue)
             result.isColdStart = isColdStart
         }
-        if score.motivation > 0 { result.motivation = context.profile.motivation?.rawValue }
+        if score.motivation > 0 {
+            // Birden fazla amaç seçildiyse yazının konularına uyan ilki gösterilir.
+            result.motivation = ReadingMotivation.sorted(context.profile.motivations)
+                .first { !$0.favoredTopics.isDisjoint(with: Set(topics)) }?.rawValue
+        }
+        if score.customInterest > 0 {
+            result.customInterest = matchedCustomInterest(tags: Set(entry.story.tags), profile: context.profile)
+        }
         result.followsNews = score.newsAppetite > 0
         if score.learned > 0 {
             result.learned = entry.story.tags
@@ -323,6 +339,12 @@ struct IssueComposer {
         result.isDiscovery = score.discovery > 0
         result.isDayBound = score.freshness > 0
         return result
+    }
+
+    /// Okurun kendi ilgi alanlarından, yazının `custom:` etiketiyle eşleşen ilki (okurun yazdığı haliyle).
+    private func matchedCustomInterest(tags: Set<String>, profile: ReaderProfile) -> String? {
+        guard !profile.customInterests.isEmpty, tags.contains(where: CustomInterest.isCustomTag) else { return nil }
+        return profile.customInterests.first { tags.contains(CustomInterest.tag($0)) }
     }
 
     private func pick<T>(_ items: [T], context: SelectionContext, id: (T) -> String, freshness: (T) -> Double) -> T? {

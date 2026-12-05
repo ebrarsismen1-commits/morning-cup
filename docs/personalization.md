@@ -22,8 +22,8 @@ Bir story 1–3 etiket taşır. Aynı ailedeki konular **komşu** sayılır.
 
 | Soru | Seçenekler | Seçime etkisi |
 |---|---|---|
-| Bir yazıda seni en çok ne yakalar? | Dünyada ne olup bittiği · Nasıl işlediği · Tuhaf bir bilgi · Hayatıma dokunan şeyler | Her seçeneğin sevdiği konular +0,75 (en çok 2 konu) |
-| Hangi konular sabahını güzelleştirir? | 22 konudan çoklu seçim (en az 1, önerilen 3+) | Doğrudan eşleşme ve komşu konular |
+| Bir yazıda seni en çok ne yakalar? | Dünyada ne olup bittiği · Nasıl işlediği · Tuhaf bir bilgi · Hayatıma dokunan şeyler (çoklu seçim, geçilebilir) | Seçilen amaçların sevdiği konuların birleşimi +0,75 (en çok 2 konu) |
+| Hangi konular sabahını güzelleştirir? | 22 konudan çoklu seçim (en az 1, önerilen 3+); premium okur "Diğer" ile en çok 3 kendi konusunu yazar | Doğrudan eşleşme ve komşu konular; kendi konusu §4'te |
 | Gündemle aran nasıl? | Her şeyden haberdar · Önemli olan yeter · Biraz uzak | Dünya/ekonomi/iş etiketli yazılara +1,5 / 0 / −2 |
 | Seni ne kadar şaşırtalım? | Seçtiklerimde kalsın · Arada yeni şeyler · Sık sık şaşırt | Komşu çarpanı 0,5 / 1 / 1,5; keşif puanı −1,5 / +0,5 / +2 |
 
@@ -48,7 +48,8 @@ Son adımda okur, cevaplarına göre seçilmiş ilk sayının içindekiler sayfa
 | İlgi alanı | doğrudan eşleşen konu sayısı (en çok 2) × yer ağırlığı | — |
 | Komşu | doğrudan eşleşme yoksa ve aynı aileden bir konu varsa | 0,75 × yer ağırlığı × komşu çarpanı |
 | Keşif | ilgi alanı seçilmiş, story ne doğrudan ne komşu; yalnızca keşif yerlerinde | sürpriz düzeyine göre −1,5 / +0,5 / +2 |
-| Okuma amacı | amacın sevdiği konular (en çok 2) | 0,75 |
+| Okuma amacı | seçilen amaçların sevdiği konular (en çok 2) | 0,75 |
+| Kendi konusu (premium) | story'nin `custom:<anahtar>` etiketi okurun "Diğer" ile yazdığı konuyla eşleşiyor | 2 × yer ağırlığı |
 | Gündem tonu | dünya/ekonomi/iş etiketi varsa | +1,5 / 0 / −2 |
 | Öğrenilmiş ilgi | etiketlerin öğrenilmiş eğilim toplamı (§5) | −3 … +3 |
 | Tazelik | bugüne ait (zamansız değil) | +1 |
@@ -56,6 +57,8 @@ Son adımda okur, cevaplarına göre seçilmiş ilk sayının içindekiler sayfa
 | Okunmuş | daha önce okunduysa | −10 |
 | Çeşitlilik | sayıda seçilmiş her ortak etiket −1,5; her ortak aile −0,5 | — |
 | Eşitlik bozucu | gün+kimlik karması | 0 … 0,5 |
+
+**Kendi konusu:** premium okur ilgi alanlarında listede olmayan bir konuyu yazabilir ("Diğer", en çok 3). Liste sunucuya gider (`set_custom_interests`); editörler haftanın en çok istenenlerini `python3 scripts/custom_interests.py` ile görür ve bu konular için yazı hazırlar. Yazı normal bir konu etiketinin yanında `custom:<anahtar>` etiketini taşır (ör. `["culture", "custom:satranc"]`); anahtar büyük/küçük harf ve aksan farkı gözetmez (`CustomInterest.key`, `quality.custom_interest_key`). Premium bitince kendi konuları kayıtlı kalır ama seçime katılmaz.
 
 **Soğuk başlangıç:** okur hiç ilgi alanı seçmediyse okuma amacının sevdiği konular yarım ağırlıkla ilgi alanı sayılır (ilgi alanı, komşu ve keşif bileşenleri buna göre hesaplanır).
 

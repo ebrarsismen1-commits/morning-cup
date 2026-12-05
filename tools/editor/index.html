@@ -295,7 +295,8 @@ function checkStory(r) {
   const key = sections[4][1];
   if (key.length > MAX_KEY_IDEA) out.push(["warn", `Akılda kalsın ${key.length} karakter; tek kısa cümle olmalı`]);
   if (sentenceCount(key) > 1) out.push(["warn", "Akılda kalsın birden fazla cümle"]);
-  const unknown = (r.tags || []).filter((t) => !TAG_LABEL[t]);
+  // custom: etiketleri okurların "Diğer" ile yazdığı konular içindir; bilinmeyen sayılmaz.
+  const unknown = (r.tags || []).filter((t) => !TAG_LABEL[t] && !/^custom:.+/.test(t));
   if (unknown.length) out.push(["warn", `Bilinmeyen etiket: ${unknown.join(", ")}`]);
   const words = storyWords(r);
   if (secs > 0 && sections.every(([, t]) => t)) {

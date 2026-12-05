@@ -53,7 +53,8 @@ enum ContentQuality {
         if story.keyIdea.count > maxKeyIdeaLength { warn("Akılda kalsın \(story.keyIdea.count) karakter; tek kısa cümle olmalı") }
         if sentenceCount(story.keyIdea) > 1 { warn("Akılda kalsın birden fazla cümle") }
 
-        let unknownTags = Set(story.tags).subtracting(Interest.allCases.map(\.rawValue))
+        // `custom:` etiketleri okurların "Diğer" ile yazdığı konular içindir (`CustomInterest`), bilinmeyen sayılmaz.
+        let unknownTags = Set(story.tags.filter { !CustomInterest.isCustomTag($0) }).subtracting(Interest.allCases.map(\.rawValue))
         if !unknownTags.isEmpty { warn("Bilinmeyen etiket: \(unknownTags.sorted().joined(separator: ", "))") }
 
         let words = sections.reduce(0) { $0 + wordCount($1.1) }

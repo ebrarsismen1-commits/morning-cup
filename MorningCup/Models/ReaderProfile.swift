@@ -3,9 +3,38 @@ import Foundation
 /// Onboarding'de sorulan, ilgi alanları dışındaki üç tercih. Seçimin ağırlıklarını belirler;
 /// hiçbiri sayının düzenini (2 gelişme, 1 sana göre, 1 merak, 1 kültür) değiştirmez.
 nonisolated struct ReaderProfile: Equatable {
-    var motivation: ReadingMotivation?
+    /// Okurun seçtiği okuma amaçları; birden fazla seçilebilir, hiç seçilmeyebilir.
+    var motivations: Set<ReadingMotivation> = []
     var newsAppetite: NewsAppetite = .essentials
     var surprise: SurpriseLevel = .balanced
+    /// Premium okurun "Diğer" ile kendi yazdığı ilgi alanları (`CustomInterest`). Premium değilse boştur.
+    var customInterests: [String] = []
+
+    init(
+        motivations: Set<ReadingMotivation> = [],
+        newsAppetite: NewsAppetite = .essentials,
+        surprise: SurpriseLevel = .balanced,
+        customInterests: [String] = []
+    ) {
+        self.motivations = motivations
+        self.newsAppetite = newsAppetite
+        self.surprise = surprise
+        self.customInterests = customInterests
+    }
+
+    /// Tek amaçlı profil (testler ve eski kayıtlar için).
+    init(motivation: ReadingMotivation?, newsAppetite: NewsAppetite = .essentials, surprise: SurpriseLevel = .balanced) {
+        self.init(motivations: motivation.map { [$0] } ?? [], newsAppetite: newsAppetite, surprise: surprise)
+    }
+
+    /// Seçilen amaçların ilki (`ReadingMotivation.allCases` sırasıyla). Profil başlığında ve tek amaç
+    /// bekleyen eski alanlarda (hesap belgesi, `onboarding_completed`) kullanılır.
+    var motivation: ReadingMotivation? { ReadingMotivation.sorted(motivations).first }
+
+    /// Seçilen bütün amaçların konuları.
+    var favoredTopics: Set<Interest> {
+        motivations.reduce(into: []) { $0.formUnion($1.favoredTopics) }
+    }
 }
 
 /// "Bir şeyi okurken seni en çok ne yakalar?"
@@ -43,6 +72,11 @@ nonisolated enum ReadingMotivation: String, Codable, CaseIterable, Identifiable 
         case .wonder: String(localized: "Merak peşinde koşan")
         case .everyday: String(localized: "Hayatın içinden okuyan")
         }
+    }
+
+    /// Seçimi her zaman aynı sırayla (`allCases`) verir.
+    static func sorted(_ motivations: Set<ReadingMotivation>) -> [ReadingMotivation] {
+        allCases.filter(motivations.contains)
     }
 
     /// Bu amaçla okuyana daha çok uyan konular.
@@ -145,14 +179,17 @@ nonisolated enum SurpriseLevel: String, Codable, CaseIterable, Identifiable {
 /// Pilotta hangi konulara ne kadar içerik hazırlanacağı bu seçimlerin oranına göre belirlenir;
 /// `analytics.onboarding_answers` bu JSON'u okur. Alan adları sunucuyla sözleşmedir, değiştirilmez.
 nonisolated struct OnboardingAnswers: Codable, Equatable {
-    /// Okur geçtiyse `nil`.
+    /// Okur geçtiyse `nil`. Birden fazla amaç seçildiyse ilki; hepsi `motivations` alanındadır.
     var motivation: String?
+    /// Seçilen bütün okuma amaçları (geçtiyse boş).
+    var motivations: [String]
     var interests: [String]
     var newsAppetite: String
     var surprise: String
 
     enum CodingKeys: String, CodingKey {
         case motivation
+        case motivations
         case interests
         case newsAppetite = "news_appetite"
         case surprise
@@ -160,6 +197,7 @@ nonisolated struct OnboardingAnswers: Codable, Equatable {
 
     init(interests: Set<Interest>, profile: ReaderProfile) {
         motivation = profile.motivation?.rawValue
+        motivations = ReadingMotivation.sorted(profile.motivations).map(\.rawValue)
         self.interests = interests.map(\.rawValue).sorted()
         newsAppetite = profile.newsAppetite.rawValue
         surprise = profile.surprise.rawValue
@@ -169,6 +207,7 @@ nonisolated struct OnboardingAnswers: Codable, Equatable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(motivation, forKey: .motivation)
+        try container.encode(motivations, forKey: .motivations)
         try container.encode(interests, forKey: .interests)
         try container.encode(newsAppetite, forKey: .newsAppetite)
         try container.encode(surprise, forKey: .surprise)
