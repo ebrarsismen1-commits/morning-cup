@@ -232,30 +232,19 @@ private struct ActionButton: View {
     }
 }
 
-/// Alt çubuktaki eylem. Erişilebilirlik metin boyutlarında yazılar sığmaz ve kesilirdi; o zaman
-/// yalnızca simge kalır (çubuklarda iOS'un yaptığı gibi), basılı tutunca büyük içerik görüntüleyicisi
-/// adı gösterir. VoiceOver her boyutta butonun erişilebilirlik adını okur.
+/// Alt çubuktaki eylem: yalnızca simge (çubuklarda iOS'un yaptığı gibi). Basılı tutunca büyük içerik
+/// görüntüleyicisi adı gösterir; VoiceOver butonun erişilebilirlik adını okur.
 private struct ActionLabel: View {
     let title: String
     let symbol: String
     let isActive: Bool
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        VStack(spacing: 3) {
-            Image(systemName: symbol)
-                .scaledFont(18, relativeTo: .title3)
-                .frame(minHeight: 22)
-            if !dynamicTypeSize.isAccessibilitySize {
-                Text(title)
-                    .font(.ui(11, relativeTo: .caption2))
-                    .lineLimit(1)
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .foregroundStyle(isActive ? Palette.rose : Palette.coffeeSecondary)
-        .frame(minWidth: 58, minHeight: 46)
+        Image(systemName: symbol)
+            .scaledFont(20, relativeTo: .title3)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .foregroundStyle(isActive ? Palette.rose : Palette.coffeeSecondary)
+            .frame(minWidth: 50, minHeight: 46)
         .contentShape(Rectangle())
         .accessibilityShowsLargeContentViewer {
             Label(title, systemImage: symbol)

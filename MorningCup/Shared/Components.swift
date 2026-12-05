@@ -360,19 +360,6 @@ extension IssuePage {
         case .question: Palette.rose
         }
     }
-
-    /// Sayfanın başlığını taşıyan düz renk alanı.
-    var fieldColor: Color {
-        switch self {
-        case .story(let story):
-            switch story.kind {
-            case .development, .culture: Palette.powder
-            case .interest, .curiosity: Palette.sage
-            }
-        case .todayILearned: Palette.sage
-        case .question: Palette.powder
-        }
-    }
 }
 
 extension IssuePage {
