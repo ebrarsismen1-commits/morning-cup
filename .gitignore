@@ -9,6 +9,9 @@ xcuserdata/
 # Sunucu ayarı geliştiriciye özeldir; örnek: supabase/Backend.example.plist
 MorningCup/Resources/Backend.plist
 
+# Meta reklam ölçümü ayarı; örnek: Config/MetaAds.example.plist
+MorningCup/Resources/MetaAds.plist
+
 # Supabase CLI
 supabase/.branches
 supabase/.temp

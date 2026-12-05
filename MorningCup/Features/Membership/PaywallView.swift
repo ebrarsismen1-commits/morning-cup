@@ -117,6 +117,7 @@ struct PaywallView: View {
         }
         .onAppear {
             model.events.track(.paywallViewed, value: reason.rawValue)
+            model.ads.report(.paywallViewed)
             if model.subscription.plans == nil {
                 Task { await model.subscription.loadProducts() }
             }
@@ -190,12 +191,18 @@ struct PaywallView: View {
     private func buy(_ product: Product) {
         isWorking = true
         message = nil
+        // Satın almadan sonra deneme hakkı tükenir; önce bakılır.
+        let startsTrial = model.subscription.plans?.trial(for: product) != nil
         Task {
             defer { isWorking = false }
             do {
                 switch try await model.subscription.handle(purchase(product)) {
                 case .purchased:
                     model.events.track(.subscriptionPurchased, value: product.id)
+                    let currency = product.priceFormatStyle.currencyCode
+                    model.ads.report(startsTrial
+                        ? .trialStarted(productID: product.id, price: product.price, currency: currency)
+                        : .subscribed(productID: product.id, price: product.price, currency: currency))
                     dismiss()
                 case .pending:
                     message = String(localized: "Satın alma onay bekliyor. Onaylandığında Premium kendiliğinden açılır.")

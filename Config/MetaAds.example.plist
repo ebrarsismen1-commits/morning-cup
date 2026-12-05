@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Meta for Developers → uygulaman → Ayarlar. appID: Temel → Uygulama Kimliği.
+	     clientToken: Gelişmiş → İstemci Belirteci.
+	     Bu dosyayı MorningCup/Resources/MetaAds.plist olarak kopyalayıp doldur. Dosya yoksa
+	     Meta SDK başlatılmaz ve reklam ağına hiçbir şey gönderilmez. -->
+	<key>appID</key>
+	<string>0000000000000000</string>
+	<key>clientToken</key>
+	<string>...</string>
+</dict>
+</plist>
