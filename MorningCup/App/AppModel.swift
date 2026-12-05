@@ -31,6 +31,8 @@ final class AppModel {
     let subscription: SubscriptionStore
     let reminders: ReminderSettings
     let events: any EventTracking
+    /// Reklam ölçümü; `MetaAds.plist` yoksa hiçbir şey göndermez.
+    let ads: any AdReporting
     private let reminderScheduler: any ReminderScheduling
     private let widget: any WidgetPublishing
     private let poolProvider: any ContentPoolProvider
@@ -71,6 +73,7 @@ final class AppModel {
         reminders: ReminderSettings = ReminderSettings(),
         reminderScheduler: any ReminderScheduling = UserNotificationScheduler(),
         events: any EventTracking = LocalEventLog(),
+        ads: any AdReporting = NoAdReporting(),
         widget: any WidgetPublishing = WidgetCenterPublisher(),
         poolProvider: any ContentPoolProvider = BundledContentPoolProvider(),
         accountBackend: (any AccountBackend)? = nil,
@@ -88,6 +91,7 @@ final class AppModel {
         self.reminders = reminders
         self.reminderScheduler = reminderScheduler
         self.events = events
+        self.ads = ads
         self.widget = widget
         self.poolProvider = poolProvider
         self.accountBackend = accountBackend
@@ -102,17 +106,19 @@ final class AppModel {
         // Birim testleri uygulamanın içinde çalışır; testler sırasında sunucuya bağlanılmaz.
         let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
         guard !isRunningTests else { return AppModel() }
+        let ads: any AdReporting = AdsConfig.load() != nil ? MetaAds() : NoAdReporting()
         let model: AppModel
         if let config = BackendConfig.load() {
             let client = SupabaseClient(config: config)
             model = AppModel(
                 events: SyncingEventTracker(local: LocalEventLog(), uploader: client),
+                ads: ads,
                 poolProvider: RemoteContentPoolProvider(client: client),
                 accountBackend: client,
                 openLanguagesSource: client
             )
         } else {
-            model = AppModel()
+            model = AppModel(ads: ads)
         }
         model.subscription.start()
         return model
@@ -209,6 +215,7 @@ final class AppModel {
         guard !preferences.hasCompletedOnboarding else { return }
         let answers = OnboardingAnswers(interests: preferences.interests, profile: preferences.profile)
         events.track(.onboardingCompleted, value: answers.eventValue)
+        ads.report(.onboardingCompleted)
         preferences.hasCompletedOnboarding = true
     }
 
