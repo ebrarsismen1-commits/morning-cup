@@ -7,9 +7,20 @@ struct PaywallView: View {
         /// Haftanın ücretsiz sayıları bitti.
         case quota
         case profile
+        /// Ücretsiz okur sesli dinlemeyi açmak istedi.
+        case listening
+        /// Ücretsiz okur geçmiş bir sayıyı açmak istedi.
+        case archive
+        /// Ücretsiz okur Keşfet'te bir yazıyı açmak istedi.
+        case explore
+        /// Onboarding'in sonunda herkese bir kez sunulan, atlanabilir deneme teklifi.
+        case onboarding
     }
 
     let reason: Reason
+    /// Ekran bir sayfa olarak değil akışın adımı olarak gösterildiğinde (onboarding) kapanınca çağrılır:
+    /// satın alma, geri yükleme ve "ücretsiz planla devam et" aynı yere çıkar.
+    var onFinish: (() -> Void)? = nil
 
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -40,6 +51,9 @@ struct PaywallView: View {
 
                 VStack(alignment: .leading, spacing: 20) {
                     Benefit(symbol: "sun.max", text: String(localized: "Her gün sana özel yeni bir sayı"))
+                    Benefit(symbol: "headphones", text: String(localized: "Sayını sesli dinle"))
+                    Benefit(symbol: "clock.arrow.circlepath", text: String(localized: "Geçmiş sayıların hep elinin altında"))
+                    Benefit(symbol: "square.grid.2x2", text: String(localized: "Konulara göre bütün yazılar"))
                     Benefit(symbol: "books.vertical", text: String(localized: "Go Deeper, kaydetme ve geri bildirim her gün"))
                     Benefit(symbol: "calendar", text: String(localized: "İstediğin zaman App Store'dan iptal et"))
                 }
@@ -76,7 +90,7 @@ struct PaywallView: View {
         .background(Palette.cream.ignoresSafeArea())
         .overlay(alignment: .topTrailing) {
             Button {
-                dismiss()
+                close()
             } label: {
                 Image(systemName: "xmark")
                     .scaledFont(15, weight: .medium, relativeTo: .subheadline)
@@ -90,6 +104,14 @@ struct PaywallView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 12) {
                 purchaseButton
+
+                if reason == .onboarding {
+                    Button("Ücretsiz planla devam et", action: close)
+                        .font(.ui(15, relativeTo: .subheadline))
+                        .foregroundStyle(Palette.coffee)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .disabled(isWorking)
+                }
 
                 Button("Satın alımları geri yükle", action: restore)
                     .font(.ui(14, relativeTo: .subheadline))
@@ -123,8 +145,12 @@ struct PaywallView: View {
         }
         .onChange(of: model.subscription.isPremium) { _, isPremium in
             // Onay bekleyen ya da başka cihazda yapılan satın alma gelince de ekran kapanır.
-            if isPremium { dismiss() }
+            if isPremium { close() }
         }
+    }
+
+    private func close() {
+        if let onFinish { onFinish() } else { dismiss() }
     }
 
     @ViewBuilder
@@ -139,6 +165,8 @@ struct PaywallView: View {
                 } label: {
                     if isWorking {
                         ProgressView().tint(.white)
+                    } else if let trial, reason == .onboarding {
+                        Text("\(SubscriptionStore.durationText(value: trial.period.value, unit: trial.period.unit)) ücretsiz dene")
                     } else if let trial {
                         Text("\(SubscriptionStore.durationText(value: trial.period.value, unit: trial.period.unit)) ücretsiz başla")
                     } else {
@@ -196,7 +224,7 @@ struct PaywallView: View {
                 switch try await model.subscription.handle(purchase(product)) {
                 case .purchased:
                     model.events.track(.subscriptionPurchased, value: product.id)
-                    dismiss()
+                    close()
                 case .pending:
                     message = String(localized: "Satın alma onay bekliyor. Onaylandığında Premium kendiliğinden açılır.")
                 case .cancelled:
@@ -217,7 +245,7 @@ struct PaywallView: View {
                 try await model.subscription.restore()
                 if model.subscription.isPremium {
                     model.events.track(.purchasesRestored)
-                    dismiss()
+                    close()
                 } else {
                     message = String(localized: "Bu Apple hesabında etkin bir Premium abonelik bulunamadı.")
                 }

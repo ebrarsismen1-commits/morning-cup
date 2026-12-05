@@ -21,6 +21,8 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// Sıradaki sayfanın türü ve başlığı; sayı bittiyse ilk story.
     var nextKicker: String?
     var nextTitle: String?
+    /// Okuma serisi (art arda okunan gün). Eski özetlerde yoktur.
+    var streakDays: Int?
 
     /// Okunan sayfa oranı (0...1).
     var fractionRead: Double {

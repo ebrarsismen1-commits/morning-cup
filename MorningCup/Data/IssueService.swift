@@ -46,6 +46,14 @@ struct IssueService {
         try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, readerSeed: readerSeed, persist: false)
     }
 
+    /// Geçmiş bir günün sayısını (arşiv) kaydından açar: yazılar o günün havuzundan, kaydın dilinde
+    /// gelir. Yeniden seçim yapılmaz. Kayıttaki her şey yayından kaldırıldıysa `nil` döner.
+    func pastIssue(for record: IssueRecord) async throws -> Issue? {
+        guard let day = IssueDay(key: record.dayKey) else { return nil }
+        let pool = try await poolProvider.pool(for: day, language: record.contentLanguage)
+        return composer.resolve(record, in: pool, day: day)
+    }
+
     private func availability(
         on date: Date,
         interests: Set<Interest>,

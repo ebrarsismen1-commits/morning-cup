@@ -4,12 +4,12 @@ import WidgetKit
 extension WidgetSnapshot {
     /// Sayının durumundan ve okuma ilerlemesinden widget özetini çıkarır. Yükleniyor ya da hata
     /// durumlarında `nil` döner; widget o zaman son bilinen özeti göstermeye devam eder.
-    init?(state: AppModel.IssueState, progress: IssueProgress, day: IssueDay) {
+    init?(state: AppModel.IssueState, progress: IssueProgress, day: IssueDay, streakDays: Int = 0) {
         switch state {
         case .loading, .failed:
             return nil
         case .delayed:
-            self.init(dayKey: day.key, status: .delayed)
+            self.init(dayKey: day.key, status: .delayed, streakDays: streakDays)
         case .ready(let issue):
             let pages = issue.pages
             let index = min(progress.currentPageIndex, max(pages.count - 1, 0))
@@ -24,7 +24,8 @@ extension WidgetSnapshot {
                 isStarted: progress.isStarted,
                 isCompleted: progress.isCompleted,
                 nextKicker: next?.kicker,
-                nextTitle: next?.title
+                nextTitle: next?.title,
+                streakDays: streakDays
             )
         }
     }
@@ -37,8 +38,11 @@ protocol WidgetPublishing {
 
 struct WidgetCenterPublisher: WidgetPublishing {
     var store = WidgetSnapshotStore()
+    var liveActivity = ReadingLiveActivityController()
 
     func publish(_ snapshot: WidgetSnapshot) {
+        // Özet değişmese de eşitlenir: uygulama yeniden açıldığında yarım kalan sayının etkinliği geri gelir.
+        liveActivity.sync(with: snapshot)
         guard store.save(snapshot) else { return }
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetSnapshot.widgetKind)
     }

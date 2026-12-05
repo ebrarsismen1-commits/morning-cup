@@ -13,6 +13,7 @@ final class PreferencesStore {
         static let updatedAt = "preferences.updatedAt"
         static let contentLanguage = "preferences.contentLanguage"
         static let readerSeed = "preferences.readerSeed"
+        static let hasSeenTrialOffer = "onboarding.trialOfferSeen"
     }
 
     private let defaults: UserDefaults
@@ -35,6 +36,20 @@ final class PreferencesStore {
         didSet {
             defaults.set(hasCompletedOnboarding, forKey: Key.hasCompletedOnboarding)
             touch()
+        }
+    }
+
+    /// Onboarding sonundaki deneme teklifi bu cihazda gösterildi. Teklif herkese bir kez sunulur:
+    /// cihaza özeldir, hesapla eşitlenmez ve çıkışta sıfırlanmaz.
+    var hasSeenTrialOffer: Bool {
+        get {
+            access(keyPath: \.hasSeenTrialOffer)
+            return defaults.bool(forKey: Key.hasSeenTrialOffer)
+        }
+        set {
+            withMutation(keyPath: \.hasSeenTrialOffer) {
+                defaults.set(newValue, forKey: Key.hasSeenTrialOffer)
+            }
         }
     }
 

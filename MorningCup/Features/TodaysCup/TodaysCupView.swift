@@ -56,6 +56,30 @@ struct TodaysCupView: View {
                     .padding(.top, 8)
 
                 VStack(alignment: .leading, spacing: 4) {
+                    if model.isWeeklyRecapFeatured {
+                        NavigationLink {
+                            WeeklyRecapView()
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "sparkles")
+                                    .scaledFont(16, relativeTo: .callout)
+                                    .foregroundStyle(Palette.rose)
+                                Text("Haftalık özetin hazır")
+                                    .font(.ui(17, weight: .semibold, relativeTo: .headline))
+                                Spacer(minLength: 8)
+                                Image(systemName: "chevron.forward")
+                                    .scaledFont(14, weight: .medium, relativeTo: .subheadline)
+                                    .foregroundStyle(Palette.coffeeSecondary)
+                                    .accessibilityHidden(true)
+                            }
+                            .foregroundStyle(Palette.coffee)
+                            .padding(18)
+                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.beige))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.pressable)
+                        .padding(.bottom, 8)
+                    }
                     ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
                         ContentRow(
                             page: page,
@@ -145,10 +169,14 @@ struct TodaysCupView: View {
 
     private func header(for issue: Issue) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(issue.date.issueDateLine)
-                .font(.ui(15, relativeTo: .subheadline))
-                .foregroundStyle(Palette.coffeeSecondary)
-                .padding(.top, 20)
+            HStack(alignment: .firstTextBaseline) {
+                Text(issue.date.issueDateLine)
+                    .font(.ui(15, relativeTo: .subheadline))
+                    .foregroundStyle(Palette.coffeeSecondary)
+                Spacer(minLength: 12)
+                StreakBadge(streak: model.readingStreak)
+            }
+            .padding(.top, 20)
 
             // Serifin satır aralığı geniş; iki satırı tasarımdaki gibi sıkı tutmak için ayrı yazılır.
             // Ekranın tek italik başlığı: diğer başlıklar yarı kalın, selamlama onlardan ayrışır.
@@ -189,6 +217,29 @@ struct TodaysCupView: View {
         if progress.isCompleted { return String(localized: "Tekrar oku") }
         if progress.isStarted { return String(localized: "Devam et · \(min(progress.currentPageIndex + 1, pageCount))/\(pageCount)") }
         return String(localized: "Sayıyı başlat")
+    }
+}
+
+/// Okuma serisi: art arda okunan gün sayısı. Bugün henüz okunmadıysa soluk görünür.
+private struct StreakBadge: View {
+    let streak: ReadingStreak
+
+    var body: some View {
+        if streak.days > 0 {
+            HStack(spacing: 5) {
+                Image(systemName: "flame.fill")
+                    .scaledFont(13, relativeTo: .footnote)
+                Text("\(streak.days) gün")
+                    .font(.ui(14, weight: .semibold, relativeTo: .footnote))
+            }
+            .foregroundStyle(streak.includesToday ? Palette.rose : Palette.coffeeSecondary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(Palette.beige))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Okuma serisi"))
+            .accessibilityValue(Text("\(streak.days) gün"))
+        }
     }
 }
 

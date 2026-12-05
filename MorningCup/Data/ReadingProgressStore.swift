@@ -9,6 +9,8 @@ struct IssueProgress: Codable, Equatable {
     var learnedSomethingNew: Bool?
     /// Günün sorusunda seçilen seçeneğin sırası.
     var questionAnswerIndex: Int?
+    /// Mini sınavda doğru bilinen soru sayısı; sınav çözülmediyse boş.
+    var quizCorrectCount: Int?
 
     var isStarted: Bool { startedAt != nil }
     var isCompleted: Bool { completedAt != nil }
@@ -77,6 +79,12 @@ final class ReadingProgressStore {
     func recordLearned(_ learned: Bool, for issueID: String) {
         var progress = progress(for: issueID)
         progress.learnedSomethingNew = learned
+        entries[issueID] = progress
+    }
+
+    func recordQuiz(correct: Int, for issueID: String) {
+        var progress = progress(for: issueID)
+        progress.quizCorrectCount = correct
         entries[issueID] = progress
     }
 

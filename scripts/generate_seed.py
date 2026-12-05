@@ -41,11 +41,11 @@ for entry in pool["stories"]:
     s = entry["story"]
     lines.append(
         "insert into public.stories (id, kind, title, what_happened, context, why_it_matters, key_idea, "
-        "sources, tags, reading_seconds, image_name, image_url, deep_dive, status, is_evergreen) values ("
+        "sources, tags, reading_seconds, image_name, image_url, deep_dive, quiz, status, is_evergreen) values ("
         + ", ".join([
             lit(s["id"]), lit(s["kind"]), lit(s["title"]), lit(s["whatHappened"]), lit(s["context"]),
             lit(s["whyItMatters"]), lit(s["keyIdea"]), jsonb(s["sources"]), text_array(s["tags"]),
-            str(s["readingSeconds"]), lit(s.get("imageName")), lit(s.get("imageURL")), jsonb(s.get("deepDive")),
+            str(s["readingSeconds"]), lit(s.get("imageName")), lit(s.get("imageURL")), jsonb(s.get("deepDive")), jsonb(s.get("quiz")),
             lit(entry["status"]), "true",
         ])
         + ");"

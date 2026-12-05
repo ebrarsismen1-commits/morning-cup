@@ -8,6 +8,10 @@ struct EndOfIssueView: View {
     @Environment(AppModel.self) private var model
     /// Hatırlatma bir kez, "Yeni bir şey öğrendin mi?" cevaplandıktan sonra önerilir.
     @State private var offersReminder = false
+    @State private var isShowingQuiz = false
+
+    /// Bugünkü yazılardan üretilen mini sınav; sayı için sabittir.
+    private var quiz: IssueQuiz { IssueQuiz(issue: issue) }
 
     private var learned: Bool? {
         model.progress.progress(for: issue.id).learnedSomethingNew
@@ -46,6 +50,28 @@ struct EndOfIssueView: View {
 
             Spacer()
 
+            if !quiz.isEmpty {
+                Button {
+                    isShowingQuiz = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "checklist")
+                            .scaledFont(15, weight: .medium, relativeTo: .subheadline)
+                        if let score = model.progress.progress(for: issue.id).quizCorrectCount {
+                            Text("Mini sınav · \(score)/\(quiz.questions.count) doğru")
+                        } else {
+                            Text("Mini sınavı çöz")
+                        }
+                    }
+                    .font(.ui(15, weight: .medium, relativeTo: .subheadline))
+                    .foregroundStyle(Palette.rose)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressable)
+                .padding(.bottom, 6)
+            }
+
             Button(action: onClose) {
                 Label("Ana ekrana dön", systemImage: "house")
             }
@@ -53,6 +79,12 @@ struct EndOfIssueView: View {
         }
         .padding(24)
         .animation(.default, value: learned)
+        .sheet(isPresented: $isShowingQuiz) {
+            MiniQuizView(issue: issue, quiz: quiz)
+                .font(.ui(17))
+                .lineSpacing(Theme.lineSpacing)
+                .foregroundStyle(Palette.coffee)
+        }
         .onAppear {
             let reminders = model.reminders
             offersReminder = !reminders.isEnabled && !reminders.wasOffered && reminders.authorization != .denied

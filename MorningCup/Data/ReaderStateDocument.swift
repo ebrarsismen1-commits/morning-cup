@@ -31,6 +31,8 @@ struct ReaderStateDocument: Codable, Equatable {
     var preferences: Preferences?
     var saved: Stamped<[SavedItem]>?
     var feedback: Stamped<[String: FeedbackStore.Entry]>?
+    /// Vurgulanan cümleler ve notlar; bu alan eklenmeden önce eşitlenen belgelerde yoktur.
+    var highlights: Stamped<[Highlight]>?
     var progress: [String: IssueProgress] = [:]
     var issues: [String: IssueRecord] = [:]
     var readStoryIDs: [String] = []
@@ -42,6 +44,7 @@ struct ReaderStateDocument: Codable, Equatable {
         result.preferences = Self.newer(preferences, other.preferences) { $0.updatedAt }
         result.saved = Self.newer(saved, other.saved) { $0.updatedAt }
         result.feedback = Self.newer(feedback, other.feedback) { $0.updatedAt }
+        result.highlights = Self.newer(highlights, other.highlights) { $0.updatedAt }
 
         result.progress = progress.merging(other.progress) { mine, theirs in
             var merged = mine
@@ -50,6 +53,7 @@ struct ReaderStateDocument: Codable, Equatable {
             merged.completedAt = Self.earliest(mine.completedAt, theirs.completedAt)
             merged.learnedSomethingNew = mine.learnedSomethingNew ?? theirs.learnedSomethingNew
             merged.questionAnswerIndex = mine.questionAnswerIndex ?? theirs.questionAnswerIndex
+            merged.quizCorrectCount = mine.quizCorrectCount ?? theirs.quizCorrectCount
             return merged
         }
         result.issues = issues.merging(other.issues) { mine, theirs in
