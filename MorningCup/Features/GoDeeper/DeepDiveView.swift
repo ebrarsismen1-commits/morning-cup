@@ -56,12 +56,14 @@ struct DeepDiveContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 36) {
-            StoryCover(story: story, height: 160, drifts: true)
+            if story.coverImageURL != nil {
+                StoryCover(story: story, height: 160, drifts: true)
+            }
 
             TitleField(
                 title: deepDive.title,
                 meta: String(localized: "Derin okuma · \(deepDive.readingSeconds.readingDurationText)"),
-                color: Palette.sage
+                color: Palette.sageDeep
             )
 
             Text(deepDive.intro)
