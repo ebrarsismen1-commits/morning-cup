@@ -56,6 +56,30 @@ struct TodaysCupView: View {
                     .padding(.top, 8)
 
                 VStack(alignment: .leading, spacing: 4) {
+                    if model.isWeeklyRecapFeatured {
+                        NavigationLink {
+                            WeeklyRecapView()
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "sparkles")
+                                    .scaledFont(16, relativeTo: .callout)
+                                    .foregroundStyle(Palette.rose)
+                                Text("Haftalık özetin hazır")
+                                    .font(.ui(17, weight: .semibold, relativeTo: .headline))
+                                Spacer(minLength: 8)
+                                Image(systemName: "chevron.forward")
+                                    .scaledFont(14, weight: .medium, relativeTo: .subheadline)
+                                    .foregroundStyle(Palette.coffeeSecondary)
+                                    .accessibilityHidden(true)
+                            }
+                            .foregroundStyle(Palette.coffee)
+                            .padding(18)
+                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.beige))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.pressable)
+                        .padding(.bottom, 8)
+                    }
                     ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
                         ContentRow(
                             page: page,
@@ -145,10 +169,14 @@ struct TodaysCupView: View {
 
     private func header(for issue: Issue) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(issue.date.issueDateLine)
-                .font(.ui(15, relativeTo: .subheadline))
-                .foregroundStyle(Palette.coffeeSecondary)
-                .padding(.top, 20)
+            HStack(alignment: .firstTextBaseline) {
+                Text(issue.date.issueDateLine)
+                    .font(.ui(15, relativeTo: .subheadline))
+                    .foregroundStyle(Palette.coffeeSecondary)
+                Spacer(minLength: 12)
+                StreakBadge(streak: model.readingStreak)
+            }
+            .padding(.top, 20)
 
             // Serifin satır aralığı geniş; iki satırı tasarımdaki gibi sıkı tutmak için ayrı yazılır.
             // Ekranın tek italik başlığı: diğer başlıklar yarı kalın, selamlama onlardan ayrışır.
@@ -192,35 +220,45 @@ struct TodaysCupView: View {
     }
 }
 
-/// Sayının içindekiler satırı: başlık, altında tür ve süre, yanında story görseli. Okunanlar onayla işaretlenir.
+/// Okuma serisi: art arda okunan gün sayısı. Bugün henüz okunmadıysa soluk görünür.
+private struct StreakBadge: View {
+    let streak: ReadingStreak
+
+    var body: some View {
+        if streak.days > 0 {
+            HStack(spacing: 5) {
+                Image(systemName: "flame.fill")
+                    .scaledFont(13, relativeTo: .footnote)
+                Text("\(streak.days) gün")
+                    .font(.ui(14, weight: .semibold, relativeTo: .footnote))
+            }
+            .foregroundStyle(streak.includesToday ? Palette.rose : Palette.coffeeSecondary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(Palette.beige))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Okuma serisi"))
+            .accessibilityValue(Text("\(streak.days) gün"))
+        }
+    }
+}
+
+/// Sayının içindekiler satırı: başlık, altında tür ve süre. Okunanlar onayla işaretlenir.
 private struct ContentRow: View {
     let page: IssuePage
     let isDone: Bool
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        let stacked = dynamicTypeSize.isAccessibilitySize
-        dynamicTypeSize.storyRowLayout {
-            if stacked, let story = page.story {
-                StoryThumbnail(story: story)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                Text(page.title)
-                    .displayFont(24, relativeTo: .headline)
-                    .lineSpacing(0)
-                    .fixedSize(horizontal: false, vertical: true)
-                meta
-                    .font(.ui(15, relativeTo: .subheadline))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !stacked {
-                Spacer(minLength: 0)
-                if let story = page.story {
-                    StoryThumbnail(story: story)
-                }
-            }
+        VStack(alignment: .leading, spacing: 10) {
+            Text(page.title)
+                .displayFont(24, relativeTo: .headline)
+                .lineSpacing(0)
+                .fixedSize(horizontal: false, vertical: true)
+            meta
+                .font(.ui(15, relativeTo: .subheadline))
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 20)
         .opacity(isDone ? 0.6 : 1)
         .accessibilityElement(children: .combine)

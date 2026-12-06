@@ -13,6 +13,10 @@ struct ReaderView: View {
     @State private var sessionStart: Date?
     /// Açık sayfaya giriş zamanı; story sayfasından ayrılırken okuma davranışı sinyaline çevrilir.
     @State private var pageEnteredAt: Date?
+    @State private var narrator = IssueNarrator()
+    /// Okur dinlemeyi açtı: sayfa değişince yeni sayfa da okunur, sayfa bitince sıradakine geçilir.
+    @State private var isListening = false
+    @State private var isShowingListenPaywall = false
 
     private var pages: [IssuePage] { issue.pages }
 
@@ -52,10 +56,23 @@ struct ReaderView: View {
             pageIndex = min(model.progress.progress(for: issue.id).currentPageIndex, pages.count - 1)
             trackPageView()
             beginSession()
+            narrator.onPageFinished = { listenToNextPage() }
         }
         .onDisappear {
             if !isShowingEnd { finishPage(pageIndex) }
             endSession()
+            stopListening()
+        }
+        .onChange(of: isShowingEnd) { _, isShowingEnd in
+            if isShowingEnd { stopListening() }
+        }
+        .sheet(isPresented: $isShowingListenPaywall, onDismiss: {
+            if model.subscription.isPremium { toggleListening() }
+        }) {
+            PaywallView(reason: .listening)
+                .font(.ui(17))
+                .lineSpacing(Theme.lineSpacing)
+                .foregroundStyle(Palette.coffee)
         }
         .onChange(of: scenePhase) { _, phase in
             phase == .active ? beginSession() : endSession()
@@ -65,7 +82,73 @@ struct ReaderView: View {
             model.progress.setPage(newValue, of: pages.count, for: issue.id)
             model.updateWidget()
             trackPageView()
+            if isListening { speakCurrentPage() }
         }
+    }
+
+    // MARK: - Sesli dinleme
+
+    private var listenButton: some View {
+        Button(action: toggleListening) {
+            Image(systemName: listenSymbol)
+                .scaledFont(17, weight: .medium, relativeTo: .title3)
+                .foregroundStyle(isListening ? Palette.rose : Palette.coffee)
+                .frame(width: 44, height: 36)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(listenLabel)
+    }
+
+    private var listenSymbol: String {
+        switch narrator.state {
+        case .speaking: "pause.fill"
+        case .paused: "play.fill"
+        case .idle: "headphones"
+        }
+    }
+
+    private var listenLabel: Text {
+        switch narrator.state {
+        case .speaking: Text("Dinlemeyi duraklat")
+        case .paused: Text("Dinlemeye devam et")
+        case .idle: Text("Sesli dinle")
+        }
+    }
+
+    /// Sesli dinleme Premium'a dahildir; ücretsiz okura üyelik ekranı gösterilir.
+    private func toggleListening() {
+        guard model.subscription.isPremium else {
+            isShowingListenPaywall = true
+            return
+        }
+        switch narrator.state {
+        case .speaking:
+            narrator.pause()
+        case .paused:
+            narrator.resume()
+        case .idle:
+            isListening = true
+            speakCurrentPage()
+        }
+    }
+
+    private func speakCurrentPage() {
+        narrator.speak(NarrationScript(page: pages[pageIndex], fallbackLanguage: model.preferences.readingLanguage))
+    }
+
+    /// Sayfa sonuna kadar dinlendi: sıradaki sayfaya geçilir. Son sayfada dinleme biter; sayı
+    /// kendiliğinden bitirilmez.
+    private func listenToNextPage() {
+        guard isListening, !isShowingEnd, pageIndex < pages.count - 1 else {
+            isListening = false
+            return
+        }
+        pageIndex += 1
+    }
+
+    private func stopListening() {
+        isListening = false
+        narrator.stop()
     }
 
     private var header: some View {
@@ -88,6 +171,7 @@ struct ReaderView: View {
                 }
                 .accessibilityLabel("Today’s Cup’a dön")
                 Spacer()
+                if !isShowingEnd { listenButton }
                 Text(isShowingEnd ? "Sayının sonu" : "\(pageIndex + 1) / \(pages.count)")
                     .font(.ui(15, relativeTo: .subheadline).monospacedDigit())
                     .foregroundStyle(Palette.coffeeSecondary)
@@ -207,12 +291,16 @@ private struct StoryActions: View {
         }
         .accessibilityLabel("Daha az buna benzer")
 
-        if let url = story.sources.first?.url {
-            ShareLink(item: url, subject: Text(story.title), message: Text(story.title)) {
-                ActionLabel(title: String(localized: "Paylaş"), symbol: "square.and.arrow.up", isActive: false)
-            }
-            .accessibilityLabel(String(localized: "Paylaş"))
+        // Paylaşılan şey yazının "Akılda kalsın" kartıdır; yanında uygulamanın bağlantısı gider.
+        ShareLink(
+            item: KeyIdeaShare(story: story),
+            subject: Text(story.title),
+            message: Text(verbatim: "\(story.title)\n\(LegalLinks.appStore.absoluteString)"),
+            preview: SharePreview(story.title, image: Image(systemName: "cup.and.saucer.fill"))
+        ) {
+            ActionLabel(title: String(localized: "Paylaş"), symbol: "square.and.arrow.up", isActive: false)
         }
+        .accessibilityLabel(String(localized: "Paylaş"))
     }
 }
 

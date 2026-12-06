@@ -5,6 +5,7 @@ import WidgetKit
 struct MorningCupWidgetBundle: WidgetBundle {
     var body: some Widget {
         MorningCupWidget()
+        ReadingLiveActivity()
     }
 }
 
@@ -18,7 +19,7 @@ struct MorningCupWidget: Widget {
         }
         .configurationDisplayName("Today’s Cup")
         .description("Günün sayısı ve kaldığın yer.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
     }
 }
 
@@ -93,6 +94,8 @@ struct MorningCupWidgetView: View {
     var body: some View {
         switch family {
         case .accessoryRectangular: AccessoryView(state: entry.state)
+        case .accessoryCircular: CircularView(state: entry.state)
+        case .accessoryInline: InlineView(state: entry.state)
         case .systemMedium: MediumView(entry: entry)
         default: SmallView(entry: entry)
         }
@@ -107,6 +110,14 @@ private struct SmallView: View {
             HStack {
                 Image(systemName: "cup.and.saucer.fill")
                     .foregroundStyle(Palette.rose)
+                if let streak = entry.state.snapshot?.streakDays, streak > 1 {
+                    // Sayı dilden bağımsızdır; alev simgesi seriyi anlatır.
+                    Label("\(streak)", systemImage: "flame.fill")
+                        .labelStyle(.titleAndIcon)
+                        .scaledFont(11, weight: .semibold, relativeTo: .caption2)
+                        .foregroundStyle(Palette.rose)
+                        .accessibilityLabel(Text("Okuma serisi: \(streak)"))
+                }
                 Spacer()
                 Text(entry.date, format: .dateTime.day().month(.abbreviated).locale(AppLocale.current))
                     .scaledFont(11, weight: .medium, relativeTo: .caption2)
@@ -195,7 +206,39 @@ private struct AccessoryView: View {
     }
 }
 
-private extension Entry.State {
+/// Kilit ekranındaki yuvarlak widget: okunan bölümlerin halkası, ortasında fincan.
+private struct CircularView: View {
+    let state: Entry.State
+
+    var body: some View {
+        Gauge(value: state.snapshot?.fractionRead ?? 0) {
+            Image(systemName: state.snapshot?.isCompleted == true ? "checkmark" : "cup.and.saucer.fill")
+        }
+        .gaugeStyle(.accessoryCircularCapacity)
+        .widgetAccentable()
+        .accessibilityLabel(Text("Today’s Cup"))
+        .accessibilityValue(Text(state.headline))
+    }
+}
+
+/// Saatin üstündeki tek satır: fincan ve kalınan yer.
+private struct InlineView: View {
+    let state: Entry.State
+
+    var body: some View {
+        Label(state.inlineText, systemImage: "cup.and.saucer.fill")
+    }
+}
+
+extension Entry.State {
+    /// Tek satıra sığan durum: okuma sürerken kalınan yer, diğer durumlarda başlık.
+    var inlineText: String {
+        switch self {
+        case .inProgress, .ready: detail
+        case .newDay, .delayed, .completed: headline
+        }
+    }
+
     var snapshot: WidgetSnapshot? {
         switch self {
         case .ready(let snapshot), .inProgress(let snapshot), .completed(let snapshot): snapshot

@@ -18,7 +18,23 @@ struct ProfileView: View {
                     .displayFont(42, relativeTo: .largeTitle)
                     .padding(.top, 24)
 
-                readerCard
+                VStack(alignment: .leading, spacing: 10) {
+                    readerCard
+
+                    NavigationLink {
+                        ArchiveView()
+                    } label: {
+                        ProfileRow(title: String(localized: "Geçmiş sayılar"), detail: String(localized: "Son 30 günün sayıları"))
+                    }
+                    .buttonStyle(.pressable)
+
+                    NavigationLink {
+                        WeeklyRecapView()
+                    } label: {
+                        ProfileRow(title: String(localized: "Haftalık özet"), detail: String(localized: "Okudukların, konuların ve serin"))
+                    }
+                    .buttonStyle(.pressable)
+                }
 
                 if !model.suggestedInterests.isEmpty {
                     suggestions

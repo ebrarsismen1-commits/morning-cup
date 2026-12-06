@@ -80,3 +80,29 @@ struct WidgetSnapshotTests {
         #expect(model.isContinueReadingRequested)
     }
 }
+
+/// Canlı Etkinlik yalnızca yarım kalan sayıda gösterilir.
+struct ReadingActivityStateTests {
+    private func snapshot(started: Bool, completed: Bool = false, status: WidgetSnapshot.Status = .ready, page: Int = 2) -> WidgetSnapshot {
+        WidgetSnapshot(
+            dayKey: "2026-12-05", status: status, estimatedMinutes: 8, pageCount: 7, currentPage: page,
+            isStarted: started, isCompleted: completed, nextKicker: "Merak", nextTitle: "Balın sırrı"
+        )
+    }
+
+    @Test func onlyAnIssueInProgressHasAnActivity() {
+        #expect(ReadingActivityAttributes.ContentState(snapshot: snapshot(started: false)) == nil)
+        #expect(ReadingActivityAttributes.ContentState(snapshot: snapshot(started: true, completed: true)) == nil)
+        #expect(ReadingActivityAttributes.ContentState(snapshot: WidgetSnapshot(dayKey: "2026-12-05", status: .delayed)) == nil)
+
+        let state = ReadingActivityAttributes.ContentState(snapshot: snapshot(started: true))
+        #expect(state?.positionText == "3/7")
+        #expect(state?.nextTitle == "Balın sırrı")
+        #expect(state.map { abs($0.fractionRead - 2.0 / 7.0) < 0.0001 } == true)
+    }
+
+    @Test func positionNeverRunsPastTheLastPage() {
+        let state = ReadingActivityAttributes.ContentState(snapshot: snapshot(started: true, page: 7))
+        #expect(state?.positionText == "7/7")
+    }
+}

@@ -45,8 +45,20 @@ struct OnboardingFlow: View {
                         )
                     case .preview:
                         FirstIssuePreviewView {
+                            if model.shouldOfferTrialAfterOnboarding {
+                                path.append(.trialOffer)
+                            } else {
+                                model.completeOnboarding()
+                            }
+                        }
+                    case .trialOffer:
+                        // Atlanabilir deneme teklifi: denemeyi başlatan da "ücretsiz planla devam" diyen de
+                        // Bugün ekranına geçer. Gösterildiği an kaydedilir; bir daha sunulmaz.
+                        PaywallView(reason: .onboarding) {
                             model.completeOnboarding()
                         }
+                        .toolbar(.hidden, for: .navigationBar)
+                        .onAppear { model.preferences.hasSeenTrialOffer = true }
                     }
                 }
         }
@@ -68,4 +80,5 @@ enum OnboardingStep: Hashable {
     case newsAppetite
     case surprise
     case preview
+    case trialOffer
 }

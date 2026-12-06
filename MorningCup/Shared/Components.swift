@@ -382,32 +382,6 @@ extension IssuePage {
     }
 }
 
-/// Listelerde story kapağının kare kesiti. Büyük erişilebilirlik metin boyutlarında satır metne yer
-/// açmak için dikey dizilir; kapak o zaman metnin üstünde, tam genişlikte ince bir şerit olur.
-struct StoryThumbnail: View {
-    let story: Story
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            StoryCover(story: story, height: 96, cornerRadius: 12)
-        } else {
-            StoryCover(story: story, height: 76, cornerRadius: 12)
-                .frame(width: 76)
-        }
-    }
-}
-
-extension DynamicTypeSize {
-    /// Kapaklı liste satırı: normalde metin solda, kapak sağda; erişilebilirlik boyutlarında kapak üstte.
-    var storyRowLayout: AnyLayout {
-        isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-    }
-}
-
 // MARK: - Yerleşim
 
 /// Chip'leri satıra sığdığı kadar dizen basit akış yerleşimi.

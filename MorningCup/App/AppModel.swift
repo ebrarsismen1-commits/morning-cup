@@ -24,6 +24,7 @@ final class AppModel {
     let preferences: PreferencesStore
     let progress: ReadingProgressStore
     let saved: SavedStore
+    let highlights: HighlightStore
     let feedback: FeedbackStore
     let dailyIssues: DailyIssueStore
     let interestSignals: InterestSignalStore
@@ -63,6 +64,7 @@ final class AppModel {
         preferences: PreferencesStore = PreferencesStore(),
         progress: ReadingProgressStore = ReadingProgressStore(),
         saved: SavedStore = SavedStore(),
+        highlights: HighlightStore = HighlightStore(),
         feedback: FeedbackStore = FeedbackStore(),
         dailyIssues: DailyIssueStore = DailyIssueStore(),
         interestSignals: InterestSignalStore = InterestSignalStore(),
@@ -80,6 +82,7 @@ final class AppModel {
         self.preferences = preferences
         self.progress = progress
         self.saved = saved
+        self.highlights = highlights
         self.feedback = feedback
         self.dailyIssues = dailyIssues
         self.interestSignals = interestSignals
@@ -204,6 +207,39 @@ final class AppModel {
         return nil
     }
 
+    /// Bu haftanın özeti: bitirilen sayılar, okunan yazılar, öne çıkan konular.
+    var weeklyRecap: WeeklyRecap {
+        WeeklyRecap(progress: progress.allEntries, signals: interestSignals.signals, streak: readingStreak, now: now())
+    }
+
+    /// Pazar günü, okunacak bir özet varsa Bugün ekranı özeti öne çıkarır.
+    var isWeeklyRecapFeatured: Bool {
+        IssueAccessStore.weekCalendar.component(.weekday, from: now()) == 1 && !weeklyRecap.isEmpty
+    }
+
+    // MARK: - Geçmiş sayılar
+
+    /// Bugünden önceki sayıların kayıtları, en yenisi başta (en çok `DailyIssueStore.retainedDays` gün).
+    var pastIssueRecords: [IssueRecord] {
+        let today = IssueDay(now()).key
+        return dailyIssues.allRecords.values
+            .filter { $0.dayKey < today }
+            .sorted { $0.dayKey > $1.dayKey }
+    }
+
+    /// Arşivden bir sayıyı okumaya açar (Premium). Ücretsiz hak harcanmaz; sayı açılamazsa `nil`.
+    func openPastIssue(_ record: IssueRecord) async -> Issue? {
+        let service = IssueService(poolProvider: poolProvider, store: dailyIssues)
+        guard let issue = try? await service.pastIssue(for: record) else { return nil }
+        progress.start(issue.id)
+        return issue
+    }
+
+    /// Onboarding'in sonunda deneme teklifi sunulsun mu: Premium olmayan okura, cihazda bir kez.
+    var shouldOfferTrialAfterOnboarding: Bool {
+        !subscription.isPremium && !preferences.hasSeenTrialOffer
+    }
+
     /// Onboarding'in son adımı: cevaplar ölçüme yazılır, Bugün ekranı açılır.
     func completeOnboarding() {
         guard !preferences.hasCompletedOnboarding else { return }
@@ -212,10 +248,21 @@ final class AppModel {
         preferences.hasCompletedOnboarding = true
     }
 
+    /// Art arda okunan gün sayısı; Bugün ekranında ve widget'ta gösterilir.
+    var readingStreak: ReadingStreak {
+        progress.streak(on: now())
+    }
+
     /// Widget'taki özeti sayının ve okuma ilerlemesinin son haline getirir.
     func updateWidget() {
         let progress = issue.map { self.progress.progress(for: $0.id) } ?? IssueProgress()
-        guard let snapshot = WidgetSnapshot(state: issueState, progress: progress, day: loadedDay ?? IssueDay(now())) else { return }
+        let snapshot = WidgetSnapshot(
+            state: issueState,
+            progress: progress,
+            day: loadedDay ?? IssueDay(now()),
+            streakDays: readingStreak.days
+        )
+        guard let snapshot else { return }
         widget.publish(snapshot)
     }
 
@@ -313,6 +360,9 @@ final class AppModel {
         if let updatedAt = saved.updatedAt {
             document.saved = .init(value: saved.items, updatedAt: updatedAt)
         }
+        if let updatedAt = highlights.updatedAt {
+            document.highlights = .init(value: highlights.items, updatedAt: updatedAt)
+        }
         if let updatedAt = feedback.updatedAt {
             document.feedback = .init(value: feedback.entriesByStory, updatedAt: updatedAt)
         }
@@ -331,6 +381,7 @@ final class AppModel {
             self.preferences.applySynced(preferences)
         }
         if let saved = document.saved { self.saved.applySynced(saved.value, updatedAt: saved.updatedAt) }
+        if let highlights = document.highlights { self.highlights.applySynced(highlights.value, updatedAt: highlights.updatedAt) }
         if let feedback = document.feedback { self.feedback.applySynced(feedback.value, updatedAt: feedback.updatedAt) }
         progress.replaceAll(document.progress)
         dailyIssues.replaceAll(records: document.issues, readStoryIDs: Set(document.readStoryIDs))
@@ -346,6 +397,7 @@ final class AppModel {
     private func resetLocalData() {
         preferences.reset()
         saved.reset()
+        highlights.reset()
         feedback.clear()
         progress.replaceAll([:])
         dailyIssues.replaceAll(records: [:], readStoryIDs: [])
@@ -470,6 +522,23 @@ final class AppModel {
 
     func recordDeepDive(_ story: Story) {
         interestSignals.record(.deepDive, for: story)
+    }
+
+    // MARK: - Keşfet
+
+    /// Keşfet ekranı için günün havuzu, okurun okuma dilinde.
+    func exploreCatalog() async throws -> ExploreCatalog {
+        let language = preferences.readingLanguage
+        let pool = try await poolProvider.pool(for: IssueDay(now()), language: language)
+        return ExploreCatalog(pool: pool, language: language)
+    }
+
+    /// Keşfet'te açılan yazıdan çıkılırken: sonuna kadar okunduysa okundu sayılır ve ilgi sinyali olur.
+    /// Kısa bakışlar olumsuz sinyal sayılmaz; okur yalnızca göz atıyor olabilir.
+    func finishExploring(_ story: Story, seconds: TimeInterval) {
+        guard seconds >= max(20, Double(story.readingSeconds) * 0.6) else { return }
+        interestSignals.record(.readThrough, for: story)
+        dailyIssues.markRead(story.id)
     }
 
     // MARK: - Ücretsiz haklar

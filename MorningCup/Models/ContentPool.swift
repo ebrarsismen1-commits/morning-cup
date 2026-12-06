@@ -55,6 +55,15 @@ struct IssueDay: Hashable, Codable, Comparable, CustomStringConvertible {
         self.date = calendar.startOfDay(for: date)
     }
 
+    /// Gün anahtarından ("2026-10-13") günü kurar; anahtar bozuksa `nil`.
+    init?(key: String, calendar: Calendar = .current) {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return nil }
+        self.init(date, calendar: calendar)
+        guard self.key == key else { return nil }
+    }
+
     var description: String { key }
 
     static func < (lhs: IssueDay, rhs: IssueDay) -> Bool { lhs.key < rhs.key }

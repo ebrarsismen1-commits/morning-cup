@@ -100,6 +100,41 @@ struct Story: Codable, Identifiable, Hashable {
 
     /// Yazı türünün etiketi, yazıyla aynı dilde.
     var kindLabel: String { kind.label(in: language) }
+
+    /// Editörün yazdığı isteğe bağlı sınav sorusu (`stories.quiz`). Yoksa sayı sonundaki mini sınav
+    /// soruyu "Akılda kalsın" cümlelerinden üretir.
+    var quiz: StoryQuiz? = nil
+}
+
+/// Bir yazının çoktan seçmeli sorusu. Eksik alanlar çözmeyi bozmaz (bütün havuz tek yanıtta gelir);
+/// kullanılmadan önce `isValid` ile denetlenir.
+struct StoryQuiz: Codable, Hashable {
+    var question: String
+    var options: [String]
+    var answerIndex: Int
+
+    init(question: String, options: [String], answerIndex: Int) {
+        self.question = question
+        self.options = options
+        self.answerIndex = answerIndex
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try? decoder.container(keyedBy: CodingKeys.self)
+        question = (try? container?.decode(String.self, forKey: .question)) ?? ""
+        options = (try? container?.decode([String].self, forKey: .options)) ?? []
+        answerIndex = (try? container?.decode(Int.self, forKey: .answerIndex)) ?? -1
+    }
+
+    /// Soru dolu, 2–4 farklı ve dolu seçenek var, doğru cevap bunlardan biri.
+    var isValid: Bool {
+        let trimmed = options.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        return !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && (2...4).contains(trimmed.count)
+            && !trimmed.contains(where: \.isEmpty)
+            && Set(trimmed).count == trimmed.count
+            && options.indices.contains(answerIndex)
+    }
 }
 
 /// 3–5 dakikalık isteğe bağlı derin okuma. Ana okuma süresine dahil değildir.

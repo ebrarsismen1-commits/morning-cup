@@ -306,6 +306,12 @@ function checkStory(r) {
   const image = (r.image_url || "").trim();
   if (image && !/^https:\/\/\S+$/.test(image)) out.push(["bad", `Görsel bağlantısı https ile başlamalı: ${image}`]);
   if (r.show_until && r.publish_on && r.show_until < r.publish_on) out.push(["bad", "Son gösterim günü yayın tarihinden önce olamaz"]);
+  if (r.quiz) {
+    const options = (r.quiz.options || []).map((o) => (o || "").trim());
+    if (!(r.quiz.question || "").trim()) out.push(["bad", "Sınav sorusu boş; seçenekleri de sil ya da soruyu yaz"]);
+    if (options.length < 2 || options.some((o) => !o)) out.push(["bad", "Sınav sorusunda doğru cevap ve en az bir yanlış seçenek dolu olmalı"]);
+    if (new Set(options).size !== options.length) out.push(["bad", "Sınav seçenekleri birbirinden farklı olmalı"]);
+  }
   return out;
 }
 
@@ -736,6 +742,7 @@ function renderEditor() {
       ...field("Akılda kalsın", "key_idea", { multiline: true, max: MAX_KEY_IDEA, rows: 2, hint: "Ana fikri sade tek bir cümleyle söyle; zorlama özlü söz olmasın." }),
       ...tagPicker(),
       ...imageField(),
+      ...quizField(),
       ...sourcesEditor(),
       ...dateFields({ withUntil: true }),
     ];
@@ -768,11 +775,37 @@ function renderEditor() {
   renderFindings();
 }
 
+// İsteğe bağlı sınav sorusu (`stories.quiz`). İlk kutu doğru cevaptır; uygulama seçenekleri karıştırır.
+// Hepsi boşsa alan null kalır ve uygulama soruyu "Akılda kalsın" cümlelerinden üretir.
+function quizField() {
+  const d = state.draft;
+  const quiz = d.quiz || {};
+  const values = [quiz.question || "", ...[0, 1, 2].map((i) => {
+    const options = quiz.options || [];
+    // Doğru cevap her zaman ilk kutuda gösterilir.
+    const ordered = options.length ? [options[quiz.answerIndex ?? 0], ...options.filter((_, j) => j !== (quiz.answerIndex ?? 0))] : [];
+    return ordered[i] || "";
+  })];
+  const placeholders = ["Soru (boş bırakılabilir)", "Doğru cevap", "Yanlış seçenek", "Yanlış seçenek (isteğe bağlı)"];
+  const inputs = values.map((value, i) => {
+    const input = el("input", { type: "text", placeholder: placeholders[i], style: i ? "margin-top:6px" : "" });
+    input.value = value;
+    input.addEventListener("input", () => {
+      const [question, ...options] = inputs.map((x) => x.value.trim());
+      const filled = options.filter(Boolean);
+      d.quiz = question || filled.length ? { question, options: options[0] ? filled : ["", ...filled], answerIndex: 0 } : null;
+      changed();
+    });
+    return input;
+  });
+  return [el("label", {}, "Sınav sorusu", el("div", { class: "hint" }, "İsteğe bağlı. Sayı sonundaki mini sınavda sorulur; cevabı yazının içinde olmalı. Boşsa soru ana fikirlerden üretilir.")), ...inputs];
+}
+
 // ---------------------------------------------------------------------------
 // Kaydetme
 // ---------------------------------------------------------------------------
 const EDITABLE = {
-  stories: ["title", "kind", "what_happened", "context", "why_it_matters", "key_idea", "sources", "tags", "reading_seconds", "is_evergreen", "publish_on", "show_until", "image_url"],
+  stories: ["title", "kind", "what_happened", "context", "why_it_matters", "key_idea", "sources", "tags", "reading_seconds", "is_evergreen", "publish_on", "show_until", "image_url", "quiz"],
   til: ["title", "body", "source", "reading_seconds", "is_evergreen", "publish_on"],
   questions: ["prompt", "detail", "reading_seconds"],
 };

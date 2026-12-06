@@ -35,11 +35,11 @@ struct StoryPageView: View {
                 }
             }
 
-            StorySection(heading: String(localized: "Ne oldu?"), text: story.whatHappened)
+            StorySection(heading: String(localized: "Ne oldu?"), text: story.whatHappened, story: story)
                 .entrance(2)
-            StorySection(heading: String(localized: "Bağlam"), text: story.context)
+            StorySection(heading: String(localized: "Bağlam"), text: story.context, story: story)
                 .entrance(3)
-            StorySection(heading: String(localized: "Neden önemli?"), text: story.whyItMatters)
+            StorySection(heading: String(localized: "Neden önemli?"), text: story.whyItMatters, story: story)
                 .entrance(4)
 
             VStack(alignment: .leading, spacing: 14) {
@@ -124,19 +124,53 @@ private struct GoDeeperCard: View {
     }
 }
 
+/// Yazının bir bölümü. Cümlelere dokunulabilir: dokunulan cümle vurgulanabilir ve not eklenebilir;
+/// vurgulanan cümleler renkli zeminle gösterilir.
 private struct StorySection: View {
     let heading: String
     let text: String
+    let story: Story
+
+    @Environment(AppModel.self) private var model
+    @State private var target: HighlightSheet.Target?
+
+    private static let linkScheme = "morningcup-highlight"
 
     var body: some View {
+        let pieces = Highlight.sentencePieces(in: text)
         VStack(alignment: .leading, spacing: 12) {
             SectionHeading(heading)
-            Text(text)
+            Text(attributed(pieces))
                 .font(.ui(17, relativeTo: .body))
                 .foregroundStyle(Palette.coffee)
+                // Cümleler bağlantı olarak işaretlenir; bağlantı rengi metinle aynı kalsın.
+                .tint(Palette.coffee)
                 .lineSpacing(8)
                 .fixedSize(horizontal: false, vertical: true)
+                .environment(\.openURL, OpenURLAction { url in
+                    guard url.scheme == Self.linkScheme,
+                          let index = Int(url.lastPathComponent), pieces.indices.contains(index) else { return .systemAction }
+                    target = HighlightSheet.Target(storyID: story.id, storyTitle: story.title, language: story.language, sentence: pieces[index])
+                    return .handled
+                })
         }
+        .sheet(item: $target) { target in
+            HighlightSheet(target: target)
+        }
+    }
+
+    private func attributed(_ pieces: [String]) -> AttributedString {
+        let highlighted = model.highlights.texts(in: story.id)
+        var result = AttributedString()
+        for (index, piece) in pieces.enumerated() {
+            var part = AttributedString(piece)
+            part.link = URL(string: "\(Self.linkScheme):///\(index)")
+            if highlighted.contains(Highlight.normalized(piece)) {
+                part.backgroundColor = Palette.powder
+            }
+            result += part
+        }
+        return result
     }
 }
 

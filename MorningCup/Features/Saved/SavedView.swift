@@ -4,9 +4,18 @@ struct SavedView: View {
     /// Boş durumdan bugünün sayısına geçiş.
     var onGoToToday: () -> Void = {}
 
-    @Environment(AppModel.self) private var model
-    @State private var kind: SavedItem.Kind = .story
+    /// Raflar: kaydedilen story'ler, derin okumalar ve vurgulanan cümleler.
+    private enum Shelf: Hashable {
+        case story
+        case deepDive
+        case highlights
+    }
 
+    @Environment(AppModel.self) private var model
+    @State private var shelf: Shelf = .story
+    @State private var editedHighlight: HighlightSheet.Target?
+
+    private var kind: SavedItem.Kind { shelf == .deepDive ? .deepDive : .story }
     private var items: [SavedItem] { model.saved.items(of: kind) }
 
     var body: some View {
@@ -16,14 +25,17 @@ struct SavedView: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 24)
 
-            Picker("Tür", selection: $kind) {
-                Text("Story’ler").tag(SavedItem.Kind.story)
-                Text("Derin okumalar").tag(SavedItem.Kind.deepDive)
+            Picker("Tür", selection: $shelf) {
+                Text("Story’ler").tag(Shelf.story)
+                Text("Derin okumalar").tag(Shelf.deepDive)
+                Text("Vurgular").tag(Shelf.highlights)
             }
             .pickerStyle(.segmented)
             .padding(.horizontal, 24)
 
-            if items.isEmpty {
+            if shelf == .highlights {
+                highlights
+            } else if items.isEmpty {
                 SavedEmptyState(kind: kind, onGoToToday: onGoToToday)
             } else {
                 List {
@@ -51,6 +63,87 @@ struct SavedView: View {
         .navigationDestination(for: SavedItem.self) { item in
             SavedDetailView(item: item)
         }
+        .sheet(item: $editedHighlight) { target in
+            HighlightSheet(target: target)
+        }
+    }
+
+    @ViewBuilder
+    private var highlights: some View {
+        let all = model.highlights.newestFirst
+        if all.isEmpty {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Henüz vurguladığın bir cümle yok.")
+                    .displayFont(30, relativeTo: .title2)
+                    .lineSpacing(0)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Okurken bir cümleye dokun; vurgulayıp yanına not ekleyebilirsin.")
+                    .font(.ui(17, relativeTo: .body))
+                    .foregroundStyle(Palette.coffee)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 24)
+                Button("Bugünün sayısına git", action: onGoToToday)
+                    .buttonStyle(.pill)
+                    .padding(.bottom, 16)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            List {
+                ForEach(all) { highlight in
+                    Button {
+                        editedHighlight = HighlightSheet.Target(highlight)
+                    } label: {
+                        HighlightRow(highlight: highlight)
+                    }
+                    .buttonStyle(.pressable)
+                    .listRowBackground(Palette.cream)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 0, trailing: 24))
+                }
+                .onDelete { offsets in
+                    for highlight in offsets.map({ all[$0] }) {
+                        model.highlights.remove(highlight.id)
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+        }
+    }
+}
+
+/// Vurgulanan cümle, varsa notu ve hangi yazıdan olduğu.
+private struct HighlightRow: View {
+    let highlight: Highlight
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(highlight.text)
+                .displayItalicFont(20, relativeTo: .headline)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            if let note = highlight.note {
+                Label(note, systemImage: "pencil")
+                    .font(.ui(15, relativeTo: .subheadline))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(highlight.storyTitle + " · " + highlight.createdAt.formatted(.relative(presentation: .named).locale(AppLocale.current)))
+                .font(.ui(15, relativeTo: .subheadline))
+                .foregroundStyle(Palette.coffeeSecondary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Palette.coffee)
+        .padding(.leading, 14)
+        .overlay(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 2).fill(Palette.rose).frame(width: 3)
+        }
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 
@@ -64,9 +157,6 @@ private struct SavedRow: View {
         let stacked = dynamicTypeSize.isAccessibilitySize
         HStack(alignment: stacked ? .top : .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 10) {
-                if stacked {
-                    StoryThumbnail(story: item.story)
-                }
                 Text(item.kind == .deepDive ? item.story.deepDive?.title ?? item.story.title : item.story.title)
                     .displayFont(24, relativeTo: .headline)
                     .lineSpacing(0)
@@ -79,9 +169,6 @@ private struct SavedRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            if !stacked {
-                StoryThumbnail(story: item.story)
-            }
             Button(action: onRemove) {
                 Image(systemName: "bookmark.fill")
                     .scaledFont(17, relativeTo: .body)
