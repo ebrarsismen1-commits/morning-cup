@@ -157,9 +157,6 @@ private struct SavedRow: View {
         let stacked = dynamicTypeSize.isAccessibilitySize
         HStack(alignment: stacked ? .top : .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 10) {
-                if stacked {
-                    StoryThumbnail(story: item.story)
-                }
                 Text(item.kind == .deepDive ? item.story.deepDive?.title ?? item.story.title : item.story.title)
                     .displayFont(24, relativeTo: .headline)
                     .lineSpacing(0)
@@ -172,9 +169,6 @@ private struct SavedRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            if !stacked {
-                StoryThumbnail(story: item.story)
-            }
             Button(action: onRemove) {
                 Image(systemName: "bookmark.fill")
                     .scaledFont(17, relativeTo: .body)

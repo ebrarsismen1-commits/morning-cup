@@ -176,29 +176,18 @@ private struct ExploreStoryRow: View {
     let isRead: Bool
     let isLocked: Bool
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        let stacked = dynamicTypeSize.isAccessibilitySize
-        dynamicTypeSize.storyRowLayout {
-            if stacked {
-                StoryThumbnail(story: story)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                Text(story.title)
-                    .displayFont(24, relativeTo: .headline)
-                    .lineSpacing(0)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                meta
-                    .font(.ui(15, relativeTo: .subheadline))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !stacked {
-                Spacer(minLength: 0)
-                StoryThumbnail(story: story)
-            }
+        VStack(alignment: .leading, spacing: 10) {
+            Text(story.title)
+                .displayFont(24, relativeTo: .headline)
+                .lineSpacing(0)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            meta
+                .font(.ui(15, relativeTo: .subheadline))
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(Palette.coffee)
         .padding(.vertical, 18)
         .contentShape(Rectangle())

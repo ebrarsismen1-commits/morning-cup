@@ -243,35 +243,22 @@ private struct StreakBadge: View {
     }
 }
 
-/// Sayının içindekiler satırı: başlık, altında tür ve süre, yanında story görseli. Okunanlar onayla işaretlenir.
+/// Sayının içindekiler satırı: başlık, altında tür ve süre. Okunanlar onayla işaretlenir.
 private struct ContentRow: View {
     let page: IssuePage
     let isDone: Bool
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        let stacked = dynamicTypeSize.isAccessibilitySize
-        dynamicTypeSize.storyRowLayout {
-            if stacked, let story = page.story {
-                StoryThumbnail(story: story)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                Text(page.title)
-                    .displayFont(24, relativeTo: .headline)
-                    .lineSpacing(0)
-                    .fixedSize(horizontal: false, vertical: true)
-                meta
-                    .font(.ui(15, relativeTo: .subheadline))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !stacked {
-                Spacer(minLength: 0)
-                if let story = page.story {
-                    StoryThumbnail(story: story)
-                }
-            }
+        VStack(alignment: .leading, spacing: 10) {
+            Text(page.title)
+                .displayFont(24, relativeTo: .headline)
+                .lineSpacing(0)
+                .fixedSize(horizontal: false, vertical: true)
+            meta
+                .font(.ui(15, relativeTo: .subheadline))
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 20)
         .opacity(isDone ? 0.6 : 1)
         .accessibilityElement(children: .combine)
