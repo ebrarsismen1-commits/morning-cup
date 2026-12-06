@@ -96,6 +96,7 @@ struct EndOfIssueView: View {
             Text("Bugün yeni bir şey öğrendin mi?")
                 .displayFont(26, relativeTo: .title3)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             if let learned {
                 Text(learned ? "Harika, bunu duymak güzel." : "Teşekkürler, yarın daha iyisini hedefliyoruz.")
                     .font(.ui(15, relativeTo: .subheadline))
