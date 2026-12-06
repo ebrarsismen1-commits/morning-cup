@@ -1,7 +1,26 @@
 # Morning Cup — Eksikler ve içerik hacmi
-23 Ekim 2026, güncelleme 8 Kasım 2026 · `docs/mvp-scope.md` §6 "Yayına hazır olma ölçütleri"ne göre
+23 Ekim 2026, güncelleme 3 Aralık 2026 · `docs/mvp-scope.md` §6 "Yayına hazır olma ölçütleri"ne göre
 
 App Store'a gönderim adımları ve App Store Connect metinleri: `docs/app-store-submission.md`.
+
+## 0. Yayın sonrası eksikler (3 Aralık 2026)
+
+Uygulama App Store'da. Aşağıdakiler canlı veritabanı ve depo kontrol edilerek çıkarıldı; ilk güncellemede ele alınacaklar.
+
+**Kod (Ebrar)**
+
+- [ ] **Editör paneli 1000 satırda kesiliyor.** `tools/editor/index.html` listede `.limit(1000)` kullanıyor; "İçerik durumu" sekmesindeki onaylı story sorgusunda sınır yok, Supabase'in varsayılan üst sınırı da 1000. Canlıda şu an 1180 story satırı var (bütün diller ve durumlar) ve günde ~20 taslak ekleniyor; tek bir dil ve durumun 1000'i geçmesi birkaç haftalık iş. Liste ve kapsam sayıları sessizce eksik çıkar. Sayfalama (`.range()`) ya da sayım için `count: "exact"` gerekiyor.
+- [ ] **Diğer dillerde içerik ince.** 10 dilin hepsi okura açık (`open_content_languages`), ama dil başına ~7 "sana göre", ~7 merak, ~5 kültür yazısı var. Okunan yazı dışlanmıyor, yalnızca geriye itiliyor (`alreadyRead`), bu yüzden Premium okur bu dillerde bir haftadan sonra aynı yazıları tekrar görür. Karar: içerik hacmi yetişene kadar bazı diller kapatılsın mı, yoksa dil başına günlük üretim mi başlasın?
+- [ ] **Veritabanı testleri hiç otomatik koşmuyor.** `supabase test db` Docker gerektirdiği için PR'larda koşmadı; PR #20'deki `public.is_editor()` hatası ancak canlıya yüklemeden önce elle okunarak bulundu. Depoda CI yok (`.github/workflows` yok). PR'larda `supabase test db` (ve mümkünse `xcodebuild test`) koşan bir GitHub Actions iş akışı eklenmeli.
+- [ ] **Yayın gecikmesi uyarısı elle.** `scripts/check_readiness.py --language all` her gün koşmalı ama zamanlanmış değil. GitHub Actions'ta günlük bir zamanlanmış iş (gizli anahtar repo secret'ı olarak) eksik gün varsa haber verebilir.
+- [ ] **Hesap silme gerçek Apple hesabıyla denenmeli.** `delete-account` fonksiyonu canlıda (sürüm 2) ve Apple anahtarları Supabase secret'larında kurulu; uçtan uca bir silme (belirteç iptali dahil) TestFlight'ta denenip sonuç buraya yazılmalı.
+- [ ] Açık PR'lar: #25 (onboarding metni) ve #26 (story kapakları ve Dynamic Type) inceleme bekliyor.
+
+**Operasyon (Sena)**
+
+- [ ] `20261203120000_story_show_until.sql` (PR #27) canlıya uygulanmadı. Uygulanmadan editör panelinde "Son gösterim günü" kaydedilemez ve `show_until` içeren taslaklar içe aktarılamaz. `supabase db push` ile yüklenecek.
+- [x] Günlük taslak üretimi: her gün 18 etiketin her birinden bir yazı, 1 Today I Learned ve 1 soru (Claude zamanlanmış görevi, `scripts/drafts/<gün>-tr.json`). Editör panelinde "Taslak içe aktar" ile eklenip onaylanır.
+- [ ] Önemli gelişme havuzu ince: 18 onaylı, tarihli olanlar 10 Aralık'ta bitiyor. Günlük taslaklardaki 4 gelişme yazısı her gün onaylanmalı.
 
 ## 1. Eksikler listesi
 
@@ -9,8 +28,8 @@ App Store'a gönderim adımları ve App Store Connect metinleri: `docs/app-store
 
 | Eksik | Kapsam | Not |
 |---|---|---|
-| Apple ile girişi açmak | Faz 3 | Kod hazır. Apple Developer'da App ID'ye "Sign in with Apple" eklenmeli; Supabase'te Apple sağlayıcısı açılıp Bundle ID (`com.ebrarsismen.MorningCup`) "Client IDs"e yazılmalı. |
-| Hesap silinirken Apple belirtecinin iptali | Kod hazır; kurulum gerekli | App Store kuralı 5.1.1(v). Silmeden önce okur Apple ile yeniden doğrulanır; `supabase/functions/delete-account` kodu Apple'da belirtece çevirip iptal eder, sonra hesabı siler (iptal olmazsa hesap silinmez). Kurulum: Apple Developer'da "Sign in with Apple" yetkili bir anahtar (.p8) oluştur; `supabase secrets set APPLE_TEAM_ID=… APPLE_KEY_ID=… APPLE_BUNDLE_ID=com.ebrarsismen.MorningCup APPLE_PRIVATE_KEY="$(cat AuthKey_XXXX.p8)"`; `supabase functions deploy delete-account`. Gerçek bir Apple hesabıyla denenmedi. |
+| Apple ile girişi açmak | Yapıldı | Uygulama yayında. Apple Developer'da App ID'ye "Sign in with Apple" eklenmeli; Supabase'te Apple sağlayıcısı açılıp Bundle ID (`com.ebrarsismen.MorningCup`) "Client IDs"e yazılmalı. |
+| Hesap silinirken Apple belirtecinin iptali | Kuruldu; uçtan uca denenmeli | App Store kuralı 5.1.1(v). Silmeden önce okur Apple ile yeniden doğrulanır; `supabase/functions/delete-account` kodu Apple'da belirtece çevirip iptal eder, sonra hesabı siler (iptal olmazsa hesap silinmez). Kurulum: Apple Developer'da "Sign in with Apple" yetkili bir anahtar (.p8) oluştur; `supabase secrets set APPLE_TEAM_ID=… APPLE_KEY_ID=… APPLE_BUNDLE_ID=com.ebrarsismen.MorningCup APPLE_PRIVATE_KEY="$(cat AuthKey_XXXX.p8)"`; `supabase functions deploy delete-account`. Gerçek bir Apple hesabıyla denenmedi. |
 | Girişsiz okurun verisi | Bilinçli sınır | Giriş yapmayan okurun tercihleri, kayıtları ve ücretsiz kotası yalnızca cihazda; giriş yapınca hesaba taşınır. |
 | Paywall'da Kullanım Koşulları ve Gizlilik Politikası bağlantıları | Yapıldı | Sayfalar github.com/morningcupapp/morningcupapp.github.io'ta, adresler `LegalLinks`'te. App Store Connect'e de gizlilik adresi girilmeli. |
 | Gizlilik bildirimi (`PrivacyInfo.xcprivacy`) | Yapıldı | Uygulama ve widget için. App Store Connect'teki "App Privacy" cevapları bununla aynı olmalı: kullanıcı kimliği, ürün etkileşimi, satın alma geçmişi; izleme yok. |
@@ -31,7 +50,7 @@ App Store'a gönderim adımları ve App Store Connect metinleri: `docs/app-store
 |---|---|
 | Editör paneli | Yapıldı: `scripts/editor.sh` (`tools/editor/index.html`) bu bilgisayarda açar; internete konmaz. Editör hesabıyla giriş; taslak, onay, düzeltme, geri çekme ve içerik durumu. Derin okuma panelden düzenlenmiyor. |
 | Yayın gecikmesi uyarısı | Yapıldı: Editör Masası açılışta önümüzdeki 7 günde boş kalacak yerleri gösterir; `scripts/check_readiness.py` aynı kontrolü yapar (eksik varsa çıkış kodu 1), zamanlanmış bir göreve bağlanması gerekir. Gerçekleşen gecikmeler `analytics.daily_delays`'te. |
-| 10 dil desteği | Arayüz yapıldı; içerik ve yayın adımları açık | Arayüz 10 dilde (String Catalog, Arapça sağdan sola denendi). Yayından önce: (1) `supabase/migrations/20261123120000_content_language.sql` canlıya uygulanmalı; uygulanmadan bu sürüm havuzu alamaz (`p_language` tanınmaz). (2) Her dil için en az bir haftalık onaylı içerik; yoksa o dilde okur "sayı gecikti" ekranını görür (`check_readiness.py --language all`). (3) App Store Connect'te her dil için ad, alt başlık, açıklama, anahtar kelimeler, ekran görüntüleri ve abonelik görünen adları. (4) Çeviriler ana dili konuşan biri tarafından gözden geçirilmeli. `supabase test db` Docker olmadığı için koşmadı. |
+| 10 dil desteği | Yayında; içerik ince (bkz. §0) | Arayüz 10 dilde (String Catalog, Arapça sağdan sola denendi). Yayından önce: (1) `supabase/migrations/20261123120000_content_language.sql` canlıya uygulanmalı; uygulanmadan bu sürüm havuzu alamaz (`p_language` tanınmaz). (2) Her dil için en az bir haftalık onaylı içerik; yoksa o dilde okur "sayı gecikti" ekranını görür (`check_readiness.py --language all`). (3) App Store Connect'te her dil için ad, alt başlık, açıklama, anahtar kelimeler, ekran görüntüleri ve abonelik görünen adları. (4) Çeviriler ana dili konuşan biri tarafından gözden geçirilmeli. `supabase test db` Docker olmadığı için koşmadı. |
 | Konsept dokümanındaki font | Doküman Instrument Serif diyor; uygulama New York kullanıyor. |
 
 **İçerik (bugün)**
