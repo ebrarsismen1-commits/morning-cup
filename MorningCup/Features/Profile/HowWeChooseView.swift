@@ -5,6 +5,11 @@ struct HowWeChooseView: View {
     @Environment(AppModel.self) private var model
     @State private var isConfirmingReset = false
 
+    private var motivationTitles: String {
+        let titles = ReadingMotivation.sorted(model.preferences.motivations).map(\.title)
+        return titles.isEmpty ? String(localized: "Seçilmedi") : titles.formatted(.list(type: .and).locale(AppLocale.current))
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 36) {
@@ -27,7 +32,7 @@ struct HowWeChooseView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         Signal(title: String(localized: "İlgi alanların"), value: interestsValue)
                         Signal(title: String(localized: "Komşu konular"), value: neighboursValue)
-                        Signal(title: String(localized: "Okuma amacın"), value: model.preferences.motivation?.title ?? String(localized: "Seçilmedi"))
+                        Signal(title: String(localized: "Okuma amacın"), value: motivationTitles)
                         Signal(title: String(localized: "Gündem tonu"), value: model.preferences.newsAppetite.detail)
                         Signal(title: String(localized: "Okurken yaptıkların"), value: feedbackValue)
                         Signal(title: String(localized: "Kaydettiklerin"), value: savedValue)

@@ -16,6 +16,8 @@ struct InterestsView: View {
     @Environment(AppModel.self) private var model
     @State private var selection: Set<Interest> = []
     @State private var didSave = false
+    @State private var isAddingCustom = false
+    @State private var isShowingPaywall = false
 
     private var isOnboarding: Bool {
         if case .onboarding = mode { return true }
@@ -51,6 +53,8 @@ struct InterestsView: View {
                         }
                     }
                 }
+
+                customSection
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
@@ -84,9 +88,45 @@ struct InterestsView: View {
             .bottomBarBackground(Palette.cream)
         }
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $isAddingCustom) {
+            CustomInterestSheet()
+        }
+        .sheet(isPresented: $isShowingPaywall) {
+            PaywallView(reason: .customInterest)
+        }
         .onAppear {
             selection = model.preferences.interests
             didSave = false
+        }
+    }
+
+    /// "Diğer": premium okur listede olmayan bir konuyu kendisi yazar (`CustomInterest`).
+    private var customSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionHeading(String(localized: "Diğer"))
+            FlowLayout(spacing: 10, lineSpacing: 10) {
+                ForEach(model.preferences.customInterests, id: \.self) { label in
+                    InterestChip(title: label, isSelected: true) {
+                        model.saveCustomInterests(model.preferences.customInterests.filter { $0 != label })
+                    }
+                    .accessibilityHint(Text("Kaldırmak için dokun"))
+                }
+                if model.preferences.customInterests.count < CustomInterest.maxCount {
+                    AddCustomInterestChip(isPremium: model.subscription.isPremium) {
+                        if model.subscription.isPremium {
+                            isAddingCustom = true
+                        } else {
+                            isShowingPaywall = true
+                        }
+                    }
+                }
+            }
+            Text(model.subscription.isPremium
+                 ? String(localized: "Listede olmayan bir konuyu yaz. Her hafta okurların yazdığı konular için yazı hazırlıyoruz; hazır olunca sayına gelir.")
+                 : String(localized: "Premium ile listede olmayan konuları kendin yazabilirsin; her hafta bu konular için yazı hazırlıyoruz."))
+                .font(.ui(14, relativeTo: .footnote))
+                .foregroundStyle(Palette.coffeeSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -137,6 +177,98 @@ private struct InterestChip: View {
         .buttonStyle(.pressable)
         .sensoryFeedback(.selection, trigger: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// "Diğer" düğmesi; premium değilse küçük bir Premium etiketi taşır.
+private struct AddCustomInterestChip: View {
+    let isPremium: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "plus")
+                    .scaledFont(13, weight: .semibold, relativeTo: .footnote)
+                Text("Diğer")
+                    .font(.ui(15, weight: .medium, relativeTo: .subheadline))
+                if !isPremium {
+                    Text("Premium")
+                        .font(.ui(11, weight: .semibold, relativeTo: .caption2))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Palette.rose))
+                }
+            }
+            .foregroundStyle(Palette.rose)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 44)
+            .background(Capsule().strokeBorder(Palette.rose, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.pressable)
+    }
+}
+
+/// Premium okurun kendi ilgi alanını yazdığı sayfa.
+private struct CustomInterestSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @FocusState private var isFocused: Bool
+
+    private var cleaned: String? { CustomInterest.cleaned(text) }
+    private var isDuplicate: Bool {
+        guard let cleaned else { return false }
+        return model.preferences.customInterests.contains { CustomInterest.key($0) == CustomInterest.key(cleaned) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 24) {
+                QuestionHeader(
+                    question: String(localized: "Neyi okumak istersin?"),
+                    reason: String(localized: "Listede olmayan bir konu yaz, ör. satranç, bonsai, Formula 1. Hafta sonu okurların yazdığı konulara bakıyor ve bunlar için yazı hazırlıyoruz.")
+                )
+                TextField(String(localized: "Konu"), text: $text)
+                    .font(.ui(17, relativeTo: .body))
+                    .padding(16)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.beige))
+                    .focused($isFocused)
+                    .submitLabel(.done)
+                    .onSubmit(add)
+                    .onChange(of: text) { _, newValue in
+                        if newValue.count > CustomInterest.maxLength {
+                            text = String(newValue.prefix(CustomInterest.maxLength))
+                        }
+                    }
+                if isDuplicate {
+                    Text("Bu konuyu zaten ekledin.")
+                        .font(.ui(14, relativeTo: .footnote))
+                        .foregroundStyle(Palette.rose)
+                }
+                Spacer()
+                Button("Ekle", action: add)
+                    .buttonStyle(.pill)
+                    .disabled(cleaned == nil || isDuplicate)
+            }
+            .padding(24)
+            .background(Palette.cream.ignoresSafeArea())
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Vazgeç") { dismiss() }
+                }
+            }
+            .onAppear { isFocused = true }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func add() {
+        guard let cleaned, !isDuplicate else { return }
+        model.saveCustomInterests(CustomInterest.adding(cleaned, to: model.preferences.customInterests))
+        dismiss()
     }
 }
 

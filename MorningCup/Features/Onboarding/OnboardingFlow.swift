@@ -19,12 +19,7 @@ struct OnboardingFlow: View {
                     case .language:
                         ReadingLanguageView(mode: .onboarding { path.append(.motivation) })
                     case .motivation:
-                        QuestionScreen(
-                            question: String(localized: "Seni en çok ne yakalar?"),
-                            reason: String(localized: "Yazılarını buna göre seçeriz."),
-                            mode: .onboarding(step: 1, total: Self.questionCount) { path.append(.interests) },
-                            selection: motivationBinding
-                        )
+                        MotivationView(mode: .onboarding(step: 1, total: Self.questionCount) { path.append(.interests) })
                     case .interests:
                         InterestsView(mode: .onboarding(step: 2, total: Self.questionCount)) {
                             path.append(.newsAppetite)
@@ -62,14 +57,6 @@ struct OnboardingFlow: View {
                     }
                 }
         }
-    }
-
-    /// Okuma amacı isteğe bağlıdır; okur geçerse boş kalır ve seçimi etkilemez.
-    private var motivationBinding: Binding<ReadingMotivation> {
-        Binding(
-            get: { model.preferences.motivation ?? .stayInformed },
-            set: { model.preferences.motivation = $0 }
-        )
     }
 }
 

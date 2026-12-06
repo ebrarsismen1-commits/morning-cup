@@ -24,6 +24,7 @@ struct MorningCupApp: App {
             case .active:
                 model.flushEvents()
                 Task { await model.refreshOpenLanguages() }
+                Task { await model.uploadCustomInterestsIfNeeded() }
                 Task { await model.syncAccount() }
                 Task { await model.refreshReminders() }
             case .background:

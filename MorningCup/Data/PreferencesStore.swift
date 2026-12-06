@@ -7,7 +7,11 @@ final class PreferencesStore {
     private enum Key {
         static let interests = "preferences.interests"
         static let hasCompletedOnboarding = "preferences.hasCompletedOnboarding"
+        /// Eski, tek amaçlı kayıt; yalnızca okunur.
         static let motivation = "preferences.motivation"
+        static let motivations = "preferences.motivations"
+        static let customInterests = "preferences.customInterests"
+        static let uploadedCustomInterests = "preferences.customInterests.uploaded"
         static let newsAppetite = "preferences.newsAppetite"
         static let surprise = "preferences.surprise"
         static let updatedAt = "preferences.updatedAt"
@@ -53,9 +57,23 @@ final class PreferencesStore {
         }
     }
 
-    var motivation: ReadingMotivation? {
+    /// Okuma amaçları; birden fazla seçilebilir.
+    var motivations: Set<ReadingMotivation> {
         didSet {
-            defaults.set(motivation?.rawValue, forKey: Key.motivation)
+            defaults.set(ReadingMotivation.sorted(motivations).map(\.rawValue), forKey: Key.motivations)
+            defaults.removeObject(forKey: Key.motivation)
+            touch()
+        }
+    }
+
+    /// Seçilen amaçların ilki (profil başlığı için).
+    var motivation: ReadingMotivation? { profile.motivation }
+
+    /// "Diğer" ile yazılan kendi ilgi alanları (`CustomInterest`). Premium özelliğidir: kayıtlı kalır ama
+    /// sayı seçimine yalnızca premium okurda katılır (`profile(isPremium:)`).
+    var customInterests: [String] {
+        didSet {
+            defaults.set(customInterests, forKey: Key.customInterests)
             touch()
         }
     }
@@ -96,8 +114,21 @@ final class PreferencesStore {
         return seed
     }
 
+    /// Sunucuya en son gönderilen kendi ilgi alanları (dil ve liste). Cihaza özeldir, eşitlenmez.
+    var uploadedCustomInterests: String? {
+        get { defaults.string(forKey: Key.uploadedCustomInterests) }
+        set { defaults.set(newValue, forKey: Key.uploadedCustomInterests) }
+    }
+
     var profile: ReaderProfile {
-        ReaderProfile(motivation: motivation, newsAppetite: newsAppetite, surprise: surprise)
+        ReaderProfile(motivations: motivations, newsAppetite: newsAppetite, surprise: surprise)
+    }
+
+    /// Sayı seçiminde kullanılan profil: kendi ilgi alanları yalnızca premium okurda sayılır.
+    func profile(isPremium: Bool) -> ReaderProfile {
+        var profile = profile
+        if isPremium { profile.customInterests = customInterests }
+        return profile
     }
 
     init(defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
@@ -110,7 +141,12 @@ final class PreferencesStore {
         let raw = defaults.stringArray(forKey: Key.interests) ?? []
         interests = Set(raw.compactMap(Interest.init(rawValue:)))
         hasCompletedOnboarding = defaults.bool(forKey: Key.hasCompletedOnboarding)
-        motivation = defaults.string(forKey: Key.motivation).flatMap(ReadingMotivation.init(rawValue:))
+        if let raw = defaults.stringArray(forKey: Key.motivations) {
+            motivations = Set(raw.compactMap(ReadingMotivation.init(rawValue:)))
+        } else {
+            motivations = Set([defaults.string(forKey: Key.motivation).flatMap(ReadingMotivation.init(rawValue:))].compactMap { $0 })
+        }
+        customInterests = defaults.stringArray(forKey: Key.customInterests) ?? []
         newsAppetite = defaults.string(forKey: Key.newsAppetite).flatMap(NewsAppetite.init(rawValue:)) ?? .essentials
         surprise = defaults.string(forKey: Key.surprise).flatMap(SurpriseLevel.init(rawValue:)) ?? .balanced
     }
@@ -119,7 +155,9 @@ final class PreferencesStore {
     func applySynced(_ preferences: ReaderStateDocument.Preferences) {
         isApplyingSynced = true
         interests = Set(preferences.interests.compactMap(Interest.init(rawValue:)))
-        motivation = preferences.motivation.flatMap(ReadingMotivation.init(rawValue:))
+        let motivationValues = preferences.motivations ?? [preferences.motivation].compactMap { $0 }
+        motivations = Set(motivationValues.compactMap(ReadingMotivation.init(rawValue:)))
+        customInterests = preferences.customInterests ?? []
         newsAppetite = NewsAppetite(rawValue: preferences.newsAppetite) ?? .essentials
         surprise = SurpriseLevel(rawValue: preferences.surprise) ?? .balanced
         hasCompletedOnboarding = preferences.hasCompletedOnboarding
@@ -132,7 +170,8 @@ final class PreferencesStore {
     func reset() {
         isApplyingSynced = true
         interests = []
-        motivation = nil
+        motivations = []
+        customInterests = []
         newsAppetite = .essentials
         surprise = .balanced
         hasCompletedOnboarding = false

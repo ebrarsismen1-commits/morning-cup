@@ -13,6 +13,7 @@ import Foundation
 struct ReaderStateDocument: Codable, Equatable {
     struct Preferences: Codable, Equatable {
         var interests: [String]
+        /// Seçilen amaçların ilki; yalnızca tek amaç bilen eski sürümler için yazılır.
         var motivation: String?
         var newsAppetite: String
         var surprise: String
@@ -20,6 +21,10 @@ struct ReaderStateDocument: Codable, Equatable {
         var updatedAt: Date
         /// Okurun seçtiği okuma dili; bu alan eklenmeden önce eşitlenen belgelerde yoktur.
         var contentLanguage: String? = nil
+        /// Bütün okuma amaçları; bu alan eklenmeden önce eşitlenen belgelerde yoktur (`motivation` okunur).
+        var motivations: [String]? = nil
+        /// "Diğer" ile yazılan kendi ilgi alanları; bu alan eklenmeden önce eşitlenen belgelerde yoktur.
+        var customInterests: [String]? = nil
     }
 
     /// Bir bütün olarak değişen, en yenisi kazanan koleksiyon.

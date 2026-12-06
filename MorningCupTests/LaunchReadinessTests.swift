@@ -58,16 +58,16 @@ struct OnboardingMeasurementTests {
             interests: [.space, .ai],
             profile: ReaderProfile(motivation: .wonder, newsAppetite: .light, surprise: .adventurous)
         )
-        #expect(answers.eventValue == #"{"interests":["ai","space"],"motivation":"wonder","news_appetite":"light","surprise":"adventurous"}"#)
+        #expect(answers.eventValue == #"{"interests":["ai","space"],"motivation":"wonder","motivations":["wonder"],"news_appetite":"light","surprise":"adventurous"}"#)
     }
 
     @Test func skippedMotivationIsSentAsNull() {
         let answers = OnboardingAnswers(interests: [], profile: ReaderProfile())
-        #expect(answers.eventValue == #"{"interests":[],"motivation":null,"news_appetite":"essentials","surprise":"balanced"}"#)
+        #expect(answers.eventValue == #"{"interests":[],"motivation":null,"motivations":[],"news_appetite":"essentials","surprise":"balanced"}"#)
     }
 
     @Test func allInterestsFitInAnEventValue() {
-        let answers = OnboardingAnswers(interests: Set(Interest.allCases), profile: ReaderProfile(motivation: .stayInformed))
+        let answers = OnboardingAnswers(interests: Set(Interest.allCases), profile: ReaderProfile(motivations: Set(ReadingMotivation.allCases)))
         #expect(answers.eventValue.count <= 512)
     }
 
@@ -76,7 +76,7 @@ struct OnboardingMeasurementTests {
         let events = LocalEventLog(defaults: defaults)
         let model = AppModel(preferences: PreferencesStore(defaults: defaults), events: events, widget: NoWidget())
         model.preferences.interests = [.history]
-        model.preferences.motivation = .understand
+        model.preferences.motivations = [.understand]
 
         model.completeOnboarding()
         model.completeOnboarding()

@@ -650,6 +650,64 @@
         }
       }
     },
+    "%@ ve %lld amaç daha": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ و%2$lld أخرى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ und %2$lld weitere"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ and %2$lld more"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ y %2$lld más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ et %2$lld de plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ e altri %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ほか%2$lld件"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ en nog %2$lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ e mais %2$lld"
+          }
+        }
+      }
+    },
     "%@ ücretsiz başla": {
       "localizations": {
         "ar": {
@@ -4509,6 +4567,64 @@
         }
       }
     },
+    "Birden fazlasını seçebilirsin. Yazılarını buna göre seçeriz.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك اختيار أكثر من خيار. نختار مقالاتك بناءً على ذلك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst mehrere auswählen. Danach wählen wir deine Texte aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can pick more than one. We choose your stories with this in mind."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes elegir más de una. Elegimos tus artículos según esto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu peux en choisir plusieurs. Nous choisissons tes articles en fonction de cela."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi sceglierne più di una. Scegliamo i tuoi articoli in base a questo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複数選べます。これをもとに記事を選びます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt er meer dan één kiezen. Hierop kiezen we je stukken uit."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode escolher mais de uma. Escolhemos seus textos com base nisso."
+          }
+        }
+      }
+    },
     "Birkaç kısa soru, bir dakika.": {
       "localizations": {
         "ar": {
@@ -5281,6 +5397,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu haftanın\nfincanları bitti."
+          }
+        }
+      }
+    },
+    "Bu konuyu zaten ekledin.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقد أضفت هذا الموضوع بالفعل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Thema hast du schon hinzugefügt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ve already added this topic."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya añadiste este tema."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as déjà ajouté ce sujet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai già aggiunto questo argomento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このトピックはすでに追加しています。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit onderwerp heb je al toegevoegd."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você já adicionou este tema."
           }
         }
       }
@@ -7053,6 +7227,64 @@
         }
       }
     },
+    "Diğer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخرى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overig"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro"
+          }
+        }
+      }
+    },
     "Doğa ve beden": {
       "localizations": {
         "ar": {
@@ -7427,6 +7659,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dünyada ne olup bittiğini bilmek"
+          }
+        }
+      }
+    },
+    "Ekle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toevoegen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar"
           }
         }
       }
@@ -11653,6 +11943,64 @@
         }
       }
     },
+    "Kaldırmak için dokun": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط للإزالة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Entfernen tippen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to remove"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca para quitar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche pour supprimer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca per rimuovere"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップして削除"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tik om te verwijderen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque para remover"
+          }
+        }
+      }
+    },
     "Kapat": {
       "localizations": {
         "ar": {
@@ -12165,6 +12513,64 @@
         }
       }
     },
+    "Kendi eklediğin ilgi alanı için seçildi: \"%@\".": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختير لاهتمام أضفته بنفسك: «%@»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählt für ein Interesse, das du selbst hinzugefügt hast: „%@“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chosen for an interest you added yourself: \"%@\"."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegido por un interés que añadiste tú: «%@»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisi pour un centre d’intérêt que tu as ajouté toi-même : « %@ »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scelto per un interesse che hai aggiunto tu: «%@»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたが追加した興味に合わせて選びました：「%@」。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekozen voor een interesse die je zelf hebt toegevoegd: ‘%@’."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolhido por um interesse que você mesmo adicionou: \"%@\"."
+          }
+        }
+      }
+    },
     "Keşfet": {
       "localizations": {
         "ar": {
@@ -12347,6 +12753,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Komşu konular"
+          }
+        }
+      }
+    },
+    "Konu": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموضوع"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thema"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Topic"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sujet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Argomento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トピック"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onderwerp"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema"
           }
         }
       }
@@ -12655,6 +13119,180 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kültür molası"
+          }
+        }
+      }
+    },
+    "Listede olmayan bir konu yaz, ör. satranç, bonsai, Formula 1. Hafta sonu okurların yazdığı konulara bakıyor ve bunlar için yazı hazırlıyoruz.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب موضوعًا غير موجود في القائمة، مثل الشطرنج أو البونساي أو الفورمولا 1. في نهاية الأسبوع نراجع مواضيع القرّاء ونُعدّ مقالات عنها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreib ein Thema, das nicht in der Liste steht, z. B. Schach, Bonsai, Formel 1. Am Wochenende sehen wir uns die Themen der Leser an und bereiten Texte dazu vor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a topic that isn’t on the list, e.g. chess, bonsai, Formula 1. At the end of each week we look at the topics readers wrote and prepare stories on them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe un tema que no esté en la lista, p. ej. ajedrez, bonsái, Fórmula 1. Al final de la semana revisamos los temas de los lectores y preparamos artículos sobre ellos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écris un sujet absent de la liste, par ex. les échecs, le bonsaï, la Formule 1. En fin de semaine, nous regardons les sujets proposés par les lecteurs et préparons des articles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi un argomento che non è nell’elenco, ad es. scacchi, bonsai, Formula 1. A fine settimana guardiamo gli argomenti dei lettori e prepariamo articoli."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストにないトピックを書いてください（例：チェス、盆栽、F1）。週末に読者が書いたトピックを見て、記事を用意します。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schrijf een onderwerp dat niet in de lijst staat, bv. schaken, bonsai, Formule 1. Aan het eind van de week bekijken we de onderwerpen van lezers en maken we er stukken over."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escreva um tema que não está na lista, por ex. xadrez, bonsai, Fórmula 1. No fim da semana olhamos os temas dos leitores e preparamos textos sobre eles."
+          }
+        }
+      }
+    },
+    "Listede olmayan bir konuyu yaz. Her hafta okurların yazdığı konular için yazı hazırlıyoruz; hazır olunca sayına gelir.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب موضوعًا غير موجود في القائمة. كل أسبوع نُعدّ مقالات عن المواضيع التي يكتبها القرّاء؛ وعندما يجهز أحدها يصل إلى عددك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreib ein Thema, das nicht in der Liste steht. Jede Woche bereiten wir Texte zu den Themen vor, die Leser schreiben; sobald einer fertig ist, kommt er in deine Ausgabe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a topic that isn’t on the list. Every week we prepare stories on the topics readers write; when one is ready, it comes to your issue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe un tema que no esté en la lista. Cada semana preparamos artículos sobre los temas que escriben los lectores; cuando uno está listo, llega a tu número."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écris un sujet qui n’est pas dans la liste. Chaque semaine, nous préparons des articles sur les sujets proposés par les lecteurs ; dès qu’un article est prêt, il arrive dans ton numéro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi un argomento che non è nell’elenco. Ogni settimana prepariamo articoli sugli argomenti scritti dai lettori; quando uno è pronto, arriva nel tuo numero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストにないトピックを書いてください。読者が書いたトピックについて毎週記事を用意し、準備ができたらあなたの号に届きます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schrijf een onderwerp dat niet in de lijst staat. Elke week maken we stukken over de onderwerpen die lezers opgeven; zodra er een klaar is, komt het in je editie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escreva um tema que não está na lista. Toda semana preparamos textos sobre os temas que os leitores escrevem; quando um fica pronto, chega à sua edição."
+          }
+        }
+      }
+    },
+    "Listede olmayan konuları kendin ekle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your own topics that aren’t on the list"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Themen hinzufügen, die nicht in der Liste stehen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute tes propres sujets absents de la liste"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade tus propios temas que no están en la lista"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi argomenti tuoi che non sono nell’elenco"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione seus próprios temas que não estão na lista"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg eigen onderwerpen toe die niet in de lijst staan"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف مواضيعك الخاصة غير الموجودة في القائمة"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストにないトピックを自分で追加"
           }
         }
       }
@@ -13402,6 +14040,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neden önemli?"
+          }
+        }
+      }
+    },
+    "Neyi okumak istersin?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمّ تودّ أن تقرأ؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worüber möchtest du lesen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What would you like to read about?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Sobre qué te gustaría leer?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur quoi aimerais-tu lire ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di cosa ti piacerebbe leggere?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何について読みたいですか？"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waarover wil je lezen?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre o que você gostaria de ler?"
           }
         }
       }
@@ -14638,6 +15334,64 @@
         }
       }
     },
+    "Premium": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
+          }
+        }
+      }
+    },
     "Premium aboneliğin geri yüklendi.": {
       "localizations": {
         "ar": {
@@ -14820,6 +15574,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "Premium ile her sabah ilgi alanlarına göre seçilmiş yeni bir sayı seni bekler."
+          }
+        }
+      }
+    },
+    "Premium ile listede olmayan konuları kendin yazabilirsin; her hafta bu konular için yazı hazırlıyoruz.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع Premium يمكنك كتابة مواضيعك الخاصة غير الموجودة في القائمة؛ كل أسبوع نُعدّ مقالات عنها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Premium kannst du eigene Themen schreiben, die nicht in der Liste stehen; jede Woche bereiten wir Texte dazu vor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Premium you can write your own topics that aren’t on the list; every week we prepare stories on them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Premium puedes escribir tus propios temas que no están en la lista; cada semana preparamos artículos sobre ellos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec Premium, tu peux écrire tes propres sujets absents de la liste ; chaque semaine, nous préparons des articles sur ces sujets."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Premium puoi scrivere argomenti tuoi che non sono nell’elenco; ogni settimana prepariamo articoli su di essi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premiumなら、リストにないトピックを自分で書けます。毎週それらのトピックの記事を用意します。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met Premium kun je zelf onderwerpen opgeven die niet in de lijst staan; elke week maken we er stukken over."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com o Premium você pode escrever seus próprios temas que não estão na lista; toda semana preparamos textos sobre eles."
           }
         }
       }

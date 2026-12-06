@@ -13,6 +13,8 @@ struct PaywallView: View {
         case archive
         /// Ücretsiz okur Keşfet'te bir yazıyı açmak istedi.
         case explore
+        /// Ücretsiz okur ilgi alanlarında "Diğer" ile kendi konusunu yazmak istedi.
+        case customInterest
         /// Onboarding'in sonunda herkese bir kez sunulan, atlanabilir deneme teklifi.
         case onboarding
     }
@@ -54,6 +56,7 @@ struct PaywallView: View {
                     Benefit(symbol: "headphones", text: String(localized: "Sayını sesli dinle"))
                     Benefit(symbol: "clock.arrow.circlepath", text: String(localized: "Geçmiş sayıların hep elinin altında"))
                     Benefit(symbol: "square.grid.2x2", text: String(localized: "Konulara göre bütün yazılar"))
+                    Benefit(symbol: "plus.circle", text: String(localized: "Listede olmayan konuları kendin ekle"))
                     Benefit(symbol: "books.vertical", text: String(localized: "Go Deeper, kaydetme ve geri bildirim her gün"))
                     Benefit(symbol: "calendar", text: String(localized: "İstediğin zaman App Store'dan iptal et"))
                 }
@@ -106,11 +109,17 @@ struct PaywallView: View {
                 purchaseButton
 
                 if reason == .onboarding {
-                    Button("Ücretsiz planla devam et", action: close)
-                        .font(.ui(15, relativeTo: .subheadline))
-                        .foregroundStyle(Palette.coffee)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .disabled(isWorking)
+                    // İkincil ama açıkça görünen düğme: "Şimdilik geç" ile aynı görünüm.
+                    Button(action: close) {
+                        Text("Ücretsiz planla devam et")
+                            .font(.ui(16, weight: .medium, relativeTo: .body))
+                            .foregroundStyle(Palette.rose)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .background(Capsule().fill(Palette.powder))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.pressable)
+                    .disabled(isWorking)
                 }
 
                 Button("Satın alımları geri yükle", action: restore)
