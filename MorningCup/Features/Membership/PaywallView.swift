@@ -65,7 +65,7 @@ struct PaywallView: View {
                 .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.beige))
                 .padding(.top, 28)
 
-                if let plans = model.subscription.plans, plans.yearly != nil {
+                if let plans = model.subscription.plans, plans.all.count > 1 {
                     VStack(spacing: 12) {
                         ForEach(plans.all, id: \.id) { product in
                             PlanOption(
@@ -267,7 +267,7 @@ struct PaywallView: View {
     }
 }
 
-/// Paywall'daki plan seçeneği: fiyat, dönem ve yıllık planda aylık karşılığı ile tasarruf.
+/// Paywall'daki plan seçeneği (yıllık, aylık, haftalık): fiyat, dönem ve yıllık planda aylık karşılığı ile tasarruf.
 private struct PlanOption: View {
     let product: Product
     let plans: SubscriptionStore.Plans
@@ -275,6 +275,14 @@ private struct PlanOption: View {
     let action: () -> Void
 
     private var isYearly: Bool { product.id == SubscriptionStore.yearlyProductID }
+
+    private var title: LocalizedStringKey {
+        switch product.id {
+        case SubscriptionStore.yearlyProductID: "Yıllık"
+        case SubscriptionStore.weeklyProductID: "Haftalık"
+        default: "Aylık"
+        }
+    }
 
     var body: some View {
         Button(action: action) {
@@ -286,7 +294,7 @@ private struct PlanOption: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
-                        Text(isYearly ? "Yıllık" : "Aylık")
+                        Text(title)
                             .font(.ui(17, weight: .semibold, relativeTo: .headline))
                         if isYearly, let percent = plans.yearlySavingsPercent, percent > 0 {
                             Text("%\(percent) tasarruf")

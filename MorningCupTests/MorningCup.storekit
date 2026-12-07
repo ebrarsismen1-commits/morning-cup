@@ -65,6 +65,26 @@
           "referenceName" : "Premium Aylık",
           "subscriptionGroupID" : "6F1C2A91",
           "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "29.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6F1C2A96",
+          "localizations" : [
+            {
+              "description" : "Her sabah sana özel yeni bir sayı, haftalık ödemeyle.",
+              "displayName" : "Morning Cup Premium Haftalık",
+              "locale" : "tr"
+            }
+          ],
+          "productID" : "com.ebrarsismen.MorningCup.premium.weekly",
+          "recurringSubscriptionPeriod" : "P1W",
+          "referenceName" : "Premium Haftalık",
+          "subscriptionGroupID" : "6F1C2A91",
+          "type" : "RecurringSubscription"
         }
       ]
     }

@@ -8,17 +8,20 @@ import StoreKit
 final class SubscriptionStore {
     static let monthlyProductID = "com.ebrarsismen.MorningCup.premium.monthly"
     static let yearlyProductID = "com.ebrarsismen.MorningCup.premium.yearly"
-    static let productIDs: Set<String> = [monthlyProductID, yearlyProductID]
+    /// Denemesiz haftalık plan: "hemen başla, istediğin an bırak" seçeneği.
+    static let weeklyProductID = "com.ebrarsismen.MorningCup.premium.weekly"
+    static let productIDs: Set<String> = [monthlyProductID, yearlyProductID, weeklyProductID]
 
-    /// Paywall'da sunulan planlar. Yıllık plan yüklenemezse yalnızca aylık sunulur.
+    /// Paywall'da sunulan planlar. Yıllık ya da haftalık plan yüklenemezse sunulmaz; aylık her zaman vardır.
     struct Plans: Equatable {
         var monthly: Product
         var yearly: Product?
+        var weekly: Product? = nil
         /// Ücretsiz deneme abonelik grubunda bir kez kullanılabilir; daha önce abone olan bir daha alamaz.
         var isEligibleForTrial: Bool
 
-        /// Önce yıllık: varsayılan seçim odur.
-        var all: [Product] { [yearly, monthly].compactMap(\.self) }
+        /// Önce yıllık (varsayılan seçim), en sonda haftalık.
+        var all: [Product] { [yearly, monthly, weekly].compactMap(\.self) }
 
         /// Seçilen planın ücretsiz denemesi; okur uygun değilse `nil`.
         func trial(for product: Product) -> Product.SubscriptionOffer? {
@@ -107,6 +110,7 @@ final class SubscriptionStore {
             productState = .loaded(Plans(
                 monthly: monthly,
                 yearly: products.first { $0.id == Self.yearlyProductID },
+                weekly: products.first { $0.id == Self.weeklyProductID },
                 isEligibleForTrial: isEligibleForTrial
             ))
         } catch {
@@ -174,8 +178,8 @@ final class SubscriptionStore {
     nonisolated static func periodText(_ period: Product.SubscriptionPeriod) -> String {
         switch period.unit {
         case .day: period.value == 1 ? String(localized: "gün") : String(localized: "\(period.value) gün")
-        case .week: period.value == 1 ? "hafta" : String(localized: "\(period.value) hafta")
-        case .month: period.value == 1 ? "ay" : String(localized: "\(period.value) ay")
+        case .week: period.value == 1 ? String(localized: "hafta") : String(localized: "\(period.value) hafta")
+        case .month: period.value == 1 ? String(localized: "ay") : String(localized: "\(period.value) ay")
         case .year: period.value == 1 ? String(localized: "yıl") : String(localized: "\(period.value) yıl")
         @unknown default: String(localized: "dönem")
         }

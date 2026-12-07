@@ -45,9 +45,10 @@ Buradan denetlenemeyenler: `delete-account` için Apple anahtarı sırları (`AP
    supabase secrets set APPLE_TEAM_ID=BD7CG2C5RV APPLE_KEY_ID=… APPLE_BUNDLE_ID=com.ebrarsismen.MorningCup APPLE_PRIVATE_KEY="$(cat AuthKey_XXXX.p8)"
    ```
 3. **Xcode → Product → Archive** (şema MorningCup, hedef "Any iOS Device"). Otomatik imzalama App ID'ye Sign in with Apple ve App Group yeteneklerini ekler. Organizer → Distribute App → App Store Connect → Upload.
-4. **App Store Connect → Abonelikler**: tek grup içinde aynı seviyede iki ürün:
+4. **App Store Connect → Abonelikler**: tek grup içinde aynı seviyede üç ürün:
    - `com.ebrarsismen.MorningCup.premium.monthly`: 99,99 TL / ay, tanıtım teklifi "Ücretsiz deneme, 1 hafta"
    - `com.ebrarsismen.MorningCup.premium.yearly`: 799,99 TL / yıl, aynı deneme
+   - `com.ebrarsismen.MorningCup.premium.weekly`: 29,99 TL / hafta, **deneme yok** (8 Aralık 2026 kararı)
 
    Fiyatlandırmada temel ülke **Türkiye**, fiyat elle girilir. Diğer ülkeler şimdilik Apple'ın otomatik eşitlemesinde kalır; ABD yaklaşık 1,99 $/ay olur. Bir ülkenin dilinde içerik açılınca o ülke elle fiyatlanır: ABD 7,99 $ / 59,99 $, İngiltere 6,99 £ / 49,99 £, Almanya 7,99 € / 59,99 € (Faz 01 fiyat matrisi).
    Her ürüne görünen ad, açıklama ve **inceleme ekran görüntüsü** (paywall) gerekir; durum "Gönderime hazır" olmalı.
