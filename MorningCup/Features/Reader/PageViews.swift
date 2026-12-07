@@ -11,11 +11,6 @@ struct StoryPageView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 32) {
             VStack(alignment: .leading, spacing: 20) {
-                // Kapak yalnızca editör görsel eklediyse durur; renk geçişi okumayı aşağı iterdi.
-                if story.coverImageURL != nil {
-                    StoryCover(story: story, height: 200, drifts: true)
-                        .entrance(0)
-                }
                 TitleField(
                     title: story.title,
                     meta: "\(story.kindLabel) · \(story.readingSeconds.readingDurationText)",
