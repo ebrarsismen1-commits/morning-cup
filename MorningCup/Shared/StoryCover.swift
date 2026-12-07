@@ -69,8 +69,8 @@ extension InterestFamily {
 // MARK: - Kapak
 
 /// Story kartının ve okuma sayfasının üst görseli. Editör bir görsel eklediyse o gösterilir;
-/// yoksa, yüklenirken ya da yüklenemezse konunun renk geçişi ve simgesi durur. Böylece her story
-/// aynı ölçüde bir kapakla açılır ve hiçbir zaman boş bir kutu görünmez.
+/// yoksa, yüklenirken ya da yüklenemezse konunun renk geçişi ve simgesi durur. Kartlar her zaman
+/// bir kapakla açılır; okuma ve derin okuma sayfaları kapağı yalnızca görsel varsa gösterir.
 struct StoryCover: View {
     let story: Story
     var height: CGFloat = 200

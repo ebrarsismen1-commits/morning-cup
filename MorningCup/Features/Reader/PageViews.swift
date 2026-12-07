@@ -9,30 +9,33 @@ struct StoryPageView: View {
     @State private var isShowingReasons = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 40) {
-            VStack(alignment: .leading, spacing: 12) {
-                StoryCover(story: story, height: 200, drifts: true)
-                    .entrance(0)
+        VStack(alignment: .leading, spacing: 32) {
+            VStack(alignment: .leading, spacing: 20) {
+                // Kapak yalnızca editör görsel eklediyse durur; renk geçişi okumayı aşağı iterdi.
+                if story.coverImageURL != nil {
+                    StoryCover(story: story, height: 200, drifts: true)
+                        .entrance(0)
+                }
                 TitleField(
                     title: story.title,
                     meta: "\(story.kindLabel) · \(story.readingSeconds.readingDurationText)",
-                    color: IssuePage.story(story).fieldColor
-                )
-                .entrance(1)
-
-                if reasons != nil {
-                    Button {
-                        isShowingReasons = true
-                    } label: {
-                        Label("Bu yazı neden karşımda?", systemImage: "questionmark.circle")
-                            .font(.ui(15, relativeTo: .subheadline))
-                            .foregroundStyle(Palette.coffeeSecondary)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
+                    color: IssuePage.story(story).accentColor
+                ) {
+                    if reasons != nil {
+                        Button {
+                            isShowingReasons = true
+                        } label: {
+                            Image(systemName: "questionmark.circle")
+                                .scaledFont(18, relativeTo: .subheadline)
+                                .foregroundStyle(Palette.coffeeSecondary)
+                                .frame(width: 44, height: 44, alignment: .trailing)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Bu yazı neden karşımda?")
                     }
-                    .buttonStyle(.plain)
-                    .entrance(1)
                 }
+                .entrance(1)
             }
 
             StorySection(heading: String(localized: "Ne oldu?"), text: story.whatHappened, story: story)
@@ -71,24 +74,45 @@ struct StoryPageView: View {
     }
 }
 
-/// Sayfanın başlığı, türün düz renk alanında: görseli olmayan story'nin kapağı.
-struct TitleField: View {
+/// Sayfanın başlığı, dergi sayfası gibi doğrudan zeminde: türün renginde kısa bir çizgi ve tür
+/// satırı, altında başlık, en altta ince bir ayraç. Gövde metniyle aynı hizadadır.
+struct TitleField<Accessory: View>: View {
     let title: String
     let meta: String
+    /// Türün rengi (`IssuePage.accentColor`).
     let color: Color
+    /// Tür satırının sonundaki isteğe bağlı eylem.
+    @ViewBuilder var accessory: Accessory
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Capsule()
+                    .fill(color)
+                    .frame(width: 22, height: 4)
+                    .accessibilityHidden(true)
+                Text(meta)
+                    .font(.ui(14, weight: .medium, relativeTo: .footnote))
+                    .foregroundStyle(Palette.coffeeSecondary)
+                Spacer(minLength: 8)
+                accessory
+                    .padding(.vertical, -8)
+            }
+            .frame(minHeight: 28)
             DisplayTitle(text: title)
-            Text(meta)
-                .font(.ui(15, relativeTo: .subheadline))
-                .foregroundStyle(Palette.coffee)
+            Rectangle()
+                .fill(Palette.beige)
+                .frame(height: 1)
+                .padding(.top, 8)
+                .accessibilityHidden(true)
         }
-        .padding(.horizontal, 22)
-        .padding(.top, 28)
-        .padding(.bottom, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(color))
+    }
+}
+
+extension TitleField where Accessory == EmptyView {
+    init(title: String, meta: String, color: Color) {
+        self.init(title: title, meta: meta, color: color) { EmptyView() }
     }
 }
 
@@ -214,7 +238,7 @@ struct TodayILearnedPageView: View {
             TitleField(
                 title: til.title,
                 meta: "\(IssuePage.todayILearned(til).kicker) · \(til.readingSeconds.readingDurationText)",
-                color: IssuePage.todayILearned(til).fieldColor
+                color: IssuePage.todayILearned(til).accentColor
             )
             .entrance(0)
 
@@ -247,7 +271,7 @@ struct QuestionPageView: View {
             TitleField(
                 title: question.prompt,
                 meta: String(localized: "Günün sorusu"),
-                color: IssuePage.question(question).fieldColor
+                color: IssuePage.question(question).accentColor
             )
             .entrance(0)
 
