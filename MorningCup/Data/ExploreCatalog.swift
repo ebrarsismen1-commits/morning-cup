@@ -13,7 +13,8 @@ struct ExploreCatalog: Equatable {
     }
 
     init(pool: ContentPool, language: String) {
-        stories = pool.stories.filter(ContentQuality.isPublishable).map { entry in
+        // Seri bölümleri konu listelerinde değil, kendi serilerinde sırayla okunur.
+        stories = pool.stories.filter { ContentQuality.isPublishable($0) && !$0.story.isSeriesEpisode }.map { entry in
             var story = entry.story
             story.language = language
             return story

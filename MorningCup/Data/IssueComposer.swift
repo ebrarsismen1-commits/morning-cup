@@ -43,6 +43,9 @@ struct SelectionReasons: Codable, Hashable {
     var isDiscovery = false
     /// Bugüne ait (zamansız olmayan) içerik.
     var isDayBound = false
+    /// Okurun başladığı mini serinin bugünkü bölümü: seri kimliği ve bölüm sırası.
+    var seriesID: String?
+    var seriesPosition: Int?
 
     init(kind: StoryKind) {
         self.kind = kind
@@ -60,11 +63,14 @@ struct SelectionReasons: Codable, Hashable {
         learned = try container.decodeIfPresent([String].self, forKey: .learned) ?? []
         isDiscovery = try container.decodeIfPresent(Bool.self, forKey: .isDiscovery) ?? false
         isDayBound = try container.decodeIfPresent(Bool.self, forKey: .isDayBound) ?? false
+        seriesID = try container.decodeIfPresent(String.self, forKey: .seriesID)
+        seriesPosition = try container.decodeIfPresent(Int.self, forKey: .seriesPosition)
     }
 
     /// Okurun kendi seçimleriyle ya da davranışıyla ilgili bir gerekçe var mı?
     var isPersonal: Bool {
         !interests.isEmpty || !adjacent.isEmpty || motivation != nil || customInterest != nil || followsNews || !learned.isEmpty || isDiscovery
+            || seriesID != nil
     }
 }
 
@@ -81,6 +87,9 @@ struct SelectionContext {
     /// Okura özgü, cihazda saklanan değer: eşit puanlı adaylar arasındaki seçimi okurdan okura
     /// çeşitlendirir. Boşsa seçim yalnızca güne bağlıdır.
     var readerSeed = ""
+    /// Okurun başladığı mini serinin bugünkü bölümü. Havuzda ve okunabilir durumdaysa
+    /// "Sana göre" yerine bu girer; yoksa yer her zamanki gibi seçilir.
+    var seriesEpisodeID: String? = nil
 
     /// Eşitlik bozucunun anahtarı: aynı okur ve gün için her zaman aynı.
     func tieBreakKey(_ id: String) -> String {
@@ -163,7 +172,11 @@ struct IssueComposer {
 
     func compose(from pool: ContentPool, context: SelectionContext) -> CompositionResult {
         // Onaylı olsa da kalite kontrolünden geçmeyen (ör. kaynağı bozuk) içerik okura seçilmez.
-        let approved = pool.stories.filter(ContentQuality.isPublishable)
+        // Seri bölümleri normal yerlerde yarışmaz; yalnızca seriyi okuyan okura girer.
+        let approved = pool.stories.filter { ContentQuality.isPublishable($0) && !$0.story.isSeriesEpisode }
+        let seriesEpisode = context.seriesEpisodeID
+            .flatMap(pool.story(id:))
+            .flatMap { ContentQuality.isPublishable($0) && $0.story.isSeriesEpisode ? $0 : nil }
         var selected: [PoolStory] = []
         var reasons: [String: SelectionReasons] = [:]
         var missing: [String] = []
@@ -172,6 +185,14 @@ struct IssueComposer {
             for _ in 0..<slot.count {
                 let selectedIDs = Set(selected.map(\.id))
                 let selectedTags = Set(selected.flatMap(\.story.tags))
+                if slot.kind == .interest, let seriesEpisode, !selectedIDs.contains(seriesEpisode.id) {
+                    var reason = SelectionReasons(kind: slot.kind)
+                    reason.seriesID = seriesEpisode.story.series?.id
+                    reason.seriesPosition = seriesEpisode.story.series?.position
+                    reasons[seriesEpisode.id] = reason
+                    selected.append(seriesEpisode)
+                    continue
+                }
                 let best = approved
                     .filter { $0.story.kind == slot.kind && !selectedIDs.contains($0.id) }
                     .max { score($0, slot: slot, context: context, selectedTags: selectedTags) < score($1, slot: slot, context: context, selectedTags: selectedTags) }
@@ -209,7 +230,7 @@ struct IssueComposer {
             .compactMap { pool.story(id: $0) }
             .filter { $0.status != .withdrawn }
             .map { entry in
-                var story = entry.story
+                var story = pool.withSeriesTitle(entry.story)
                 story.language = record.contentLanguage
                 return story
             }

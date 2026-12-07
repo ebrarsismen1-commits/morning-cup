@@ -65,6 +65,13 @@ enum ContentQuality {
             }
         }
 
+        // Mini seri bölümü: sıralı ve zamansız olmalı, "Sana göre" yerine girer (bkz. `Series`).
+        if let series = story.series {
+            if !series.isValid { block("Seri bölümünün serisi ya da sırası eksik") }
+            if !entry.isEvergreen { block("Seri bölümü zamansız olmalı") }
+            if story.kind != .interest { warn("Seri bölümünün türü \"Sana göre\" olmalı") }
+        }
+
         if let deepDive = story.deepDive {
             if deepDive.sources.isEmpty { block("Derin okumanın kaynağı yok") }
             if deepDive.sections.isEmpty { block("Derin okumanın bölümü yok") }

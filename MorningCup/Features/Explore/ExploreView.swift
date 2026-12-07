@@ -5,6 +5,7 @@ import SwiftUI
 struct ExploreView: View {
     @Environment(AppModel.self) private var model
     @State private var state: LoadState = .loading
+    @State private var seriesCatalog: [SeriesOverview] = []
 
     enum LoadState {
         case loading
@@ -40,6 +41,7 @@ struct ExploreView: View {
                             .buttonStyle(.pill)
                     }
                 case .loaded(let catalog):
+                    SeriesExploreSection(catalog: seriesCatalog)
                     if catalog.isEmpty {
                         Text("Şu an keşfedilecek yazı yok. Yeni yazılar geldikçe burada görünür.")
                             .font(.ui(17, relativeTo: .body))
@@ -75,6 +77,7 @@ struct ExploreView: View {
     private func load() async {
         if case .loaded = state {} else { state = .loading }
         do {
+            seriesCatalog = (try? await model.seriesCatalog()) ?? []
             state = .loaded(try await model.exploreCatalog())
         } catch {
             state = .failed(error.localizedDescription)

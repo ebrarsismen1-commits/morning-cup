@@ -246,6 +246,11 @@ def validate(draft, fetched, publish_on, language="tr"):
         "status": "draft",
         "language": language,
     }
+    # Mini seri bölümü: seri ve sıra birlikte gelir; bölüm zamansızdır (bkz. quality.check_story).
+    if draft.get("series_id"):
+        row["series_id"] = draft["series_id"]
+        row["series_position"] = draft.get("series_position")
+        row["is_evergreen"], row["publish_on"] = True, None
 
     # Uygulamanın ve veritabanının engelleyici kuralları: bu taslak onaylanamayacağı için eklenmez.
     findings = quality.check_story(row)

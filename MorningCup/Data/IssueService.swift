@@ -15,6 +15,9 @@ enum IssueAvailability: Equatable {
 /// oluşturulma zamanını korur, böylece ücretsiz hak yeniden harcanmaz ve hesap eşitlemesinde yeni
 /// dildeki kayıt kalır. Yeni dilde o gün için tam sayı çıkmıyorsa eski dildeki sayı açık kalır.
 ///
+/// `seriesPlan`: okurun süren mini serisi; sıradaki bölüm "Sana göre" yerine girer (ilk bölümden
+/// sonrası yalnızca Premium'da). Günün kaydı saklandığı için seri o gün değişse de sayı değişmez.
+///
 /// `readerSeed`: okura özgü, cihazda saklanan rastgele değer. Puanları eşit adaylar arasındaki seçimi
 /// okura göre çeşitlendirir; aynı cevapları veren iki okur aynı sayıyı görmez.
 struct IssueService {
@@ -28,9 +31,10 @@ struct IssueService {
         tagAffinity: [String: Double],
         profile: ReaderProfile = ReaderProfile(),
         language: String = AppLocale.sourceLanguage,
-        readerSeed: String = ""
+        readerSeed: String = "",
+        seriesPlan: SeriesPlan? = nil
     ) async throws -> IssueAvailability {
-        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, readerSeed: readerSeed, persist: true)
+        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, readerSeed: readerSeed, seriesPlan: seriesPlan, persist: true)
     }
 
     /// Onboarding'in sonunda gösterilen ilk sayı. Kaydetmez; aynı girdilerle seçim belirlenimci olduğu için
@@ -41,9 +45,10 @@ struct IssueService {
         tagAffinity: [String: Double],
         profile: ReaderProfile,
         language: String = AppLocale.sourceLanguage,
-        readerSeed: String = ""
+        readerSeed: String = "",
+        seriesPlan: SeriesPlan? = nil
     ) async throws -> IssueAvailability {
-        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, readerSeed: readerSeed, persist: false)
+        try await availability(on: date, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, readerSeed: readerSeed, seriesPlan: seriesPlan, persist: false)
     }
 
     /// Geçmiş bir günün sayısını (arşiv) kaydından açar: yazılar o günün havuzundan, kaydın dilinde
@@ -61,6 +66,7 @@ struct IssueService {
         profile: ReaderProfile,
         language: String,
         readerSeed: String,
+        seriesPlan: SeriesPlan?,
         persist: Bool
     ) async throws -> IssueAvailability {
         let day = IssueDay(date)
@@ -68,7 +74,7 @@ struct IssueService {
         if let record = store.record(for: day) {
             // Okur dili değiştirdiyse bugünün sayısı yeni dilde yeniden hazırlanır.
             if record.contentLanguage != language,
-               let switched = try await recompose(record, on: day, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, readerSeed: readerSeed) {
+               let switched = try await recompose(record, on: day, interests: interests, tagAffinity: tagAffinity, profile: profile, language: language, readerSeed: readerSeed, seriesPlan: seriesPlan) {
                 if persist { store.save(switched.record) }
                 return .ready(switched.issue)
             }
@@ -78,7 +84,7 @@ struct IssueService {
         }
 
         let pool = try await poolProvider.pool(for: day, language: language)
-        let context = selectionContext(on: day, interests: interests, tagAffinity: tagAffinity, profile: profile, readerSeed: readerSeed, pool: pool)
+        let context = selectionContext(on: day, interests: interests, tagAffinity: tagAffinity, profile: profile, readerSeed: readerSeed, seriesPlan: seriesPlan, pool: pool)
         switch composer.compose(from: pool, context: context) {
         case .composed(var record):
             record.language = language
@@ -101,10 +107,11 @@ struct IssueService {
         tagAffinity: [String: Double],
         profile: ReaderProfile,
         language: String,
-        readerSeed: String
+        readerSeed: String,
+        seriesPlan: SeriesPlan?
     ) async throws -> (record: IssueRecord, issue: Issue)? {
         let pool = try await poolProvider.pool(for: day, language: language)
-        var context = selectionContext(on: day, interests: interests, tagAffinity: tagAffinity, profile: profile, readerSeed: readerSeed, pool: pool)
+        var context = selectionContext(on: day, interests: interests, tagAffinity: tagAffinity, profile: profile, readerSeed: readerSeed, seriesPlan: seriesPlan, pool: pool)
         context.readStoryIDs.subtract(record.storyIDs)
         guard case .composed(let composed) = composer.compose(from: pool, context: context) else { return nil }
         let switched = IssueRecord(
@@ -126,6 +133,7 @@ struct IssueService {
         tagAffinity: [String: Double],
         profile: ReaderProfile,
         readerSeed: String,
+        seriesPlan: SeriesPlan?,
         pool: ContentPool
     ) -> SelectionContext {
         SelectionContext(
@@ -135,7 +143,8 @@ struct IssueService {
             readStoryIDs: store.readStoryIDs,
             profile: profile,
             recentTagCounts: recentTagCounts(before: day, in: pool),
-            readerSeed: readerSeed
+            readerSeed: readerSeed,
+            seriesEpisodeID: seriesPlan?.episodeID(in: pool)
         )
     }
 

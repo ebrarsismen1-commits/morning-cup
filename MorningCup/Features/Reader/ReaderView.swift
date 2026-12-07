@@ -242,7 +242,7 @@ struct ReaderView: View {
         pageEnteredAt = .now
         model.events.track(.pageViewed, issueID: issue.id, storyID: pages[pageIndex].id, value: String(pageIndex))
         // Okunan story'ler sonraki sayılarda tekrar seçilmesin diye işaretlenir.
-        if case .story(let story) = pages[pageIndex] { model.markRead(story.id) }
+        if case .story(let story) = pages[pageIndex] { model.markRead(story) }
     }
 
     /// Story sayfasında geçen süreyi öğrenilmiş ilgiye işler (sonuna kadar okundu ya da hızla geçildi).

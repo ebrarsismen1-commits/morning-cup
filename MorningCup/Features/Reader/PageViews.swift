@@ -18,7 +18,7 @@ struct StoryPageView: View {
                 }
                 TitleField(
                     title: story.title,
-                    meta: "\(story.kindLabel) · \(story.readingSeconds.readingDurationText)",
+                    meta: "\(story.headerLabel) · \(story.readingSeconds.readingDurationText)",
                     color: IssuePage.story(story).accentColor
                 ) {
                     if reasons != nil {

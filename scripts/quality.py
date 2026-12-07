@@ -142,6 +142,20 @@ def check_story(row):
         if not WORDS_PER_MINUTE[0] <= wpm <= WORDS_PER_MINUTE[1]:
             findings.append((WARNING, f"Okuma süresi metinle uyuşmuyor ({words} kelime, {seconds} sn)"))
 
+    # Mini seri bölümü: sıralı ve zamansız olmalı, "Sana göre" yerine girer. Uygulama biçiminde
+    # series {id, position}, veritabanı biçiminde series_id ve series_position.
+    series = row.get("series") or {}
+    series_id = series.get("id") if isinstance(series, dict) else None
+    series_id = series_id or row.get("series_id")
+    position = (series.get("position") if isinstance(series, dict) else None) or row.get("series_position")
+    if series_id or position:
+        if not series_id or not isinstance(position, int) or position < 1:
+            findings.append((BLOCKING, "Seri bölümünün serisi ya da sırası eksik"))
+        if not row.get("isEvergreen", row.get("is_evergreen")):
+            findings.append((BLOCKING, "Seri bölümü zamansız olmalı"))
+        if (row.get("kind") or "interest") != "interest":
+            findings.append((WARNING, 'Seri bölümünün türü "Sana göre" olmalı'))
+
     deep_dive = row.get("deepDive", row.get("deep_dive"))
     if deep_dive:
         if not deep_dive.get("sources"):
