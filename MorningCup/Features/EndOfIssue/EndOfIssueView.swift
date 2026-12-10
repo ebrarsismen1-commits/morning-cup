@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 /// Açık tamamlanma ekranı. Otomatik yeni içerik başlatmaz.
@@ -9,6 +10,15 @@ struct EndOfIssueView: View {
     /// Hatırlatma bir kez, "Yeni bir şey öğrendin mi?" cevaplandıktan sonra önerilir.
     @State private var offersReminder = false
     @State private var isShowingQuiz = false
+    @State private var isShowingPaywall = false
+    @Environment(\.requestReview) private var requestReview
+    /// App Store puanı cihazda bir kez istenir.
+    @AppStorage("review.requested") private var hasRequestedReview = false
+
+    /// Ücretsiz okurun bu hafta açabileceği yeni sayı kalmadı; "yarın sabah" sözü ona verilmez.
+    private var isOutOfFreeIssues: Bool {
+        !model.subscription.isPremium && model.remainingFreeIssuesThisWeek == 0
+    }
 
     /// Bugünkü yazılardan üretilen mini sınav; sayı için sabittir.
     private var quiz: IssueQuiz { IssueQuiz(issue: issue) }
@@ -30,7 +40,9 @@ struct EndOfIssueView: View {
                 .multilineTextAlignment(.center)
                 .padding(.top, 16)
 
-            Text("Bugünün sayısını bitirdin.\nYeni sayın yarın sabah hazır olacak.")
+            Text(isOutOfFreeIssues
+                 ? "Bugünün sayısını bitirdin.\nBu haftanın ücretsiz sayıları bitti; yenileri pazartesi açılır."
+                 : "Bugünün sayısını bitirdin.\nYeni sayın yarın sabah hazır olacak.")
                 .font(.ui(17, relativeTo: .body))
                 .foregroundStyle(Palette.coffee)
                 .multilineTextAlignment(.center)
@@ -72,7 +84,21 @@ struct EndOfIssueView: View {
                 .padding(.bottom, 6)
             }
 
-            Button(action: onClose) {
+            if !model.subscription.isPremium {
+                Button {
+                    isShowingPaywall = true
+                } label: {
+                    Text("Her sabah okumak için Premium'u dene")
+                        .font(.ui(15, weight: .medium, relativeTo: .subheadline))
+                        .foregroundStyle(Palette.rose)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressable)
+                .padding(.bottom, 6)
+            }
+
+            Button(action: close) {
                 Label("Ana ekrana dön", systemImage: "house")
             }
             .buttonStyle(.pill)
@@ -85,10 +111,25 @@ struct EndOfIssueView: View {
                 .lineSpacing(Theme.lineSpacing)
                 .foregroundStyle(Palette.coffee)
         }
+        .sheet(isPresented: $isShowingPaywall) {
+            PaywallView(reason: .endOfIssue)
+                .font(.ui(17))
+                .lineSpacing(Theme.lineSpacing)
+                .foregroundStyle(Palette.coffee)
+        }
         .onAppear {
             let reminders = model.reminders
             offersReminder = !reminders.isEnabled && !reminders.wasOffered && reminders.authorization != .denied
         }
+    }
+
+    /// Üçüncü sayısını bitiren ve "öğrenmedim" dememiş okurdan, ekrandan çıkarken bir kez puan istenir.
+    private func close() {
+        if !hasRequestedReview, model.progress.completedCount >= 3, learned != false {
+            hasRequestedReview = true
+            requestReview()
+        }
+        onClose()
     }
 
     private var learnedCard: some View {

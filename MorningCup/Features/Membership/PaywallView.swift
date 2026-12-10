@@ -17,6 +17,10 @@ struct PaywallView: View {
         case customInterest
         /// Onboarding'in sonunda herkese bir kez sunulan, atlanabilir deneme teklifi.
         case onboarding
+        /// Ücretsiz okur sayıyı bitirdiği ekrandan açtı.
+        case endOfIssue
+        /// Ücretsiz okur haftalık özetten açtı.
+        case weeklyRecap
         /// Ücretsiz okur bir mini serinin ikinci bölümüne geldi.
         case series
     }
@@ -45,7 +49,7 @@ struct PaywallView: View {
                     .lineSpacing(0)
                     .padding(.top, 20)
 
-                subheadline
+                Text(pitch)
                     .font(.ui(17, relativeTo: .body))
                     .foregroundStyle(Palette.coffee)
                     .fixedSize(horizontal: false, vertical: true)
@@ -167,14 +171,23 @@ struct PaywallView: View {
         }
     }
 
-    private var subheadline: Text {
+    /// Başlığın altındaki cümle, okurun ekrana neden geldiğine göre değişir.
+    private var pitch: LocalizedStringKey {
         switch reason {
-        case .quota:
-            Text("Ücretsiz planda haftada \(IssueAccessStore.weeklyFreeIssues) yeni sayı okursun. Premium ile her sabah sana özel sayın hazır.")
+        case .quota, .endOfIssue:
+            "Ücretsiz planda haftada \(IssueAccessStore.weeklyFreeIssues) yeni sayı okursun. Premium ile her sabah sana özel sayın hazır."
+        case .listening:
+            "Premium ile sayını yolda, yürürken ya da kahveni hazırlarken dinlersin."
+        case .archive:
+            "Premium ile kaçırdığın ya da yeniden okumak istediğin geçmiş sayıları açarsın."
+        case .explore:
+            "Premium ile günün bütün yazılarını konularına göre okursun."
         case .series:
-            Text("İlk bölümü okudun. Premium ile serinin her bölümü sabahları sayına gelir, istediğin bölüme seri sayfasından dönebilirsin.")
-        default:
-            Text("Premium ile her sabah ilgi alanlarına göre seçilmiş yeni bir sayı seni bekler.")
+            "İlk bölümü okudun. Premium ile serinin her bölümü sabahları sayına gelir, istediğin bölüme seri sayfasından dönebilirsin."
+        case .customInterest:
+            "Premium ile listede olmayan konuları kendin yazarsın; sayın onlara göre seçilir."
+        case .profile, .onboarding, .weeklyRecap:
+            "Premium ile her sabah ilgi alanlarına göre seçilmiş yeni bir sayı seni bekler."
         }
     }
 
@@ -252,7 +265,9 @@ struct PaywallView: View {
             do {
                 switch try await model.subscription.handle(purchase(product)) {
                 case .purchased:
-                    model.events.track(.subscriptionPurchased, value: product.id)
+                    // Değer: ürün | ekranın açılma nedeni | deneme mi doğrudan ödeme mi.
+                    let start = model.subscription.plans?.trial(for: product) != nil ? "trial" : "paid"
+                    model.events.track(.subscriptionPurchased, value: "\(product.id)|\(reason.rawValue)|\(start)")
                     close()
                 case .pending:
                     message = String(localized: "Satın alma onay bekliyor. Onaylandığında Premium kendiliğinden açılır.")
