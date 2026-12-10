@@ -362,7 +362,7 @@ const blocking = (f) => f.some(([s]) => s === "bad");
 // Mini seri taslağında "series" anahtarı da olur; seriler bölümlerden önce eklenir (bölüm seriye bağlanır).
 // Üçüncü alan: tabloda `ai_drafted` sütunu var mı (question_templates'te yok).
 const IMPORT_TABLES = [["series", "series", true], ["stories", "stories", true], ["today_i_learned", "til", true], ["question_templates", "questions", false]];
-const SYSTEM_FIELDS = ["status", "approved_by", "approved_at", "created_at", "updated_at"];
+const SYSTEM_FIELDS = ["status", "approved_by", "approved_at", "created_by", "created_at", "updated_at"];
 
 async function importDrafts(file) {
   let doc;
@@ -754,6 +754,11 @@ function imageField() {
 
 const round5 = (n) => Math.round(n / 5) * 5;
 
+// Ekleyen ve onaylayan: veritabanı kullanıcı kimliğini tutar; panel yalnızca "Sen" ya da "Diğer editör" der.
+// `created_by` 8 Aralık 2026 göçünden önce eklenen satırlarda ve servis hesabının eklediklerinde boştur.
+const person = (id) => !id ? "bilinmiyor" : id === state.user?.id ? "Sen" : "Diğer editör";
+const whoAdded = (d) => d.created_by ? person(d.created_by) : d.ai_drafted ? "Otomatik (servis hesabı) ya da kayıt yok" : "Kayıt yok";
+
 function renderEditor() {
   const pane = $("editPane");
   const d = state.draft;
@@ -762,7 +767,7 @@ function renderEditor() {
     el("h2", {}, titleOf(d)),
     el("span", { class: "status " + d.status }, STATUS[d.status]),
     d.ai_drafted ? el("span", { class: "badge ai" }, "Yapay zekâ taslağı") : null);
-  const meta = el("div", { class: "hint", style: "margin-top:4px" }, `Kimlik: ${d.id}` + (d.approved_at ? ` · Onay: ${new Date(d.approved_at).toLocaleString("tr-TR")}` : ""));
+  const meta = el("div", { class: "hint", style: "margin-top:4px" }, `Kimlik: ${d.id} · Ekleyen: ${whoAdded(d)}` + (d.created_at ? ` (${new Date(d.created_at).toLocaleString("tr-TR")})` : "") + (d.approved_at ? ` · Onaylayan: ${person(d.approved_by)} (${new Date(d.approved_at).toLocaleString("tr-TR")})` : ""));
   let body = [];
 
   if (state.tab === "stories") {
