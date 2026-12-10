@@ -17,6 +17,10 @@ struct PaywallView: View {
         case customInterest
         /// Onboarding'in sonunda herkese bir kez sunulan, atlanabilir deneme teklifi.
         case onboarding
+        /// Ücretsiz okur sayıyı bitirdiği ekrandan açtı.
+        case endOfIssue
+        /// Ücretsiz okur haftalık özetten açtı.
+        case weeklyRecap
     }
 
     let reason: Reason
@@ -43,9 +47,7 @@ struct PaywallView: View {
                     .lineSpacing(0)
                     .padding(.top, 20)
 
-                Text(reason == .quota
-                     ? "Ücretsiz planda haftada \(IssueAccessStore.weeklyFreeIssues) yeni sayı okursun. Premium ile her sabah sana özel sayın hazır."
-                     : "Premium ile her sabah ilgi alanlarına göre seçilmiş yeni bir sayı seni bekler.")
+                Text(pitch)
                     .font(.ui(17, relativeTo: .body))
                     .foregroundStyle(Palette.coffee)
                     .fixedSize(horizontal: false, vertical: true)
@@ -158,6 +160,24 @@ struct PaywallView: View {
         }
     }
 
+    /// Başlığın altındaki cümle, okurun ekrana neden geldiğine göre değişir.
+    private var pitch: LocalizedStringKey {
+        switch reason {
+        case .quota, .endOfIssue:
+            "Ücretsiz planda haftada \(IssueAccessStore.weeklyFreeIssues) yeni sayı okursun. Premium ile her sabah sana özel sayın hazır."
+        case .listening:
+            "Premium ile sayını yolda, yürürken ya da kahveni hazırlarken dinlersin."
+        case .archive:
+            "Premium ile kaçırdığın ya da yeniden okumak istediğin geçmiş sayıları açarsın."
+        case .explore:
+            "Premium ile günün bütün yazılarını konularına göre okursun."
+        case .customInterest:
+            "Premium ile listede olmayan konuları kendin yazarsın; sayın onlara göre seçilir."
+        case .profile, .onboarding, .weeklyRecap:
+            "Premium ile her sabah ilgi alanlarına göre seçilmiş yeni bir sayı seni bekler."
+        }
+    }
+
     private func close() {
         if let onFinish { onFinish() } else { dismiss() }
     }
@@ -232,7 +252,9 @@ struct PaywallView: View {
             do {
                 switch try await model.subscription.handle(purchase(product)) {
                 case .purchased:
-                    model.events.track(.subscriptionPurchased, value: product.id)
+                    // Değer: ürün | ekranın açılma nedeni | deneme mi doğrudan ödeme mi.
+                    let start = model.subscription.plans?.trial(for: product) != nil ? "trial" : "paid"
+                    model.events.track(.subscriptionPurchased, value: "\(product.id)|\(reason.rawValue)|\(start)")
                     close()
                 case .pending:
                     message = String(localized: "Satın alma onay bekliyor. Onaylandığında Premium kendiliğinden açılır.")

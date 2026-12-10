@@ -6,6 +6,7 @@ struct ProfileView: View {
     @Environment(AppModel.self) private var model
     @State private var isShowingPaywall = false
     @State private var isManagingSubscription = false
+    @State private var isRedeemingCode = false
     @State private var isRestoring = false
     @State private var restoreMessage: String?
 
@@ -115,6 +116,7 @@ struct ProfileView: View {
                 .foregroundStyle(Palette.coffee)
         }
         .manageSubscriptionsSheet(isPresented: $isManagingSubscription)
+        .offerCodeRedemption(isPresented: $isRedeemingCode)
     }
 
     // MARK: - Okur
@@ -218,6 +220,16 @@ struct ProfileView: View {
             } else {
                 Button("Premium'a geç") { isShowingPaywall = true }
                     .buttonStyle(.pill)
+
+                // Kampanya kodları App Store'un kendi ekranında kullanılır; abonelik `Transaction.updates` ile gelir.
+                Button {
+                    isRedeemingCode = true
+                } label: {
+                    Text("Teklif kodu kullan").underline()
+                }
+                .font(.ui(15, relativeTo: .subheadline))
+                .foregroundStyle(Palette.rose)
+                .frame(maxWidth: .infinity, minHeight: 44)
             }
 
             Button(action: restore) {

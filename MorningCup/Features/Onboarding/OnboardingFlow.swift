@@ -48,12 +48,15 @@ struct OnboardingFlow: View {
                         }
                     case .trialOffer:
                         // Atlanabilir deneme teklifi: denemeyi başlatan da "ücretsiz planla devam" diyen de
-                        // Bugün ekranına geçer. Gösterildiği an kaydedilir; bir daha sunulmaz.
+                        // Bugün ekranına geçer. Fiyatlar yüklenip teklif gerçekten görülünce kaydedilir;
+                        // App Store'a ulaşılamadıysa teklif harcanmış sayılmaz.
                         PaywallView(reason: .onboarding) {
                             model.completeOnboarding()
                         }
                         .toolbar(.hidden, for: .navigationBar)
-                        .onAppear { model.preferences.hasSeenTrialOffer = true }
+                        .task(id: model.subscription.plans != nil) {
+                            if model.subscription.plans != nil { model.preferences.hasSeenTrialOffer = true }
+                        }
                     }
                 }
         }

@@ -60,7 +60,7 @@ struct WeeklyRecapView: View {
         .background(Palette.cream.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isShowingPaywall) {
-            PaywallView(reason: .profile)
+            PaywallView(reason: .weeklyRecap)
                 .font(.ui(17))
                 .lineSpacing(Theme.lineSpacing)
                 .foregroundStyle(Palette.coffee)
