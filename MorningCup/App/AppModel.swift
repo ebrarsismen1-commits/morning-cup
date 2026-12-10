@@ -564,24 +564,15 @@ final class AppModel {
         interestSignals.record(.deepDive, for: story)
     }
 
-    // MARK: - Keşfet
+    // MARK: - Mini seriler
 
-    /// Keşfet ekranı için günün havuzu, okurun okuma dilinde.
-    func exploreCatalog() async throws -> ExploreCatalog {
-        let language = preferences.readingLanguage
-        let pool = try await poolProvider.pool(for: IssueDay(now()), language: language)
-        return ExploreCatalog(pool: pool, language: language)
-    }
-
-    /// Keşfet'te açılan yazıdan çıkılırken: sonuna kadar okunduysa okundu sayılır ve ilgi sinyali olur.
+    /// Seri sayfasından açılan bölümden çıkılırken: sonuna kadar okunduysa okundu sayılır ve ilgi sinyali olur.
     /// Kısa bakışlar olumsuz sinyal sayılmaz; okur yalnızca göz atıyor olabilir.
-    func finishExploring(_ story: Story, seconds: TimeInterval) {
+    func finishEpisode(_ story: Story, seconds: TimeInterval) {
         guard seconds >= max(20, Double(story.readingSeconds) * 0.6) else { return }
         interestSignals.record(.readThrough, for: story)
         markRead(story)
     }
-
-    // MARK: - Mini seriler
 
     /// Sayı hazırlanırken süren seri; yoksa `nil`.
     var seriesPlan: SeriesPlan? {

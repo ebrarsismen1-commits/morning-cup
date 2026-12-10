@@ -109,7 +109,7 @@ struct Story: Codable, Identifiable, Hashable {
     /// yalnızca seriyi okuyan okurun sayısına "Sana göre" yerine girer.
     var series: StorySeriesRef? = nil
 
-    /// Serinin adı; sayı ve Keşfet hazırlanırken havuzdan doldurulur (story JSON'unda yoktur).
+    /// Serinin adı; sayı hazırlanırken havuzdan doldurulur (story JSON'unda yoktur).
     var seriesTitle: String? = nil
 
     /// Geçerli bir seri bölümü mü?
