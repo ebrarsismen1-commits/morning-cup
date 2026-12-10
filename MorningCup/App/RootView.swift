@@ -23,7 +23,6 @@ struct RootView: View {
 struct MainTabView: View {
     enum Tab: Hashable {
         case today
-        case explore
         case saved
         case profile
     }
@@ -38,12 +37,6 @@ struct MainTabView: View {
             }
             .tabItem { Label("Bugün", systemImage: "house") }
             .tag(Tab.today)
-
-            NavigationStack {
-                ExploreView()
-            }
-            .tabItem { Label("Keşfet", systemImage: "square.grid.2x2") }
-            .tag(Tab.explore)
 
             NavigationStack {
                 SavedView { selection = .today }

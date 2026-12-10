@@ -242,39 +242,6 @@ struct IssueQuizTests {
     }
 }
 
-/// Keşfet: yalnızca yayımlanabilir yazılar, konulara göre.
-struct ExploreCatalogTests {
-    @Test func bundledPoolIsGroupedByTopic() async throws {
-        let pool = try await BundledContentPoolProvider().pool(for: IssueDay(.now), language: "tr")
-        let catalog = ExploreCatalog(pool: pool, language: "tr")
-
-        let publishable = pool.stories.filter(ContentQuality.isPublishable)
-        #expect(!catalog.isEmpty)
-        #expect(catalog.stories.map(\.id) == publishable.map(\.id))
-        // Taslak ve yayından kaldırılan yazılar hiçbir konuda görünmez.
-        #expect(catalog.stories.allSatisfy { story in pool.story(id: story.id)?.status == .approved })
-        #expect(catalog.stories.allSatisfy { $0.language == "tr" })
-
-        for group in catalog.families {
-            #expect(!group.topics.isEmpty)
-            for topic in group.topics {
-                let stories = catalog.stories(for: topic.interest)
-                #expect(topic.interest.family == group.family)
-                #expect(stories.count == topic.count)
-                #expect(stories.allSatisfy { $0.tags.contains(topic.interest.rawValue) })
-                // Asıl konusu bu olanlar önce gelir.
-                let firstOther = stories.firstIndex { $0.primaryInterest != topic.interest } ?? stories.count
-                #expect(stories[firstOther...].allSatisfy { $0.primaryInterest != topic.interest })
-            }
-        }
-    }
-
-    @Test func emptyTopicsAreHidden() {
-        #expect(ExploreCatalog.empty.families.isEmpty)
-        #expect(ExploreCatalog.empty.stories(for: .space).isEmpty)
-    }
-}
-
 /// Vurgular ve notlar.
 struct HighlightStoreTests {
     private func makeDefaults() -> UserDefaults {

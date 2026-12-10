@@ -102,11 +102,6 @@ struct SeriesCompositionTests {
         #expect(episode.isSeriesEpisode)
     }
 
-    @Test func exploreLeavesEpisodesOut() {
-        let catalog = ExploreCatalog(pool: makePool(), language: "tr")
-        #expect(!catalog.stories(for: .economy).contains { $0.isSeriesEpisode })
-        #expect(catalog.stories(for: .economy).contains { $0.id == "int-econ" })
-    }
 }
 
 // MARK: - Seri kataloğu ve erişim

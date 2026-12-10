@@ -11,8 +11,6 @@ struct PaywallView: View {
         case listening
         /// Ücretsiz okur geçmiş bir sayıyı açmak istedi.
         case archive
-        /// Ücretsiz okur Keşfet'te bir yazıyı açmak istedi.
-        case explore
         /// Ücretsiz okur ilgi alanlarında "Diğer" ile kendi konusunu yazmak istedi.
         case customInterest
         /// Onboarding'in sonunda herkese bir kez sunulan, atlanabilir deneme teklifi.
@@ -59,7 +57,6 @@ struct PaywallView: View {
                     Benefit(symbol: "sun.max", text: String(localized: "Her gün sana özel yeni bir sayı"))
                     Benefit(symbol: "headphones", text: String(localized: "Sayını sesli dinle"))
                     Benefit(symbol: "clock.arrow.circlepath", text: String(localized: "Geçmiş sayıların hep elinin altında"))
-                    Benefit(symbol: "square.grid.2x2", text: String(localized: "Konulara göre bütün yazılar"))
                     Benefit(symbol: "list.number", text: String(localized: "Mini serilerin bütün bölümleri"))
                     Benefit(symbol: "plus.circle", text: String(localized: "Listede olmayan konuları kendin ekle"))
                     Benefit(symbol: "books.vertical", text: String(localized: "Go Deeper, kaydetme ve geri bildirim her gün"))
@@ -180,8 +177,6 @@ struct PaywallView: View {
             "Premium ile sayını yolda, yürürken ya da kahveni hazırlarken dinlersin."
         case .archive:
             "Premium ile kaçırdığın ya da yeniden okumak istediğin geçmiş sayıları açarsın."
-        case .explore:
-            "Premium ile günün bütün yazılarını konularına göre okursun."
         case .series:
             "İlk bölümü okudun. Premium ile serinin her bölümü sabahları sayına gelir, istediğin bölüme seri sayfasından dönebilirsin."
         case .customInterest:

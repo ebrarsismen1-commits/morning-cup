@@ -254,7 +254,7 @@ struct SeriesDetailView: View {
             let position = index + 1
             if isStarted && model.canRead(episode: position, of: seriesID) {
                 NavigationLink {
-                    ExploreStoryView(story: episode)
+                    SeriesEpisodeView(story: episode)
                 } label: {
                     EpisodeRow(position: position, story: episode, state: position < next ? .done : .open)
                 }
@@ -346,27 +346,33 @@ private struct EpisodeRow: View {
     }
 }
 
-/// Keşfet'in başındaki mini seriler; okunabilecek seri yoksa hiç görünmez.
-struct SeriesExploreSection: View {
-    /// Okunabilen seriler; Keşfet havuzla birlikte yükler.
-    let catalog: [SeriesOverview]
+/// Seri sayfasından açılan tek bölüm: sayıdan bağımsız okunur, kaydedilebilir.
+struct SeriesEpisodeView: View {
+    let story: Story
+
+    @Environment(AppModel.self) private var model
+    @State private var openedAt = Date.now
 
     var body: some View {
-        Group {
-            if !catalog.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
-                    SectionHeading(String(localized: "Mini seriler"))
-                        .padding(.bottom, 4)
-                    ForEach(catalog) { overview in
-                        NavigationLink {
-                            SeriesDetailView(seriesID: overview.id)
-                        } label: {
-                            SeriesRow(overview: overview)
-                        }
-                        .buttonStyle(.pressable)
-                    }
+        ScrollView {
+            StoryPageView(story: story)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
+        }
+        .background(Palette.cream.ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                let isSaved = model.saved.isSaved(story.id, kind: .story)
+                Button {
+                    model.toggleSaved(story)
+                } label: {
+                    Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
                 }
+                .accessibilityLabel(isSaved ? "Kayıtlardan kaldır" : "Kaydet")
             }
         }
+        .onAppear { openedAt = .now }
+        .onDisappear { model.finishEpisode(story, seconds: Date.now.timeIntervalSince(openedAt)) }
     }
 }
