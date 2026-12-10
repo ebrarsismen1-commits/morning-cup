@@ -6215,6 +6215,70 @@
         }
       }
     },
+    "Bugünün sayısını bitirdin.\nBu haftanın ücretsiz sayıları bitti; yenileri pazartesi açılır.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنهيت عدد اليوم.\nانتهت أعداد هذا الأسبوع المجانية؛ تُفتح أعداد جديدة يوم الاثنين."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast die heutige Ausgabe beendet.\nDie kostenlosen Ausgaben dieser Woche sind aufgebraucht; am Montag gibt es neue."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ve finished today’s issue.\nThis week’s free issues are used up; new ones open on Monday."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminaste la edición de hoy.\nYa usaste las ediciones gratuitas de esta semana; el lunes se abren nuevas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as terminé le numéro du jour.\nLes numéros gratuits de la semaine sont épuisés ; de nouveaux arrivent lundi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai finito il numero di oggi.\nI numeri gratuiti di questa settimana sono finiti; lunedì ne arrivano di nuovi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の号を読み終えました。\n今週の無料分は終わりです。月曜日に新しい号が開きます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je hebt de editie van vandaag uit.\nDe gratis edities van deze week zijn op; maandag komen er nieuwe."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você terminou a edição de hoje.\nAs edições gratuitas desta semana acabaram; na segunda-feira abrem novas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünün sayısını bitirdin.\nBu haftanın ücretsiz sayıları bitti; yenileri pazartesi açılır."
+          }
+        }
+      }
+    },
     "Bugünün sayısını bitirdin.\nYeni sayın yarın sabah hazır olacak.": {
       "localizations": {
         "ar": {
@@ -10793,6 +10857,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Her sabah hatırlat"
+          }
+        }
+      }
+    },
+    "Her sabah okumak için Premium'u dene": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جرّب Premium لتقرأ كل صباح"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium testen und jeden Morgen lesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Premium to read every morning"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba Premium para leer cada mañana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essaie Premium pour lire chaque matin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova Premium per leggere ogni mattina"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premiumを試して毎朝読む"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probeer Premium en lees elke ochtend"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimente o Premium para ler toda manhã"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her sabah okumak için Premium'u dene"
           }
         }
       }
@@ -15514,6 +15642,70 @@
         }
       }
     },
+    "Premium ile günün bütün yazılarını konularına göre okursun.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع Premium تقرأ كل مقالات اليوم مرتبة حسب الموضوع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Premium liest du alle Beiträge des Tages, nach Themen geordnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Premium you can read all of the day’s stories, sorted by topic."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Premium lees todos los textos del día, ordenados por tema."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec Premium, tu lis tous les articles du jour, classés par sujet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Premium leggi tutti gli articoli del giorno, ordinati per argomento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premiumなら、その日のすべての記事をテーマ別に読めます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met Premium lees je alle verhalen van de dag, gesorteerd op onderwerp."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com o Premium você lê todos os textos do dia, organizados por tema."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium ile günün bütün yazılarını konularına göre okursun."
+          }
+        }
+      }
+    },
     "Premium ile her sabah ilgi alanlarına göre seçilmiş yeni bir sayı seni bekler.": {
       "localizations": {
         "ar": {
@@ -15578,6 +15770,70 @@
         }
       }
     },
+    "Premium ile kaçırdığın ya da yeniden okumak istediğin geçmiş sayıları açarsın.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع Premium تفتح الأعداد السابقة التي فاتتك أو التي تريد قراءتها من جديد."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Premium öffnest du frühere Ausgaben, die du verpasst hast oder noch einmal lesen möchtest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Premium you can open past issues you missed or want to read again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Premium abres las ediciones anteriores que te perdiste o que quieres volver a leer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec Premium, tu ouvres les anciens numéros que tu as manqués ou que tu veux relire."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Premium apri i numeri passati che hai perso o che vuoi rileggere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premiumなら、読み逃した号やもう一度読みたい号を開けます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met Premium open je eerdere edities die je hebt gemist of opnieuw wilt lezen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com o Premium você abre as edições anteriores que perdeu ou quer reler."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium ile kaçırdığın ya da yeniden okumak istediğin geçmiş sayıları açarsın."
+          }
+        }
+      }
+    },
     "Premium ile listede olmayan konuları kendin yazabilirsin; her hafta bu konular için yazı hazırlıyoruz.": {
       "localizations": {
         "ar": {
@@ -15632,6 +15888,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Com o Premium você pode escrever seus próprios temas que não estão na lista; toda semana preparamos textos sobre eles."
+          }
+        }
+      }
+    },
+    "Premium ile listede olmayan konuları kendin yazarsın; sayın onlara göre seçilir.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع Premium تكتب بنفسك المواضيع غير الموجودة في القائمة، ويُختار عددك على أساسها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Premium trägst du Themen ein, die nicht auf der Liste stehen; deine Ausgabe richtet sich danach."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Premium you can add topics that aren’t on the list, and your issue is chosen with them in mind."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Premium escribes los temas que no están en la lista y tu edición se elige según ellos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec Premium, tu ajoutes les sujets absents de la liste et ton numéro en tient compte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Premium aggiungi gli argomenti che non sono in elenco e il tuo numero ne tiene conto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premiumなら、リストにないテーマを自分で追加でき、号はそれに合わせて選ばれます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met Premium voeg je onderwerpen toe die niet op de lijst staan; je editie wordt daarop afgestemd."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com o Premium você escreve os temas que não estão na lista e sua edição é escolhida de acordo com eles."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium ile listede olmayan konuları kendin yazarsın; sayın onlara göre seçilir."
           }
         }
       }
@@ -15696,6 +16016,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Premium ile oku"
+          }
+        }
+      }
+    },
+    "Premium ile sayını yolda, yürürken ya da kahveni hazırlarken dinlersin.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع Premium تستمع إلى عددك في الطريق، أثناء المشي أو وأنت تحضّر قهوتك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Premium hörst du deine Ausgabe unterwegs, beim Spazieren oder beim Kaffeekochen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Premium you can listen to your issue on the go, on a walk or while making your coffee."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Premium escuchas tu edición de camino, paseando o mientras preparas el café."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec Premium, tu écoutes ton numéro en chemin, en marchant ou en préparant ton café."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Premium ascolti il tuo numero in viaggio, a passeggio o mentre prepari il caffè."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premiumなら、移動中も散歩中も、コーヒーを淹れながらでも号を聴けます。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met Premium luister je naar je editie onderweg, tijdens een wandeling of terwijl je koffie zet."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com o Premium você ouve sua edição no caminho, caminhando ou enquanto prepara o café."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium ile sayını yolda, yürürken ya da kahveni hazırlarken dinlersin."
           }
         }
       }
@@ -19232,6 +19616,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tazelik"
+          }
+        }
+      }
+    },
+    "Teklif kodu kullan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام رمز العرض"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angebotscode einlösen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem offer code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canjear código de oferta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser un code d’offre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa un codice offerta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オファーコードを使う"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aanbiedingscode inwisselen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resgatar código de oferta"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teklif kodu kullan"
           }
         }
       }
