@@ -458,7 +458,7 @@
         }
       }
     },
-    "%@ bir okur için: %lld dakika, %lld bölüm.": {
+    "%@ için: %lld dakika, %lld bölüm.": {
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -517,7 +517,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ bir okur için: %lld dakika, %lld bölüm."
+            "value": "%@ için: %lld dakika, %lld bölüm."
           }
         }
       }
@@ -9111,66 +9111,66 @@
         }
       }
     },
-    "Gündemin nabzını tutan": {
+    "Güncel Okur": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "متابع للأخبار"
+            "value": "قارئ مطّلع"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Am Puls der Zeit"
+            "value": "Informierter Kopf"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "News follower"
+            "value": "Informed Reader"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Al día con la actualidad"
+            "value": "Mente informada"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toujours à l’affût"
+            "value": "Esprit informé"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sempre aggiornato"
+            "value": "Mente informata"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ニュース派"
+            "value": "時事に強い読者"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nieuwsvolger"
+            "value": "Geïnformeerde lezer"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sempre por dentro"
+            "value": "Mente informada"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gündemin nabzını tutan"
+            "value": "Güncel Okur"
           }
         }
       }
@@ -9983,66 +9983,66 @@
         }
       }
     },
-    "Hayatın içinden okuyan": {
+    "Pratik Okur": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قارئ من قلب الحياة"
+            "value": "قارئ عملي"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mitten im Leben"
+            "value": "Praktischer Kopf"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyday reader"
+            "value": "Practical Reader"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con los pies en la tierra"
+            "value": "Mente práctica"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les pieds sur terre"
+            "value": "Esprit pratique"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con i piedi per terra"
+            "value": "Mente pratica"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "暮らし派"
+            "value": "実用派の読者"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Midden in het leven"
+            "value": "Praktische lezer"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pé no chão"
+            "value": "Mente prática"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hayatın içinden okuyan"
+            "value": "Pratik Okur"
           }
         }
       }
@@ -13443,66 +13443,66 @@
         }
       }
     },
-    "Merak peşinde koşan": {
+    "Meraklı Okur": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مطارد للفضول"
+            "value": "قارئ فضولي"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Immer neugierig"
+            "value": "Neugieriger Kopf"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Curiosity chaser"
+            "value": "Curious Reader"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Curioso incansable"
+            "value": "Mente curiosa"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Curieux de tout"
+            "value": "Esprit curieux"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Curioso di natura"
+            "value": "Mente curiosa"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "好奇心派"
+            "value": "好奇心旺盛な読者"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Altijd nieuwsgierig"
+            "value": "Nieuwsgierige lezer"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Curioso de carteirinha"
+            "value": "Mente curiosa"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Merak peşinde koşan"
+            "value": "Meraklı Okur"
           }
         }
       }
@@ -13806,66 +13806,66 @@
         }
       }
     },
-    "Nasıl işlediğini soran": {
+    "Analitik Okur": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يسأل كيف تعمل الأشياء"
+            "value": "قارئ تحليلي"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Will verstehen, wie es geht"
+            "value": "Analytischer Kopf"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How-it-works asker"
+            "value": "Analytical Reader"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quiere saber cómo funciona"
+            "value": "Mente analítica"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Curieux du comment"
+            "value": "Esprit analytique"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vuole capire come funziona"
+            "value": "Mente analitica"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "しくみ派"
+            "value": "分析好きな読者"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wil weten hoe het werkt"
+            "value": "Analytische lezer"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quer entender como funciona"
+            "value": "Mente analítica"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nasıl işlediğini soran"
+            "value": "Analitik Okur"
           }
         }
       }
