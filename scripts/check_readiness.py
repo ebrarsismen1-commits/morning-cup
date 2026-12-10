@@ -8,7 +8,13 @@ Biri boş kalırsa o gün kimseye sayı çıkmaz ve okurlar "gecikti" ekranını
 Kullanım:
     python3 scripts/check_readiness.py              # bugünden itibaren 7 gün
     python3 scripts/check_readiness.py --days 3
-    python3 scripts/check_readiness.py --strict     # 3'ten az adaylı ("ince") günlerde de hata ver
+    python3 scripts/check_readiness.py --strict     # 3'ten az adaylı ("ince") günlerde ve kısa pistte de hata ver
+    python3 scripts/check_readiness.py --min-runway 21
+
+Ayrıca her dil için "içerik pistini" gösterir (Supabase `pool_runway`): bugün başlayıp her gün o yerin
+bütün payını okuyan bir okurun kaç gün yeni yazı bulacağı. Zamansız yazılar hazırlıkta hep "var"
+görünür; havuzun tükenmek üzere olduğunu bu sayı söyler. --min-runway'den (varsayılan 14) kısa pist
+uyarı verir; --strict ile çıkış kodu 1 olur.
 
 SUPABASE_URL ve SUPABASE_SECRET_KEY ister (ortam değişkeni ya da scripts/.env).
 
@@ -64,6 +70,42 @@ def fetch(url, key, days, language="tr"):
         return json.loads(response.read())
 
 
+RUNWAY_LABELS = {
+    "development": "Gelişme",
+    "interest": "Sana göre",
+    "curiosity": "Merak",
+    "culture": "Kültür",
+    "today_i_learned": "TIL",
+}
+
+
+def fetch_runway(url, key, language="tr", days=60):
+    """Pist satırları; fonksiyon canlıda yoksa (migration uygulanmadıysa) None."""
+    request = urllib.request.Request(
+        f"{url}/rest/v1/rpc/pool_runway",
+        data=json.dumps({"p_days": days, "p_language": language}).encode(),
+        headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+
+
+def report_runway(rows, minimum, days):
+    lines = ["İçerik pisti (her şeyi okuyan okur kaç gün yeni yazı bulur):"]
+    for row in rows:
+        mark = "" if row["runway_days"] >= minimum else "  KISA"
+        shown = f"{row['runway_days']}+" if row["runway_days"] >= days else str(row["runway_days"])
+        lines.append(f"  {RUNWAY_LABELS.get(row['slot'], row['slot']):<12}{shown:>4} gün  "
+                     f"({row['available']} yazı, günde {row['per_day']}){mark}")
+    return "\n".join(lines)
+
+
 def report(rows):
     header = f"{'Gün':<12}" + "".join(f"{label:>11}" for _, label in COLUMNS) + "  Durum"
     lines = [header, "-" * len(header)]
@@ -81,7 +123,8 @@ def report(rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--days", type=int, default=7, help="Bugünden itibaren kaç gün (1–60)")
-    parser.add_argument("--strict", action="store_true", help="İnce günlerde de 1 ile çık")
+    parser.add_argument("--strict", action="store_true", help="İnce günlerde ve kısa pistte de 1 ile çık")
+    parser.add_argument("--min-runway", type=int, default=14, help="Bundan kısa pist uyarı verir (gün, varsayılan 14)")
     parser.add_argument("--language", default="tr", choices=sorted(quality.LANGUAGES) + ["all"],
                         help="İçerik dili (varsayılan tr); all: bütün diller")
     args = parser.parse_args()
@@ -106,7 +149,18 @@ def main():
             print(f"\nHer gün sayı çıkıyor; {len(thin)} günde bazı yerlerde 3'ten az aday var.")
         else:
             print("\nÖnümüzdeki günlerin hepsi hazır.")
-        failing = failing or bool(blocked or (args.strict and thin))
+        runway = fetch_runway(url, key, language)
+        short = []
+        if runway is None:
+            print("\nİçerik pisti alınamadı: pool_runway canlıda yok (migration 20261210120000 uygulanmalı).")
+        else:
+            print("\n" + report_runway(runway, args.min_runway, 60))
+            short = [r for r in runway if r["runway_days"] < args.min_runway]
+            if short:
+                first = min(short, key=lambda r: r["runway_days"])
+                print(f"{len(short)} yerde pist {args.min_runway} günden kısa; en kısası "
+                      f"{RUNWAY_LABELS.get(first['slot'], first['slot'])} ({first['runway_days']} gün).")
+        failing = failing or bool(blocked or (args.strict and (thin or short)))
     return 1 if failing else 0
 
 
