@@ -38,8 +38,18 @@ struct ContentPool: Codable {
     let stories: [PoolStory]
     let todayILearned: [PoolTodayILearned]
     let questions: [QuestionTemplate]
+    /// Onaylı mini seriler. Eski sunucu yanıtlarında ve uygulamadaki havuzda yoktur.
+    var series: [Series]? = nil
 
     func story(id: String) -> PoolStory? { stories.first { $0.id == id } }
+
+    /// Yazıya seri adını işler (seri bölümü değilse ya da seri havuzda yoksa dokunmaz).
+    func withSeriesTitle(_ story: Story) -> Story {
+        guard let id = story.series?.id, let title = series?.first(where: { $0.id == id })?.title else { return story }
+        var story = story
+        story.seriesTitle = title
+        return story
+    }
     func til(id: String) -> PoolTodayILearned? { todayILearned.first { $0.id == id } }
     func question(id: String) -> QuestionTemplate? { questions.first { $0.id == id } }
 }

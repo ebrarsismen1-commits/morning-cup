@@ -107,6 +107,8 @@ extension SelectionReasons {
             lines.append(isDayBound
                 ? String(localized: "Her sayıda iki önemli gelişme var; bu, bugüne ait gelişmelerden biri.")
                 : String(localized: "Her sayıda iki önemli gelişme var; bu, güncelliğini koruyan bir gelişme."))
+        case .interest where seriesID != nil:
+            lines.append(String(localized: "Başladığın mini serinin bugünkü bölümü. Seri sürdükçe “Sana göre” yerine her sabah sıradaki bölüm gelir."))
         case .interest:
             lines.append(String(localized: "\"Sana göre\" yeri her gün ilgi alanlarından seçilir."))
         case .curiosity:

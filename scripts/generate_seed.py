@@ -37,6 +37,14 @@ lines = [
     "",
 ]
 
+# Mini seriler bölümlerden önce eklenir; bölümler aşağıda seriye bağlanır.
+for series in pool.get("series") or []:
+    lines.append(
+        "insert into public.series (id, title, summary, tags, status) values ("
+        + ", ".join([lit(series["id"]), lit(series["title"]), lit(series["summary"]), text_array(series["tags"]), lit("approved")])
+        + ");"
+    )
+
 for entry in pool["stories"]:
     s = entry["story"]
     lines.append(
@@ -50,6 +58,14 @@ for entry in pool["stories"]:
         ])
         + ");"
     )
+
+for entry in pool["stories"]:
+    series = entry["story"].get("series")
+    if series:
+        lines.append(
+            f"update public.stories set series_id = {lit(series['id'])}, series_position = {series['position']} "
+            f"where id = {lit(entry['story']['id'])};"
+        )
 
 lines.append("")
 for entry in pool["todayILearned"]:

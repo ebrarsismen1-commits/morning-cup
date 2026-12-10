@@ -9,6 +9,7 @@ import Foundation
 /// - Okunanlar, ücretsiz hak açılışları ve okuma sinyalleri: birleşim; hiçbir şey kaybolmaz,
 ///   böylece başka cihaza geçmek ücretsiz hakları geri getirmez.
 /// - Okuma ilerlemesi: sayı başına en ileri sayfa, en erken başlangıç ve bitiş.
+/// - Mini seriler: süren seri en son değişen tarafınki; her seride en ileri bölüm.
 /// - Günün sayı kaydı: ilk oluşturulan kalır; aynı gün iki cihazda aynı sayı okunur.
 struct ReaderStateDocument: Codable, Equatable {
     struct Preferences: Codable, Equatable {
@@ -38,6 +39,8 @@ struct ReaderStateDocument: Codable, Equatable {
     var feedback: Stamped<[String: FeedbackStore.Entry]>?
     /// Vurgulanan cümleler ve notlar; bu alan eklenmeden önce eşitlenen belgelerde yoktur.
     var highlights: Stamped<[Highlight]>?
+    /// Mini seri ilerlemesi; bu alan eklenmeden önce eşitlenen belgelerde yoktur.
+    var series: Stamped<SeriesState>?
     var progress: [String: IssueProgress] = [:]
     var issues: [String: IssueRecord] = [:]
     var readStoryIDs: [String] = []
@@ -50,6 +53,7 @@ struct ReaderStateDocument: Codable, Equatable {
         result.saved = Self.newer(saved, other.saved) { $0.updatedAt }
         result.feedback = Self.newer(feedback, other.feedback) { $0.updatedAt }
         result.highlights = Self.newer(highlights, other.highlights) { $0.updatedAt }
+        result.series = Self.mergedSeries(series, other.series)
 
         result.progress = progress.merging(other.progress) { mine, theirs in
             var merged = mine
@@ -77,6 +81,14 @@ struct ReaderStateDocument: Codable, Equatable {
         guard let lhs else { return rhs }
         guard let rhs else { return lhs }
         return date(rhs) > date(lhs) ? rhs : lhs
+    }
+
+    /// Süren seri en son değişen tarafınkidir; her serideki ilerleme en ileri olan kalır.
+    private static func mergedSeries(_ lhs: Stamped<SeriesState>?, _ rhs: Stamped<SeriesState>?) -> Stamped<SeriesState>? {
+        guard let lhs else { return rhs }
+        guard let rhs else { return lhs }
+        let (newer, older) = rhs.updatedAt > lhs.updatedAt ? (rhs, lhs) : (lhs, rhs)
+        return Stamped(value: SeriesState.merged(newer: newer.value, older: older.value), updatedAt: newer.updatedAt)
     }
 
     private static func earliest(_ lhs: Date?, _ rhs: Date?) -> Date? {

@@ -21,6 +21,8 @@ struct PaywallView: View {
         case endOfIssue
         /// Ücretsiz okur haftalık özetten açtı.
         case weeklyRecap
+        /// Ücretsiz okur bir mini serinin ikinci bölümüne geldi.
+        case series
     }
 
     let reason: Reason
@@ -42,7 +44,7 @@ struct PaywallView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 40)
 
-                Text(reason == .quota ? "Bu haftanın\nfincanları bitti." : "Her sabah\nyeni bir fincan.")
+                headline
                     .displayFont(40, relativeTo: .largeTitle)
                     .lineSpacing(0)
                     .padding(.top, 20)
@@ -58,6 +60,7 @@ struct PaywallView: View {
                     Benefit(symbol: "headphones", text: String(localized: "Sayını sesli dinle"))
                     Benefit(symbol: "clock.arrow.circlepath", text: String(localized: "Geçmiş sayıların hep elinin altında"))
                     Benefit(symbol: "square.grid.2x2", text: String(localized: "Konulara göre bütün yazılar"))
+                    Benefit(symbol: "list.number", text: String(localized: "Mini serilerin bütün bölümleri"))
                     Benefit(symbol: "plus.circle", text: String(localized: "Listede olmayan konuları kendin ekle"))
                     Benefit(symbol: "books.vertical", text: String(localized: "Go Deeper, kaydetme ve geri bildirim her gün"))
                     Benefit(symbol: "calendar", text: String(localized: "İstediğin zaman App Store'dan iptal et"))
@@ -160,6 +163,14 @@ struct PaywallView: View {
         }
     }
 
+    private var headline: Text {
+        switch reason {
+        case .quota: Text("Bu haftanın\nfincanları bitti.")
+        case .series: Text("Serinin devamı\nPremium'da.")
+        default: Text("Her sabah\nyeni bir fincan.")
+        }
+    }
+
     /// Başlığın altındaki cümle, okurun ekrana neden geldiğine göre değişir.
     private var pitch: LocalizedStringKey {
         switch reason {
@@ -171,6 +182,8 @@ struct PaywallView: View {
             "Premium ile kaçırdığın ya da yeniden okumak istediğin geçmiş sayıları açarsın."
         case .explore:
             "Premium ile günün bütün yazılarını konularına göre okursun."
+        case .series:
+            "İlk bölümü okudun. Premium ile serinin her bölümü sabahları sayına gelir, istediğin bölüme seri sayfasından dönebilirsin."
         case .customInterest:
             "Premium ile listede olmayan konuları kendin yazarsın; sayın onlara göre seçilir."
         case .profile, .onboarding, .weeklyRecap:

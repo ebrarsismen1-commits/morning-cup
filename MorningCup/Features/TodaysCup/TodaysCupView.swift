@@ -5,6 +5,7 @@ struct TodaysCupView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var isReading = false
     @State private var isShowingPaywall = false
+    @State private var seriesCatalog: [SeriesOverview] = []
 
     var body: some View {
         Group {
@@ -87,6 +88,7 @@ struct TodaysCupView: View {
                         )
                         .entrance(index)
                     }
+                    SeriesTodayRow(catalog: seriesCatalog)
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 28)
@@ -102,6 +104,9 @@ struct TodaysCupView: View {
         }
         .background(alignment: .bottom) {
             Palette.card.frame(height: 200).ignoresSafeArea()
+        }
+        .task(id: model.preferences.readingLanguage) {
+            seriesCatalog = (try? await model.seriesCatalog()) ?? []
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {

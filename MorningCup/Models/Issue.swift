@@ -38,7 +38,7 @@ enum IssuePage: Hashable, Identifiable {
 
     var kicker: String {
         switch self {
-        case .story(let story): story.kindLabel
+        case .story(let story): story.headerLabel
         case .todayILearned(let til):
             String(localized: "Bugün ne öğrendim", bundle: AppLocale.bundle(forContentLanguage: til.language))
         case .question(let question):
@@ -104,6 +104,23 @@ struct Story: Codable, Identifiable, Hashable {
     /// Editörün yazdığı isteğe bağlı sınav sorusu (`stories.quiz`). Yoksa sayı sonundaki mini sınav
     /// soruyu "Akılda kalsın" cümlelerinden üretir.
     var quiz: StoryQuiz? = nil
+
+    /// Yazı bir mini serinin bölümüyse seri ve sırası. Bölümler normal yerlere seçilmez;
+    /// yalnızca seriyi okuyan okurun sayısına "Sana göre" yerine girer.
+    var series: StorySeriesRef? = nil
+
+    /// Serinin adı; sayı ve Keşfet hazırlanırken havuzdan doldurulur (story JSON'unda yoktur).
+    var seriesTitle: String? = nil
+
+    /// Geçerli bir seri bölümü mü?
+    var isSeriesEpisode: Bool { series?.isValid ?? false }
+
+    /// Başlığın üstündeki satır: seri bölümünde "Enflasyon · Bölüm 2", değilse yazı türü.
+    var headerLabel: String {
+        guard let series, series.isValid, let seriesTitle else { return kindLabel }
+        let bundle = AppLocale.bundle(forContentLanguage: language)
+        return "\(seriesTitle) · " + String(localized: "Bölüm \(series.position)", bundle: bundle)
+    }
 }
 
 /// Bir yazının çoktan seçmeli sorusu. Eksik alanlar çözmeyi bozmaz (bütün havuz tek yanıtta gelir);

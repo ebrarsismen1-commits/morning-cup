@@ -25,6 +25,7 @@ final class AppModel {
     let progress: ReadingProgressStore
     let saved: SavedStore
     let highlights: HighlightStore
+    let series: SeriesStore
     let feedback: FeedbackStore
     let dailyIssues: DailyIssueStore
     let interestSignals: InterestSignalStore
@@ -66,6 +67,7 @@ final class AppModel {
         progress: ReadingProgressStore = ReadingProgressStore(),
         saved: SavedStore = SavedStore(),
         highlights: HighlightStore = HighlightStore(),
+        series: SeriesStore = SeriesStore(),
         feedback: FeedbackStore = FeedbackStore(),
         dailyIssues: DailyIssueStore = DailyIssueStore(),
         interestSignals: InterestSignalStore = InterestSignalStore(),
@@ -85,6 +87,7 @@ final class AppModel {
         self.progress = progress
         self.saved = saved
         self.highlights = highlights
+        self.series = series
         self.feedback = feedback
         self.dailyIssues = dailyIssues
         self.interestSignals = interestSignals
@@ -194,7 +197,8 @@ final class AppModel {
                     tagAffinity: learnedAffinity,
                     profile: preferences.profile(isPremium: subscription.isPremium),
                     language: preferences.readingLanguage,
-                    readerSeed: preferences.readerSeed
+                    readerSeed: preferences.readerSeed,
+                    seriesPlan: seriesPlan
                 )
                 // Widget özeti yeni günün anahtarıyla yazılsın diye gün, durumdan önce güncellenir.
                 loadedDay = day
@@ -229,7 +233,8 @@ final class AppModel {
             tagAffinity: learnedAffinity,
             profile: preferences.profile(isPremium: subscription.isPremium),
             language: preferences.readingLanguage,
-            readerSeed: preferences.readerSeed
+            readerSeed: preferences.readerSeed,
+            seriesPlan: seriesPlan
         )
         if case .ready(let issue) = result { return issue }
         return nil
@@ -393,6 +398,9 @@ final class AppModel {
         if let updatedAt = highlights.updatedAt {
             document.highlights = .init(value: highlights.items, updatedAt: updatedAt)
         }
+        if let updatedAt = series.updatedAt {
+            document.series = .init(value: series.state, updatedAt: updatedAt)
+        }
         if let updatedAt = feedback.updatedAt {
             document.feedback = .init(value: feedback.entriesByStory, updatedAt: updatedAt)
         }
@@ -412,6 +420,7 @@ final class AppModel {
         }
         if let saved = document.saved { self.saved.applySynced(saved.value, updatedAt: saved.updatedAt) }
         if let highlights = document.highlights { self.highlights.applySynced(highlights.value, updatedAt: highlights.updatedAt) }
+        if let series = document.series { self.series.applySynced(series.value, updatedAt: series.updatedAt) }
         if let feedback = document.feedback { self.feedback.applySynced(feedback.value, updatedAt: feedback.updatedAt) }
         progress.replaceAll(document.progress)
         dailyIssues.replaceAll(records: document.issues, readStoryIDs: Set(document.readStoryIDs))
@@ -428,6 +437,7 @@ final class AppModel {
         preferences.reset()
         saved.reset()
         highlights.reset()
+        series.reset()
         feedback.clear()
         progress.replaceAll([:])
         dailyIssues.replaceAll(records: [:], readStoryIDs: [])
@@ -568,7 +578,41 @@ final class AppModel {
     func finishExploring(_ story: Story, seconds: TimeInterval) {
         guard seconds >= max(20, Double(story.readingSeconds) * 0.6) else { return }
         interestSignals.record(.readThrough, for: story)
-        dailyIssues.markRead(story.id)
+        markRead(story)
+    }
+
+    // MARK: - Mini seriler
+
+    /// Sayı hazırlanırken süren seri; yoksa `nil`.
+    var seriesPlan: SeriesPlan? {
+        guard let id = series.activeSeriesID else { return nil }
+        return SeriesPlan(seriesID: id, nextPosition: series.nextPosition(for: id), isPremium: subscription.isPremium)
+    }
+
+    /// Okurun okuma dilinde sunulabilen seriler.
+    func seriesCatalog() async throws -> [SeriesOverview] {
+        let language = preferences.readingLanguage
+        return try await poolProvider.pool(for: IssueDay(now()), language: language).availableSeries.map { $0.stamped(language: language) }
+    }
+
+    func seriesOverview(id: String) async throws -> SeriesOverview? {
+        let language = preferences.readingLanguage
+        return try await poolProvider.pool(for: IssueDay(now()), language: language).seriesOverview(id: id)?.stamped(language: language)
+    }
+
+    /// Bölümü okuyabilir mi: ilk bölüm herkese açık, devamı Premium. Okur ancak sıradaki bölüme kadar okur.
+    func canRead(episode position: Int, of seriesID: String) -> Bool {
+        position <= series.nextPosition(for: seriesID) && (subscription.isPremium || position <= Series.freeEpisodes)
+    }
+
+    /// Seriye başlar. Bölümler yarından itibaren "Sana göre" yerine sayıya girer; ilk bölüm seri
+    /// sayfasından hemen okunabilir. Bugünün sayısı değişmez.
+    func startSeries(_ id: String) {
+        series.start(id)
+    }
+
+    func leaveSeries() {
+        series.leave()
     }
 
     // MARK: - Ücretsiz haklar
@@ -596,8 +640,14 @@ final class AppModel {
 
     // MARK: - Ölçüm kaydeden eylemler
 
-    func markRead(_ storyID: String) {
-        dailyIssues.markRead(storyID)
+    /// Yazı okundu; seri bölümüyse serideki ilerleme de ilerler.
+    func markRead(_ story: Story) {
+        dailyIssues.markRead(story.id)
+        guard let ref = story.series, ref.isValid, series.progress(for: ref.id) != nil else { return }
+        Task {
+            guard let overview = try? await seriesOverview(id: ref.id) else { return }
+            series.markFinished(seriesID: ref.id, position: ref.position, episodeCount: overview.episodeCount)
+        }
     }
 
     func toggleSaved(_ story: Story, kind: SavedItem.Kind = .story) {

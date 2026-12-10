@@ -132,6 +132,7 @@ header .lang { display: flex; align-items: center; gap: 8px; color: var(--muted)
       <button data-tab="stories">Haberler</button>
       <button data-tab="til">Bugün öğrendim</button>
       <button data-tab="questions">Günün sorusu</button>
+      <button data-tab="series">Seriler</button>
       <button data-tab="coverage">İçerik durumu</button>
     </div>
     <label class="lang">İçerik dili
@@ -204,14 +205,14 @@ const TAG_LABEL = Object.fromEntries(FAMILIES.flatMap(([, ts]) => ts));
 const FAMILY_OF = Object.fromEntries(FAMILIES.flatMap(([f, ts]) => ts.map(([t]) => [t, f])));
 const KINDS = { development: "Önemli gelişme", interest: "Sana göre", curiosity: "Merak", culture: "Kültür molası" };
 const STATUS = { draft: "Taslak", approved: "Onaylı", withdrawn: "Geri çekildi" };
-const TABLE = { stories: "stories", til: "today_i_learned", questions: "question_templates" };
+const TABLE = { stories: "stories", til: "today_i_learned", questions: "question_templates", series: "series" };
 
 // İçerik dili: her dilin havuzu, taslakları ve hazırlığı ayrıdır (supabase public.content_language).
 // Seçim bu tarayıcıda hatırlanır.
 const LANGS = ["tr", "en", "de", "fr", "es", "it", "pt", "nl", "ar", "ja"];
 const LANG_NAMES = { tr: "Türkçe", en: "İngilizce", de: "Almanca", fr: "Fransızca", es: "İspanyolca", it: "İtalyanca", pt: "Portekizce", nl: "Felemenkçe", ar: "Arapça", ja: "Japonca" };
 const savedLang = (() => { try { return localStorage.getItem("editor.lang"); } catch { return null; } })();
-const state = { tab: "stories", status: "draft", q: "", rows: [], selectedId: null, draft: null, dirty: false, user: null, lang: LANGS.includes(savedLang) ? savedLang : "tr" };
+const state = { tab: "stories", status: "draft", q: "", rows: [], selectedId: null, draft: null, dirty: false, user: null, lang: LANGS.includes(savedLang) ? savedLang : "tr", series: [] };
 const $ = (id) => document.getElementById(id);
 
 function el(tag, attrs = {}, ...children) {
@@ -237,6 +238,9 @@ function explain(error) {
   if (/editörler|42501|row-level security/i.test(m)) return "Bu işlem için editör yetkisi gerekiyor.";
   if (/approved_complete|is_sourced/i.test(m)) return "Onaylanamadı: boş bölüm, etiket ya da geçerli bir kaynak eksik.";
   if (/dated_or_evergreen/i.test(m)) return "Zamansız değilse bir yayın tarihi seçilmeli.";
+  if (/series_approved_complete/i.test(m)) return "Onaylanamadı: serinin başlığı, özeti ya da etiketi eksik.";
+  if (/stories_series_position_unique/i.test(m)) return "Bu seride bu sırada bir bölüm zaten var.";
+  if (/stories_series/i.test(m)) return "Seri bölümü: seri ve sıra birlikte seçilir, sıra 1'den başlar ve bölüm zamansız olur.";
   if (/duplicate key/i.test(m)) return "Bu kimlikte bir içerik zaten var.";
   return m;
 }
@@ -307,6 +311,12 @@ function checkStory(r) {
   const image = (r.image_url || "").trim();
   if (image && !/^https:\/\/\S+$/.test(image)) out.push(["bad", `Görsel bağlantısı https ile başlamalı: ${image}`]);
   if (r.show_until && r.publish_on && r.show_until < r.publish_on) out.push(["bad", "Son gösterim günü yayın tarihinden önce olamaz"]);
+  // Mini seri bölümü: sıralı ve zamansız olmalı, "Sana göre" yerine girer.
+  if (r.series_id || r.series_position) {
+    if (!r.series_id || !(Number(r.series_position) >= 1)) out.push(["bad", "Seri bölümünün serisi ya da sırası eksik"]);
+    if (!r.is_evergreen) out.push(["bad", "Seri bölümü zamansız olmalı"]);
+    if ((r.kind || "interest") !== "interest") out.push(["warn", 'Seri bölümünün türü "Sana göre" olmalı']);
+  }
   if (r.quiz) {
     const options = (r.quiz.options || []).map((o) => (o || "").trim());
     if (!(r.quiz.question || "").trim()) out.push(["bad", "Sınav sorusu boş; seçenekleri de sil ya da soruyu yaz"]);
@@ -328,7 +338,17 @@ function checkQuestion(r) {
   return (r.prompt || "").trim() ? [] : [["bad", "Soru boş"]];
 }
 
-const CHECK = { stories: checkStory, til: checkTil, questions: checkQuestion };
+// Mini seri: bölümleri stories.series_id ve series_position ile bağlanır. Okur bir seriye başlayınca
+// "Sana göre" yerine her sabah sıradaki bölüm gelir; ilk bölüm herkese açık, devamı Premium.
+function checkSeries(r) {
+  const out = [];
+  if (!(r.title || "").trim()) out.push(["bad", "Seri adı boş"]);
+  if (!(r.summary || "").trim()) out.push(["bad", "Serinin özeti boş"]);
+  if (!(r.tags || []).length) out.push(["bad", "Etiket yok"]);
+  return out;
+}
+
+const CHECK = { stories: checkStory, til: checkTil, questions: checkQuestion, series: checkSeries };
 const blocking = (f) => f.some(([s]) => s === "bad");
 
 // ---------------------------------------------------------------------------
@@ -339,8 +359,9 @@ const blocking = (f) => f.some(([s]) => s === "bad");
 //     "notes": { "<id>": "editörün bakması gereken yer" } }
 // Satırlar veritabanı biçimindedir (snake_case). Hepsi taslak olarak eklenir, var olan kimliklere
 // dokunulmaz; engelleyici kalite sorunu olan satır eklenmez. Onay her zaman editördedir.
+// Mini seri taslağında "series" anahtarı da olur; seriler bölümlerden önce eklenir (bölüm seriye bağlanır).
 // Üçüncü alan: tabloda `ai_drafted` sütunu var mı (question_templates'te yok).
-const IMPORT_TABLES = [["stories", "stories", true], ["today_i_learned", "til", true], ["question_templates", "questions", false]];
+const IMPORT_TABLES = [["series", "series", true], ["stories", "stories", true], ["today_i_learned", "til", true], ["question_templates", "questions", false]];
 const SYSTEM_FIELDS = ["status", "approved_by", "approved_at", "created_by", "created_at", "updated_at"];
 
 async function importDrafts(file) {
@@ -488,7 +509,7 @@ function setTab(tab) {
   $("coveragePane").classList.toggle("hidden", !isCov);
   $("actions").classList.add("hidden");
   if (isCov) return renderCoverage();
-  $("newBtn").textContent = tab === "questions" ? "+ Yeni soru" : "+ Yeni taslak";
+  $("newBtn").textContent = tab === "questions" ? "+ Yeni soru" : tab === "series" ? "+ Yeni seri" : "+ Yeni taslak";
   load();
 }
 $("tabs").addEventListener("click", (e) => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); });
@@ -559,7 +580,18 @@ async function load() {
   const { data, error } = await fetchAll(() => sb.from(TABLE[state.tab]).select("*").eq("status", state.status).eq("language", state.lang).order("updated_at", { ascending: false }).order("id"));
   if (error) { toast(explain(error), true); state.rows = []; }
   else state.rows = data;
+  // Story'nin seri seçicisi ve serinin bölüm listesi için o dildeki bütün seriler ve bölümler.
+  if (state.tab === "stories" || state.tab === "series") await loadSeriesInfo();
   renderList();
+}
+
+async function loadSeriesInfo() {
+  const [series, episodes] = await Promise.all([
+    sb.from("series").select("id, title, status").eq("language", state.lang).order("title"),
+    sb.from("stories").select("id, title, status, series_id, series_position").eq("language", state.lang).not("series_id", "is", null).order("series_position"),
+  ]);
+  state.series = series.data || [];
+  state.episodes = episodes.data || [];
 }
 
 function titleOf(r) { return r.title || r.prompt || "(başlıksız)"; }
@@ -569,8 +601,10 @@ function renderList() {
   if (!rows.length) return $("list").replaceChildren(el("div", { class: "empty" }, state.rows.length ? "Aramaya uyan içerik yok." : "Burada içerik yok."));
   $("list").replaceChildren(...rows.map((r) => {
     const f = CHECK[state.tab](r);
+    const seriesTitle = r.series_id ? (state.series.find((x) => x.id === r.series_id)?.title || r.series_id) : null;
     const meta = state.tab === "stories"
-      ? `${KINDS[r.kind] || r.kind} · ${(r.tags || []).map((t) => TAG_LABEL[t] || t).join(", ") || "etiketsiz"}`
+      ? (seriesTitle ? `${seriesTitle} · Bölüm ${r.series_position}` : `${KINDS[r.kind] || r.kind} · ${(r.tags || []).map((t) => TAG_LABEL[t] || t).join(", ") || "etiketsiz"}`)
+      : state.tab === "series" ? `${(state.episodes || []).filter((e) => e.series_id === r.id).length} bölüm · ${(r.tags || []).map((t) => TAG_LABEL[t] || t).join(", ") || "etiketsiz"}`
       : state.tab === "til" ? (r.source?.title || "") : (r.detail || "");
     return el("div", { class: "row" + (r.id === state.selectedId ? " on" : ""), onclick: () => select(r.id) },
       el("div", { class: "t" }, titleOf(r),
@@ -749,6 +783,7 @@ function renderEditor() {
       ...tagPicker(),
       ...imageField(),
       ...quizField(),
+      ...seriesField(),
       ...sourcesEditor(),
       ...dateFields({ withUntil: true }),
     ];
@@ -757,6 +792,13 @@ function renderEditor() {
         el("strong", {}, "Derin okuma: " + (d.deep_dive.title || "")),
         el("div", { class: "hint" }, `${(d.deep_dive.sections || []).length} bölüm · ${(d.deep_dive.sources || []).length} kaynak · Bu panelden düzenlenmiyor.`)));
     }
+  } else if (state.tab === "series") {
+    body = [
+      ...field("Seri adı", "title", { max: 60, hint: "Kısa ve konuyu söyleyen bir ad (ör. \"Enflasyonu anlamak\")." }),
+      ...field("Özet", "summary", { multiline: true, max: 200, rows: 3, hint: "Seri sayfasında görünür: okur bu seride ne öğrenecek, bir iki cümle." }),
+      ...tagPicker(),
+      ...episodeList(),
+    ];
   } else if (state.tab === "til") {
     d.source = d.source || { title: "", url: "" };
     const st = el("input", { type: "text", placeholder: "Kaynak adı" }); st.value = d.source.title || "";
@@ -807,13 +849,45 @@ function quizField() {
   return [el("label", {}, "Sınav sorusu", el("div", { class: "hint" }, "İsteğe bağlı. Sayı sonundaki mini sınavda sorulur; cevabı yazının içinde olmalı. Boşsa soru ana fikirlerden üretilir.")), ...inputs];
 }
 
+// Story'nin mini serisi ve bölüm sırası. Bölüm zamansız olur ve "Sana göre" türündedir.
+// Uygulama bir seriyi ancak 1'den başlayıp boşluksuz onaylı en az iki bölümü varsa gösterir.
+function seriesField() {
+  const d = state.draft;
+  const select = el("select", {}, el("option", { value: "" }, "Seri bölümü değil"),
+    state.series.map((x) => { const o = el("option", { value: x.id }, x.title + (x.status === "approved" ? "" : ` (${STATUS[x.status].toLocaleLowerCase("tr")})`)); if (d.series_id === x.id) o.selected = true; return o; }));
+  const position = el("input", { type: "number", min: 1, max: 20, step: 1, placeholder: "Sıra" });
+  position.value = d.series_position ?? "";
+  position.disabled = !d.series_id;
+  select.addEventListener("change", () => {
+    d.series_id = select.value || null;
+    if (d.series_id) {
+      const taken = (state.episodes || []).filter((e) => e.series_id === d.series_id && e.id !== d.id).map((e) => e.series_position);
+      d.series_position = d.series_position || (taken.length ? Math.max(...taken) + 1 : 1);
+      d.is_evergreen = true; d.publish_on = null; d.show_until = null; d.kind = "interest";
+    } else d.series_position = null;
+    renderEditor(); changed();
+  });
+  position.addEventListener("input", () => { d.series_position = position.value ? Number(position.value) : null; changed(); });
+  return [el("label", {}, "Mini seri", el("div", { class: "hint" }, "Bölümse seriyi ve sırasını seç. Bölüm zamansız olur; okura yalnızca seriye başladıysa sırası gelince gösterilir.")),
+    el("div", { class: "grid2" }, select, position)];
+}
+
+function episodeList() {
+  const d = state.draft;
+  const episodes = (state.episodes || []).filter((e) => e.series_id === d.id).sort((a, b) => a.series_position - b.series_position);
+  const items = episodes.map((e) => el("div", { class: "hint" }, `${e.series_position}. ${e.title} · ${STATUS[e.status]}`));
+  return [el("label", {}, "Bölümler", el("div", { class: "hint" }, "Bölümler Haberler sekmesinde yazılır; orada \"Mini seri\" alanından bu seriye bağlanır.")),
+    ...(items.length ? items : [el("div", { class: "hint" }, "Henüz bölüm yok.")])];
+}
+
 // ---------------------------------------------------------------------------
 // Kaydetme
 // ---------------------------------------------------------------------------
 const EDITABLE = {
-  stories: ["title", "kind", "what_happened", "context", "why_it_matters", "key_idea", "sources", "tags", "reading_seconds", "is_evergreen", "publish_on", "show_until", "image_url", "quiz"],
+  stories: ["title", "kind", "what_happened", "context", "why_it_matters", "key_idea", "sources", "tags", "reading_seconds", "is_evergreen", "publish_on", "show_until", "image_url", "quiz", "series_id", "series_position"],
   til: ["title", "body", "source", "reading_seconds", "is_evergreen", "publish_on"],
   questions: ["prompt", "detail", "reading_seconds"],
+  series: ["title", "summary", "tags"],
 };
 
 function payload(extra = {}) {
@@ -877,11 +951,13 @@ $("newBtn").addEventListener("click", async () => {
   if (!confirmLeave()) return;
   const title = prompt(state.tab === "questions" ? "Soru:" : "Başlık:");
   if (!title || !title.trim()) return;
-  const prefix = { stories: "", til: "til-", questions: "q-" }[state.tab];
+  const prefix = { stories: "", til: "til-", questions: "q-", series: "seri-" }[state.tab];
   // Kimlikler diller arasında da tekil: Türkçe dışındaki taslaklar dil ekiyle biter (ör. sleep-memory-en).
   const id = prefix + (slug(title) || "yeni-" + Date.now()) + (state.lang === "tr" ? "" : "-" + state.lang);
   const row = state.tab === "stories"
     ? { id, title: title.trim(), kind: "interest", what_happened: "", context: "", why_it_matters: "", key_idea: "", sources: [], tags: [], reading_seconds: 60, is_evergreen: true }
+    : state.tab === "series"
+      ? { id, title: title.trim(), summary: "", tags: [] }
     : state.tab === "til"
       ? { id, title: title.trim(), body: "", source: { title: "", url: "" }, reading_seconds: 20, is_evergreen: true }
       : { id, prompt: title.trim(), detail: null, reading_seconds: 40 };
