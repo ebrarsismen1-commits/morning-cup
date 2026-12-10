@@ -193,6 +193,21 @@ struct SubscriptionStoreTests {
         #expect(plans.yearlySavingsPercent == 33)
     }
 
+    @Test func weeklyPlanIsOfferedLastWithoutTrial() async throws {
+        let session = try makeSession()
+        defer { withExtendedLifetime(session) {} }
+        let store = SubscriptionStore(defaults: makeDefaults())
+        await store.loadProducts()
+        let plans = try #require(store.plans)
+        let weekly = try #require(plans.weekly)
+        #expect(weekly.subscription?.subscriptionPeriod.unit == .week)
+        #expect(plans.all.map(\.id) == [SubscriptionStore.yearlyProductID, SubscriptionStore.monthlyProductID, SubscriptionStore.weeklyProductID])
+        #expect(plans.isEligibleForTrial)
+        #expect(plans.trial(for: weekly) == nil)
+        #expect(try await store.handle(weekly.purchase()) == .purchased)
+        #expect(store.isPremium)
+    }
+
     @Test func trialIsOfferedOnlyOnce() async throws {
         let session = try makeSession()
         try await session.buyProduct(identifier: SubscriptionStore.yearlyProductID)
