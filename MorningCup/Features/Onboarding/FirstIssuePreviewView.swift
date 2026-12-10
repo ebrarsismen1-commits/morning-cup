@@ -118,6 +118,6 @@ struct FirstIssuePreviewView: View {
         guard let motivation = model.preferences.motivation else {
             return String(localized: "\(minutes) dakika, \(sections) bölüm.")
         }
-        return String(localized: "\(motivation.readerType) bir okur için: \(minutes) dakika, \(sections) bölüm.")
+        return String(localized: "\(motivation.readerType) için: \(minutes) dakika, \(sections) bölüm.")
     }
 }

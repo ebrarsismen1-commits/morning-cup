@@ -67,10 +67,10 @@ nonisolated enum ReadingMotivation: String, Codable, CaseIterable, Identifiable 
     /// Profilde gösterilen okur tipi.
     var readerType: String {
         switch self {
-        case .stayInformed: String(localized: "Gündemin nabzını tutan")
-        case .understand: String(localized: "Nasıl işlediğini soran")
-        case .wonder: String(localized: "Merak peşinde koşan")
-        case .everyday: String(localized: "Hayatın içinden okuyan")
+        case .stayInformed: String(localized: "Güncel Okur")
+        case .understand: String(localized: "Analitik Okur")
+        case .wonder: String(localized: "Meraklı Okur")
+        case .everyday: String(localized: "Pratik Okur")
         }
     }
 
