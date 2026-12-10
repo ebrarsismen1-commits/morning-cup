@@ -47,8 +47,9 @@ struct ExploreView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         ForEach(catalog.families) { group in
-                            VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 0) {
                                 SectionHeading(group.family.title)
+                                    .padding(.bottom, 4)
                                 ForEach(group.topics) { topic in
                                     NavigationLink {
                                         ExploreTopicView(interest: topic.interest, stories: catalog.stories(for: topic.interest))
@@ -82,15 +83,13 @@ struct ExploreView: View {
     }
 }
 
-/// Bir konu: konunun rengi ve simgesi, adı ve yazı sayısı.
+/// Bir konu: adı ve yazı sayısı. Simge ya da kutu yok; liste satırları düzdür.
 private struct TopicRow: View {
     let interest: Interest
     let count: Int
 
     var body: some View {
         HStack(spacing: 14) {
-            StoryCover(story: .cover(for: interest), height: 56, cornerRadius: 12)
-                .frame(width: 56)
             Text(interest.title)
                 .font(.ui(17, weight: .semibold, relativeTo: .headline))
                 .multilineTextAlignment(.leading)
@@ -105,18 +104,9 @@ private struct TopicRow: View {
                 .accessibilityHidden(true)
         }
         .foregroundStyle(Palette.coffee)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.beige))
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-}
-
-private extension Story {
-    /// Yalnızca konunun kapağını çizmek için içeriksiz yazı.
-    static func cover(for interest: Interest) -> Story {
-        Story(id: "topic-\(interest.rawValue)", kind: .interest, title: "", whatHappened: "", context: "", whyItMatters: "",
-              keyIdea: "", sources: [], tags: [interest.rawValue], readingSeconds: 0, imageName: nil, deepDive: nil)
     }
 }
 
