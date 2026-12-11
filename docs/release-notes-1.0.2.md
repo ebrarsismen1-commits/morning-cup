@@ -1,6 +1,6 @@
 # 1.0.2 — "Bu sürümdeki yenilikler" (App Store Connect)
 
-Her dil, App Store Connect'te o dilin "What's New in This Version" alanına yapıştırılır. Türkçe kaynak metni kurucu 11 Aralık 2026'da onayladı; diğerleri Claude çevirisi. Build 202612113.
+Her dil, App Store Connect'te o dilin "What's New in This Version" alanına yapıştırılır. Türkçe kaynak metni kurucu 11 Aralık 2026'da onayladı; diğerleri Claude çevirisi. Build 202612113, 11 Aralık 2026'da review'a gönderildi.
 
 Mini seriler bu sürümde var ama notta yok: canlı veritabanına `mini_series` migration'ı çıkıp onaylı bir seri eklenene kadar okur görmez.
 
@@ -29,18 +29,18 @@ Mini seriler bu sürümde var ama notta yok: canlı veritabanına `mini_series` 
 - Eine ruhigere Leseseite: keine Titelbilder mehr, jeder Artikel beginnt mit der Überschrift.
 
 ## Français (fr)
-- Écoute ton numéro : en chemin, en marchant ou en préparant ton café.
-- Surligne des phrases et ajoute des notes ; tout est dans Enregistrés.
-- Un mini-quiz à la fin de chaque numéro, ta série de lecture et un récap de la semaine.
-- Tes anciens numéros sont dans les archives.
-- Choisis plusieurs objectifs de lecture ; avec Premium, ajoute tes propres sujets absents de la liste.
+- Écoutez votre numéro : en chemin, en marchant ou en préparant votre café.
+- Surlignez des phrases et ajoutez des notes ; tout est dans Enregistrés.
+- Un mini-quiz à la fin de chaque numéro, votre série de lecture et un récap de la semaine.
+- Vos anciens numéros sont dans les archives.
+- Choisissez plusieurs objectifs de lecture ; avec Premium, ajoutez vos propres sujets absents de la liste.
 - Une page de lecture plus sobre : plus de couvertures, chaque article s'ouvre sur son titre.
 
 ## Español (es)
-- Escucha tu edición: de camino, paseando o mientras preparas el café.
+- Escucha tu número: de camino, paseando o mientras preparas el café.
 - Subraya frases y añade notas; todo está en Guardados.
-- Un mini test al final de cada edición, tu racha de lectura y un resumen semanal.
-- Tus ediciones anteriores están en el archivo.
+- Un mini test al final de cada número, tu racha de lectura y un resumen semanal.
+- Tus números anteriores están en el archivo.
 - Elige más de un objetivo de lectura; con Premium, escribe tus propios temas si no están en la lista.
 - Una página de lectura más limpia: sin portadas, cada artículo empieza por su título.
 
