@@ -16,6 +16,10 @@ struct InterestSignal: Codable, Equatable {
     let kind: Kind
     let tags: [String]
     let at: Date
+    /// Yazının sayıdaki yeri (`StoryKind` ham değeri). Keşif yerlerindeki (merak, kültür molası) okuma
+    /// sonuçları sürpriz düzeyini ayarlar (`InterestModel.discoveryAdjustment`). Bu alan eklenmeden
+    /// önceki sinyallerde yoktur.
+    var slot: String? = nil
 }
 
 @Observable
@@ -44,7 +48,7 @@ final class InterestSignalStore {
 
     func record(_ kind: InterestSignal.Kind, for story: Story) {
         guard !story.tags.isEmpty else { return }
-        signals = Array((signals + [InterestSignal(kind: kind, tags: story.tags, at: now())]).suffix(Self.retainedSignals))
+        signals = Array((signals + [InterestSignal(kind: kind, tags: story.tags, at: now(), slot: story.kind.rawValue)]).suffix(Self.retainedSignals))
     }
 
     func reset() {

@@ -13,6 +13,10 @@ struct IssueRecord: Codable, Equatable {
     var reasons: [String: SelectionReasons]? = nil
     /// Sayının hangi dilin havuzundan seçildiği. Bu alan eklenmeden önceki kayıtlar Türkçedir (`nil`).
     var language: String? = nil
+    /// Story kimliğine göre seçildiği andaki etiketler. Bugüne ait bir yazı ertesi günün havuzunda
+    /// olmadığı için yorgunluk ve "daha önce gösterilmedi" hesabı etiketleri buradan okur. Bu alan
+    /// eklenmeden önceki kayıtlarda yoktur (etiketler o günün havuzunda aranır).
+    var tags: [String: [String]]? = nil
 
     var contentLanguage: String { language ?? AppLocale.sourceLanguage }
 }
@@ -43,6 +47,14 @@ struct SelectionReasons: Codable, Hashable {
     var isDiscovery = false
     /// Bugüne ait (zamansız olmayan) içerik.
     var isDayBound = false
+    /// Okurun yakın zamanda cümle vurguladığı yazıların konuları (öğrenilmiş eğilim katkı verdiyse).
+    var highlighted: [String] = []
+    /// Yazının konusuna aynı aileden yansıyan öğrenilmiş ilgi: okurun ilgi gösterdiği yakın konular.
+    var learnedAdjacent: [String] = []
+    /// Son bir ayın sayılarında hiç gösterilmemiş konular (keşif yerlerinde).
+    var novel: [String] = []
+    /// Okur keşif yazılarını bitirdiği için keşfe daha çok yer açıldı.
+    var discoveryEarned = false
     /// Okurun başladığı mini serinin bugünkü bölümü: seri kimliği ve bölüm sırası.
     var seriesID: String?
     var seriesPosition: Int?
@@ -63,6 +75,10 @@ struct SelectionReasons: Codable, Hashable {
         learned = try container.decodeIfPresent([String].self, forKey: .learned) ?? []
         isDiscovery = try container.decodeIfPresent(Bool.self, forKey: .isDiscovery) ?? false
         isDayBound = try container.decodeIfPresent(Bool.self, forKey: .isDayBound) ?? false
+        highlighted = try container.decodeIfPresent([String].self, forKey: .highlighted) ?? []
+        learnedAdjacent = try container.decodeIfPresent([String].self, forKey: .learnedAdjacent) ?? []
+        novel = try container.decodeIfPresent([String].self, forKey: .novel) ?? []
+        discoveryEarned = try container.decodeIfPresent(Bool.self, forKey: .discoveryEarned) ?? false
         seriesID = try container.decodeIfPresent(String.self, forKey: .seriesID)
         seriesPosition = try container.decodeIfPresent(Int.self, forKey: .seriesPosition)
     }
@@ -70,7 +86,7 @@ struct SelectionReasons: Codable, Hashable {
     /// Okurun kendi seçimleriyle ya da davranışıyla ilgili bir gerekçe var mı?
     var isPersonal: Bool {
         !interests.isEmpty || !adjacent.isEmpty || motivation != nil || customInterest != nil || followsNews || !learned.isEmpty || isDiscovery
-            || seriesID != nil
+            || seriesID != nil || !learnedAdjacent.isEmpty || !novel.isEmpty || discoveryEarned
     }
 }
 
@@ -90,6 +106,14 @@ struct SelectionContext {
     /// Okurun başladığı mini serinin bugünkü bölümü. Havuzda ve okunabilir durumdaysa
     /// "Sana göre" yerine bu girer; yoksa yer her zamanki gibi seçilir.
     var seriesEpisodeID: String? = nil
+    /// Son bir ayın sayılarında gösterilmiş etiketler; yeni konu puanı için. `nil`: geçmiş henüz
+    /// yetersiz (yeni okur), puan uygulanmaz.
+    var seenTags: Set<String>? = nil
+    /// Okurun keşif yazılarıyla ne yaptığına göre sürpriz düzeyine eklenen ayar
+    /// (`InterestModel.discoveryAdjustment`).
+    var discoveryAdjustment = 0.0
+    /// Okurun yakın zamanda cümle vurguladığı yazıların etiketleri; yalnızca gerekçe için.
+    var highlightedTags: Set<String> = []
 
     /// Eşitlik bozucunun anahtarı: aynı okur ve gün için her zaman aynı.
     func tieBreakKey(_ id: String) -> String {
@@ -106,7 +130,10 @@ struct ScoreBreakdown: Equatable {
     var customInterest = 0.0
     var newsAppetite = 0.0
     var learned = 0.0
+    var learnedAdjacent = 0.0
     var discovery = 0.0
+    var discoveryLearned = 0.0
+    var novelty = 0.0
     var freshness = 0.0
     var fatigue = 0.0
     var alreadyRead = 0.0
@@ -114,7 +141,7 @@ struct ScoreBreakdown: Equatable {
     var tieBreak = 0.0
 
     var total: Double {
-        interest + adjacent + motivation + customInterest + newsAppetite + learned + discovery + freshness + fatigue + alreadyRead + diversity + tieBreak
+        interest + adjacent + motivation + customInterest + newsAppetite + learned + learnedAdjacent + discovery + discoveryLearned + novelty + freshness + fatigue + alreadyRead + diversity + tieBreak
     }
 }
 
@@ -154,6 +181,9 @@ struct IssueComposer {
         /// Okurun kendi yazdığı ilgi alanı için hazırlanmış yazı (`custom:` etiketi); yerin ilgi ağırlığıyla çarpılır.
         var customInterest = 2.0
         var learnedLimit = 3.0
+        /// Bir konudaki pozitif öğrenilmiş eğilimin aynı ailedeki diğer konulara yansıyan oranı ve üst sınırı.
+        var learnedSpill = 0.25
+        var learnedSpillLimit = 1.0
         /// İlgi alanı seçmemiş okurda okuma amacının konuları bu oranda ilgi alanı sayılır.
         var coldStart = 0.5
         var freshness = 1.0
@@ -219,7 +249,8 @@ struct IssueComposer {
             tilID: til.id,
             questionID: question.id,
             composedAt: now(),
-            reasons: reasons
+            reasons: reasons,
+            tags: Dictionary(selected.map { ($0.id, $0.story.tags) }) { first, _ in first }
         ))
     }
 
@@ -289,6 +320,13 @@ struct IssueComposer {
         // Keşif: hiçbir ilgi alanına ya da komşusuna dokunmayan story, yalnızca keşif yerlerinde.
         if !interests.isEmpty, direct.isEmpty, families.isDisjoint(with: interestFamilies) {
             result.discovery = profile.surprise.discoveryWeight * slot.discoveryWeight
+            // Okur keşif yazılarını bitiriyorsa keşfe yer açılır, hızla geçiyorsa daralır.
+            result.discoveryLearned = context.discoveryAdjustment * slot.discoveryWeight
+        }
+
+        // Yeni konu: son bir ayda hiç gösterilmemiş bir konu, yalnızca keşif yerlerinde.
+        if !novelTopics(topics, context: context).isEmpty {
+            result.novelty = profile.surprise.noveltyWeight * slot.discoveryWeight
         }
 
         if !profile.motivations.isEmpty {
@@ -304,6 +342,10 @@ struct IssueComposer {
         // Öğrenilmiş eğilim: okurun ne dediği ve ne yaptığı.
         let affinity = tags.reduce(0.0) { $0 + (context.tagAffinity[$1] ?? 0) }
         result.learned = min(max(affinity, -weights.learnedLimit), weights.learnedLimit)
+
+        // Aile yayılımı: yakın konularda gösterilen ilgi bu yazıya da biraz yansır (yalnızca pozitif).
+        let spill = learnedNeighbours(of: topics, context: context).reduce(0.0) { $0 + $1.value }
+        result.learnedAdjacent = min(spill * weights.learnedSpill, weights.learnedSpillLimit)
 
         result.freshness = entry.isEvergreen ? 0 : weights.freshness
 
@@ -357,9 +399,39 @@ struct IssueComposer {
                 .prefix(2)
                 .map { $0 }
         }
+        if score.learned > 0 {
+            result.highlighted = entry.story.tags.filter { context.highlightedTags.contains($0) && (context.tagAffinity[$0] ?? 0) > 0 }
+        }
+        if score.learnedAdjacent > 0 {
+            result.learnedAdjacent = learnedNeighbours(of: Set(topics), context: context).prefix(2).map(\.topic.rawValue)
+        }
         result.isDiscovery = score.discovery > 0
+        result.discoveryEarned = score.discoveryLearned > 0
+        if score.novelty > 0 {
+            result.novel = topics.filter(novelTopics(Set(topics), context: context).contains).map(\.rawValue)
+        }
         result.isDayBound = score.freshness > 0
         return result
+    }
+
+    /// Yazının konularıyla aynı aileden olup yazıda geçmeyen ve okurun ilgi gösterdiği (öğrenilmiş
+    /// eğilimi pozitif) konular, güçlüden zayıfa. Sıra kararlıdır.
+    private func learnedNeighbours(of topics: Set<Interest>, context: SelectionContext) -> [(topic: Interest, value: Double)] {
+        guard !topics.isEmpty, !context.tagAffinity.isEmpty else { return [] }
+        let families = Set(topics.map(\.family))
+        return Interest.allCases
+            .compactMap { topic -> (topic: Interest, value: Double)? in
+                guard families.contains(topic.family), !topics.contains(topic),
+                      let value = context.tagAffinity[topic.rawValue], value > 0 else { return nil }
+                return (topic, value)
+            }
+            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.topic.rawValue < $1.topic.rawValue }
+    }
+
+    /// Yazının, okura son bir ayda hiç gösterilmemiş konuları. Geçmiş yetersizse boştur.
+    private func novelTopics(_ topics: Set<Interest>, context: SelectionContext) -> Set<Interest> {
+        guard let seen = context.seenTags else { return [] }
+        return topics.filter { !seen.contains($0.rawValue) }
     }
 
     /// Okurun kendi ilgi alanlarından, yazının `custom:` etiketiyle eşleşen ilki (okurun yazdığı haliyle).

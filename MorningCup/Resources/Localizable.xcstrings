@@ -25262,6 +25262,262 @@
           }
         }
       }
+    },
+    "Alışık olduğun konuların dışındaki yazıları sonuna kadar okuyorsun; keşfe biraz daha yer açtık.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقرأ القصص من خارج مواضيعك المعتادة حتى النهاية؛ لذلك أفسحنا مجالًا أكبر قليلًا للاكتشاف."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du liest Beiträge jenseits deiner gewohnten Themen bis zum Ende; deshalb geben wir Entdeckungen etwas mehr Raum."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ve been reading stories from outside your usual topics to the end, so we made a little more room for discovery."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lees hasta el final las historias de fuera de tus temas habituales; por eso dejamos un poco más de espacio al descubrimiento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu lis jusqu’au bout les articles en dehors de tes sujets habituels ; nous avons donc laissé un peu plus de place à la découverte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi fino in fondo gli articoli fuori dai tuoi argomenti abituali; per questo abbiamo dato un po’ più di spazio alla scoperta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつものトピック以外の記事を最後まで読んでいるので、発見の枠を少し広げました。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je leest verhalen van buiten je gebruikelijke onderwerpen helemaal uit; daarom maken we iets meer ruimte voor ontdekking."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você lê até o fim as matérias de fora dos seus temas de sempre; por isso abrimos um pouco mais de espaço para descobertas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alışık olduğun konuların dışındaki yazıları sonuna kadar okuyorsun; keşfe biraz daha yer açtık."
+          }
+        }
+      }
+    },
+    "Bu konulardaki yazılarda cümle vurguladın: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ظلّلت جملًا في قصص عن هذه المواضيع: %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Beiträgen zu diesen Themen hast du Sätze markiert: %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You highlighted sentences in stories about these topics: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resaltaste frases en historias de estos temas: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as surligné des phrases dans des articles sur ces sujets : %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai evidenziato frasi in articoli su questi argomenti: %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのトピックの記事で文をハイライトしました：%@。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je markeerde zinnen in verhalen over deze onderwerpen: %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você destacou frases em matérias desses temas: %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu konulardaki yazılarda cümle vurguladın: %@."
+          }
+        }
+      }
+    },
+    "Son bir ayda sana hiç göstermediğimiz bir konu: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موضوع لم نعرضه عليك خلال الشهر الماضي: %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Thema, das wir dir im letzten Monat nicht gezeigt haben: %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A topic we haven’t shown you in the past month: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tema que no te mostramos en el último mes: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un sujet que nous ne t’avons pas montré depuis un mois : %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un argomento che non ti abbiamo mostrato nell’ultimo mese: %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この1か月お見せしていなかったトピック：%@。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een onderwerp dat we je de afgelopen maand niet lieten zien: %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um tema que não mostramos a você no último mês: %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son bir ayda sana hiç göstermediğimiz bir konu: %@."
+          }
+        }
+      }
+    },
+    "Son zamanlarda ilgi gösterdiğin konulara yakın bir alandan. İlgi gösterdiklerin: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من مجال قريب من مواضيع أبديت اهتمامًا بها مؤخرًا. تلك المواضيع: %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus einem Bereich nahe den Themen, für die du dich zuletzt interessiert hast. Diese Themen: %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From an area close to topics you’ve shown interest in lately. Those topics: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De un área cercana a los temas que te interesaron últimamente. Esos temas: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’un domaine proche des sujets qui t’ont intéressé ces derniers temps. Ces sujets : %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da un’area vicina agli argomenti che ti hanno interessato di recente. Quegli argomenti: %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近興味を示したトピックに近い分野から。そのトピック：%@。"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uit een gebied dicht bij onderwerpen waarvoor je de laatste tijd interesse toonde. Die onderwerpen: %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De uma área próxima dos temas que te interessaram ultimamente. Esses temas: %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son zamanlarda ilgi gösterdiğin konulara yakın bir alandan. İlgi gösterdiklerin: %@."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -11,6 +11,9 @@ struct Highlight: Codable, Identifiable, Hashable {
     let createdAt: Date
     /// Yazının içerik dili; eski kayıtlarda yoktur.
     var language: String?
+    /// Yazının konu etiketleri; vurgu, öğrenilmiş ilgiye bu konular için sinyal olur (`InterestModel`).
+    /// Bu alan eklenmeden önceki vurgularda yoktur.
+    var tags: [String]? = nil
 
     var id: String { Self.id(storyID: storyID, text: text) }
 
@@ -81,7 +84,7 @@ final class HighlightStore {
     }
 
     /// Cümleyi vurgular ya da var olan vurgunun notunu günceller. Boş not, not yok demektir.
-    func save(_ sentence: String, note: String?, storyID: String, storyTitle: String, language: String?) {
+    func save(_ sentence: String, note: String?, storyID: String, storyTitle: String, language: String?, tags: [String] = []) {
         let text = Highlight.normalized(sentence)
         guard !text.isEmpty else { return }
         let trimmedNote = note?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -90,7 +93,7 @@ final class HighlightStore {
             guard items[index].note != cleanNote else { return }
             items[index].note = cleanNote
         } else {
-            items.append(Highlight(storyID: storyID, storyTitle: storyTitle, text: text, note: cleanNote, createdAt: now(), language: language))
+            items.append(Highlight(storyID: storyID, storyTitle: storyTitle, text: text, note: cleanNote, createdAt: now(), language: language, tags: tags.isEmpty ? nil : tags))
         }
     }
 
