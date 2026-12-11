@@ -9,10 +9,13 @@ struct HighlightSheet: View {
         let storyTitle: String
         let language: String?
         let sentence: String
+        /// Yazının konu etiketleri; vurguyla birlikte saklanır.
+        let tags: [String]
 
         var id: String { Highlight.id(storyID: storyID, text: sentence) }
 
-        init(storyID: String, storyTitle: String, language: String?, sentence: String) {
+        init(storyID: String, storyTitle: String, language: String?, sentence: String, tags: [String] = []) {
+            self.tags = tags
             self.storyID = storyID
             self.storyTitle = storyTitle
             self.language = language
@@ -20,7 +23,7 @@ struct HighlightSheet: View {
         }
 
         init(_ highlight: Highlight) {
-            self.init(storyID: highlight.storyID, storyTitle: highlight.storyTitle, language: highlight.language, sentence: highlight.text)
+            self.init(storyID: highlight.storyID, storyTitle: highlight.storyTitle, language: highlight.language, sentence: highlight.text, tags: highlight.tags ?? [])
         }
     }
 
@@ -59,7 +62,7 @@ struct HighlightSheet: View {
                 Button(existing == nil ? "Vurgula" : "Kaydet") {
                     model.highlights.save(
                         target.sentence, note: note,
-                        storyID: target.storyID, storyTitle: target.storyTitle, language: target.language
+                        storyID: target.storyID, storyTitle: target.storyTitle, language: target.language, tags: target.tags
                     )
                     dismiss()
                 }

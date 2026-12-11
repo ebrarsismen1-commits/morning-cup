@@ -98,8 +98,23 @@ extension SelectionReasons {
         if !learnedTitles.isEmpty {
             lines.append(String(localized: "Son zamanlarda bu konulardaki yazılara daha çok zaman ayırdın ya da \"Daha fazla\" dedin: \(Self.list(learnedTitles))."))
         }
+        let highlightedTitles = Self.titles(highlighted)
+        if !highlightedTitles.isEmpty {
+            lines.append(String(localized: "Bu konulardaki yazılarda cümle vurguladın: \(Self.list(highlightedTitles))."))
+        }
+        let learnedAdjacentTitles = Self.titles(learnedAdjacent)
+        if !learnedAdjacentTitles.isEmpty {
+            lines.append(String(localized: "Son zamanlarda ilgi gösterdiğin konulara yakın bir alandan. İlgi gösterdiklerin: \(Self.list(learnedAdjacentTitles))."))
+        }
         if isDiscovery {
             lines.append(String(localized: "Seni biraz şaşırtmak için: alışık olduğun konuların dışından seçildi."))
+        }
+        if discoveryEarned {
+            lines.append(String(localized: "Alışık olduğun konuların dışındaki yazıları sonuna kadar okuyorsun; keşfe biraz daha yer açtık."))
+        }
+        let novelTitles = Self.titles(novel)
+        if !novelTitles.isEmpty {
+            lines.append(String(localized: "Son bir ayda sana hiç göstermediğimiz bir konu: \(Self.list(novelTitles))."))
         }
 
         switch kind {

@@ -100,7 +100,8 @@ struct ReaderStateDocument: Codable, Equatable {
 
     private static func union(_ lhs: [InterestSignal], _ rhs: [InterestSignal]) -> [InterestSignal] {
         var seen = Set<String>()
-        let all = (lhs + rhs).sorted { $0.at < $1.at }.filter { signal in
+        // Aynı sinyalin iki kopyasından yer bilgisi (`slot`) olan kalır; eski sürümler bu alanı yazmaz.
+        let all = (lhs + rhs).sorted { $0.at != $1.at ? $0.at < $1.at : ($0.slot != nil && $1.slot == nil) }.filter { signal in
             seen.insert("\(signal.kind.rawValue)|\(signal.tags.joined(separator: ","))|\(signal.at.timeIntervalSince1970)").inserted
         }
         return Array(all.suffix(InterestSignalStore.retainedSignals))

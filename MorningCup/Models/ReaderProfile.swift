@@ -165,6 +165,15 @@ nonisolated enum SurpriseLevel: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    /// Okura son bir ayda hiç gösterilmemiş bir konuya keşif yerlerinde eklenen puan.
+    var noveltyWeight: Double {
+        switch self {
+        case .familiar: 0
+        case .balanced: 0.5
+        case .adventurous: 1
+        }
+    }
+
     /// Komşu alan eşleşmesinin çarpanı.
     var adjacentMultiplier: Double {
         switch self {

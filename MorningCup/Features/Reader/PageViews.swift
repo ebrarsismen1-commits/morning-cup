@@ -169,7 +169,7 @@ private struct StorySection: View {
                 .environment(\.openURL, OpenURLAction { url in
                     guard url.scheme == Self.linkScheme,
                           let index = Int(url.lastPathComponent), pieces.indices.contains(index) else { return .systemAction }
-                    target = HighlightSheet.Target(storyID: story.id, storyTitle: story.title, language: story.language, sentence: pieces[index])
+                    target = HighlightSheet.Target(storyID: story.id, storyTitle: story.title, language: story.language, sentence: pieces[index], tags: story.tags)
                     return .handled
                 })
         }

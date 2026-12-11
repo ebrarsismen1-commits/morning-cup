@@ -198,7 +198,9 @@ final class AppModel {
                     profile: preferences.profile(isPremium: subscription.isPremium),
                     language: preferences.readingLanguage,
                     readerSeed: preferences.readerSeed,
-                    seriesPlan: seriesPlan
+                    seriesPlan: seriesPlan,
+                    discoveryAdjustment: discoveryAdjustment,
+                    highlightedTags: InterestModel().highlightedTags(highlights.items, now: now())
                 )
                 // Widget özeti yeni günün anahtarıyla yazılsın diye gün, durumdan önce güncellenir.
                 loadedDay = day
@@ -234,7 +236,9 @@ final class AppModel {
             profile: preferences.profile(isPremium: subscription.isPremium),
             language: preferences.readingLanguage,
             readerSeed: preferences.readerSeed,
-            seriesPlan: seriesPlan
+            seriesPlan: seriesPlan,
+            discoveryAdjustment: discoveryAdjustment,
+            highlightedTags: InterestModel().highlightedTags(highlights.items, now: now())
         )
         if case .ready(let issue) = result { return issue }
         return nil
@@ -532,14 +536,24 @@ final class AppModel {
 
     // MARK: - Öğrenilmiş ilgi
 
-    /// Geri bildirim, kayıtlar ve okuma davranışından gelen, zamanla sönen etiket eğilimi.
+    /// Geri bildirim, kayıtlar, vurgular ve okuma davranışından gelen, zamanla sönen etiket eğilimi.
     var learnedAffinity: [String: Double] {
         InterestModel().affinity(
             feedback: feedback.allEntries,
             saved: saved.items,
             signals: interestSignals.signals,
+            highlights: highlights.items,
             now: now()
         )
+    }
+
+    /// Keşif yazılarını bitirme ya da hızla geçme alışkanlığından gelen sürpriz ayarı. İlgi alanı
+    /// seçilmediyse seçimdeki gibi okuma amacının konuları esas alınır.
+    var discoveryAdjustment: Double {
+        let interests = preferences.interests.isEmpty
+            ? preferences.profile(isPremium: subscription.isPremium).favoredTopics
+            : preferences.interests
+        return InterestModel().discoveryAdjustment(signals: interestSignals.signals, interests: interests, now: now())
     }
 
     /// Okurun seçmediği ama okurken ilgilendiği konular; Profil'de eklenmesi önerilir.
